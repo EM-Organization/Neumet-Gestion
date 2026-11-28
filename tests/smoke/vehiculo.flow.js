@@ -262,6 +262,12 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   // La última medición muestra el mínimo en grande y las tres huellas; el promedio solo va en la tabla de mediciones (el mínimo decide).
   var medCard = $('#vd-panel .vd-medicion');
   if(!medCard || !$('#vd-panel .vd-med-num') || medCard.querySelectorAll('.vd-zona').length !== 3 || /Prom/.test(medCard.textContent)) fail('detalle: la última medición debe mostrar el mínimo y 3 huellas, sin promedio: '+(medCard && medCard.textContent));
+  // La columna de cada zona no lleva fondo: el color de estado es solo de la barra (la clase global .est-* pintaba el bloque entero).
+  Array.prototype.forEach.call(all('#vd-panel .vd-zona'), function(z){
+    var fondo = w.getComputedStyle(z).backgroundColor, barra = w.getComputedStyle(z.querySelector('.vd-zona-barra')).backgroundColor;
+    if(fondo !== 'rgba(0, 0, 0, 0)') fail('detalle: la columna de la zona no debe tener fondo: '+fondo);
+    if(barra === w.getComputedStyle(z.querySelector('.vd-zona-pista')).backgroundColor) fail('detalle: la barra debe distinguirse de su pista: '+barra);
+  });
   $('#vd-diagrama .vd-rueda[data-pos="3"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); await sleep(500);
 
   // Contrato con el taller: botones presentes con data-*; handlers REALES de cambio-neumatico.js (no un stub)
