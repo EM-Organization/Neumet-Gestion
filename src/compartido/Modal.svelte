@@ -66,7 +66,7 @@
       aria-labelledby="{id}-titulo"
       tabindex="-1"
     >
-      <h2 id="{id}-titulo" class="tw:text-lg tw:font-semibold tw:text-[var(--text-primary)]">{titulo}</h2>
+      <h2 id="{id}-titulo" class="tw:text-[length:var(--t-titulo)] tw:font-bold tw:text-[var(--text-primary)]">{titulo}</h2>
       <div>{@render children?.()}</div>
       {#if pie}<div class="tw:flex tw:justify-end tw:gap-2" data-modal-pie>{@render pie()}</div>{/if}
     </div>

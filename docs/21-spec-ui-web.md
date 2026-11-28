@@ -207,7 +207,7 @@ Interacción y accesibilidad:
 ### 5.5 MeasurementTable (`last-measurement`)
 
 - Encabezados: «Interna», «Centro», «Externa», «Promedio» (12/700, mayúsculas, interletrado 0.08, `NeumetOliveDark`).
-- Valores con un decimal y coma, **sin unidad en las celdas**. La unidad va en el título de la sección: «Última medición (mm)». Se quita el «mm» suelto de «Promedio».
+- Valores con un decimal y coma, **sin unidad en las celdas**. La unidad va en el título de la tabla. Se quita el «mm» suelto de «Promedio». (En el detalle del vehículo esta tabla fue reemplazada por la tarjeta «Medición actual», §6.)
 - Debajo: «Medido el {fecha}».
 
 ### 5.6 Panel del neumático (cambios)
@@ -229,7 +229,7 @@ Interacción y accesibilidad:
 ## 6. Layout
 
 - **Rediseño del 2026-11-28 (decisión del dueño; reemplaza el alto fijo de la ficha, el desplazamiento interno del panel y el «Ver más»).** En escritorio (desde 861 px) el desplazamiento es el de la **página**. Solo la **tarjeta del esquema** queda fija a la izquierda (`position: sticky` bajo la barra superior; si su contenido no cabe, se desplaza dentro de sí misma). El **panel** del neumático no tiene desplazamiento interno: es una pila de tarjetas, cada una con un solo tema (cabecera con estado y aviso; última medición; evolución con la tabla de las últimas 5 mediciones; alertas y calidad si las hay; neumático y costo; velocidad de desgaste; historial reciente). No hay «Ver más»: todo va a la vista.
-- **Última medición**: el mínimo (el que decide el estado) en grande, con su etiqueta de estado y la zona donde está, y las tres huellas (interna, centro, externa) como barras con símbolo y valor; el promedio no va aquí. La fecha y el odómetro de la medición, como nota.
+- **Medición actual** (rediseño del 2026-11-28): título y, a la derecha, «Medido el {fecha}» (con el odómetro si existe). A la izquierda «Profundidad mínima», la cifra en el color del estado y «Zona {zona} · umbral {rango}». A la derecha, tres bloques anchos (interna, centro, externa) con el color y el borde de su estado y altura proporcional a su valor, con nombre y valor debajo. El estado se muestra en la cabecera del panel y, para lectores de pantalla, en cada zona. El promedio no va aquí.
 - **Evolución del desgaste**: el gráfico y, debajo, una tabla con las **últimas 5 mediciones** del neumático (fecha, interna, centro, externa, promedio y estado). Sustituye a «Ver datos»; la serie no se repite en otra tabla.
 - El **pie de acciones** del panel («Cambiar neumático», «Retirar neumático», «Rotar») queda pegado al borde inferior de la ventana (`position: sticky; bottom: 16px`) para que cambiar o rotar no exija bajar la página. En móvil (hasta 860 px) el panel es una hoja inferior con sus tarjetas planas, sin otros cambios.
 - **Leyenda**: la fila de chips ocupa como máximo dos filas en 1280x720 (seis chips, 12 px).
@@ -277,7 +277,7 @@ Interacción y accesibilidad:
 | chart.hideData | Ocultar datos |
 | chart.col.date | Fecha |
 | chart.col.estado | Estado |
-| meas.title | Última medición (mm) |
+| meas.title | Medición actual |
 | meas.col.interna | Interna |
 | meas.col.centro | Centro |
 | meas.col.externa | Externa |
@@ -356,7 +356,7 @@ Formato: dado / cuando / entonces.
 15. **Selección.** Al elegir otro neumático, el panel vuelve al inicio y el neumático elegido muestra el trazo de 3.
 16. **Eliminar.** «Eliminar vehículo» abre el diálogo y no elimina con un solo toque. Foco inicial en «Cancelar», Escape cierra, el foco queda atrapado.
 17. **Acciones.** «Distribución y servicio» y «Eliminar vehículo» están agrupadas a la derecha del título, la destructiva en rojo y última.
-18. **Vocabulario.** La tabla de última medición dice «Interna», «Centro», «Externa» y «Promedio», con coma decimal y sin «mm» en las celdas. El título dice «Última medición (mm)».
+18. **Vocabulario.** La tabla de última medición dice «Interna», «Centro», «Externa» y «Promedio», con coma decimal y sin «mm» en las celdas. El título de la tarjeta dice «Medición actual».
 19. **Accesibilidad.** Cada neumático tiene etiqueta con posición, milímetros y estado. Los contrastes cumplen la sección 9.
 20. **Alcance.** No se modificaron los elementos de la sección 11.
 21. **Idioma.** Ningún texto visible contiene palabras en inglés.

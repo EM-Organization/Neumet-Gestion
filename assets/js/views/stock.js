@@ -269,7 +269,7 @@ function renderStock(){
     const asigBadge=hasAsig
       ? html`<button class="stock-asig-btn" data-sid="${s.id}" title="Ver detalle de asignación">
            <span class="badge green">${totalAsig} asig.</span>
-           <span style="color:var(--text-secondary);font-size:11px">/ ${s.cantidad} ud.</span>
+           <span style="color:var(--text-secondary);font-size:var(--t-nota)">/ ${s.cantidad} ud.</span>
          </button>`
       : html`<span class="badge" style="background:var(--surface-secondary);color:var(--text-tertiary);border:1px solid var(--border)">0 / ${s.cantidad} ud.</span>`;
     return html`<tr data-srow="${s.id}">
@@ -279,7 +279,7 @@ function renderStock(){
       <td>${s.precio_unidad!=null?'$'+parseFloat(s.precio_unidad).toLocaleString('es-AR',{minimumFractionDigits:2}):'—'}</td>
       <td>${s.fecha_compra?new Date(s.fecha_compra+'T00:00:00').toLocaleDateString('es-AR'):'—'}</td>
       <td>${asigBadge}</td>
-      <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);font-size:12px">${s.notas?s.notas:'—'}</td>
+      <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);font-size:var(--t-nota)">${s.notas?s.notas:'—'}</td>
     </tr>
     <tr class="stock-asig-detail" data-detail="${s.id}" style="display:none">
       <td colspan="${cols}" style="padding:0">

@@ -83,15 +83,9 @@ Todos en `assets/brand/` (ver su `README.md` para el catálogo completo).
 
 ## 4. Tipografía de interfaz
 
-La identidad **no define tipografía de UI**: el PDF usa Open Sans solo en las etiquetas de la lámina de paleta (valor por defecto de Canva) y la exploración de la pág. 4 es del *wordmark*. Por eso lo siguiente es una **propuesta a validar**, no parte de la identidad entregada:
+La identidad **no define tipografía de UI**: el PDF usa Open Sans solo en las etiquetas de la lámina de paleta (valor por defecto de Canva) y la exploración de la pág. 4 es del *wordmark*.
 
-| Uso | Propuesta | Licencia | Por qué |
-|---|---|---|---|
-| Titulares / KPI / números grandes | **Rajdhani** 600–700 | OFL | Fue una candidata del propio estudio; geometría técnica, afín al wordmark; excelentes numerales para mm de desgaste |
-| Texto / tablas / formularios | **Inter** 400–600 (se mantiene) | OFL | Ya en uso; legible en tablas densas |
-| Códigos, MAC, patentes | **JetBrains Mono** (se mantiene) | OFL | Ya en uso |
-
-Hoy el CSS define `Exo 2` como `--font-brand` (`styles.css:26`, 2 usos) y el sitio carga Google Fonts en cada visita. **Decisión pendiente:** autoalojar las fuentes elegidas (privacidad, CSP más estricta, rendimiento; ver `02-auditoria-seguridad.md` §6).
+Resuelto el 2026-11-28: el panel usa solo **Inter** (licencia OFL), con tres tamaños y dos grosores. La regla y su prueba están en [14](14-guia-de-textos.md), sección 6. La landing pública conserva sus propias fuentes. Sigue pendiente autoalojar la fuente: hoy se carga desde Google Fonts (privacidad, CSP más estricta, rendimiento; ver `02-auditoria-seguridad.md` §6).
 
 ## 5. Tokens de diseño propuestos
 
@@ -184,14 +178,14 @@ La duplicación de tokens (landing y panel definen sus propias variables) debe e
 | B3 | ✅ Sustituir el logo `WhatsApp…jpeg` por `logo-horizontal-*.svg`/isotipo; añadir favicon, `apple-touch-icon`, `theme-color`, `og:image` | B0 |
 | B4 | 🟡 Reemplazar hex hardcodeados del panel (`assets/js/`) y `index.html` por `var(--…)` (landing y `styles.css` hechos; panel migrado a `core/brand.js`) | B2 |
 | B5 | Plantilla de email de `contacto` con nueva paleta + logo (los clientes de correo no soportan `var()` ni SVG: usar PNG alojado y colores inline) | B0 |
-| B6 | Autoalojar tipografías elegidas; retirar Google Fonts | decisión §4 |
+| B6 | Autoalojar Inter; retirar Google Fonts | — |
 | B7 | Verificación de contraste automatizada (axe/Lighthouse) y revisión visual por vista | B2–B4 |
 | B8 | ✅ parcial (jpeg borrados; `app-demo.mp4` pendiente) Retirar del repo `assets/img/WhatsApp Image…` y `app-demo.mp4` si ya no se usan | B3 |
 
 Riesgo principal: **el dorado nuevo es más claro** que el actual y varios puntos usan el acento como color de texto o de línea sobre fondo claro (p. ej. etiquetas y enlaces). Esos usos hay que reasignar a `oliva`/`oscuro`; no es un cambio de variable 1:1.
 
 ## 9. Decisiones abiertas
-1. ¿Se mantiene Inter/JetBrains Mono y se adopta Rajdhani para titulares, o el estudio entrega tipografía de marca?
+1. Tipografía de interfaz: resuelta (§4).
 2. ¿El panel de gestión usa tema claro (fondo `#EBEBEB`) como hoy, o se plantea modo oscuro con `#383424`? La paleta lo permite bien; sería un extra.
 3. ¿Se aprueban los tints derivados de §5 o se pide al estudio una paleta extendida?
 4. ¿El nombre se escribe NEUMET (mayúsculas) en todo texto corrido? (el wordmark es siempre mayúsculas; el README y la landing alternan "NEUMET"/"Neumet").

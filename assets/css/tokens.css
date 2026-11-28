@@ -70,11 +70,12 @@
   --vd-topbar: 52px;           /* alto de la barra superior fija (la tarjeta del esquema se ancla debajo) */
   /* TODO(neumet-web: NeumetGoldDeep, NeumetScrim): valores no incluidos en neumet-web-tokens.json; se usa el velo existente. */
 
-  /* Tipografía — PROVISORIO: reemplazar por tipografía de marca (ver docs/06 §4) */
-  --font:         'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono:    'JetBrains Mono', monospace;
-  --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
-  --font-brand:   var(--font-display);
+  /* Tipografía (docs/14, sección 6): una familia, tres tamaños y dos grosores (400 y 700).
+     tests/unit/tipografia.test.mjs falla con cualquier otro valor. */
+  --font:     'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --t-titulo: 20px;  /* títulos y cifras destacadas */
+  --t-texto:  16px;  /* texto, tablas, botones y formularios */
+  --t-nota:   13px;  /* etiquetas, chips y notas */
 
   /* Forma y sombras */
   --radius:    16px;
@@ -84,76 +85,77 @@
 
 /* ── Salud de dispositivos y ficha de cliente ── */
 .badge.gray { background: rgba(56,52,36,0.07); color: var(--text-secondary); }
-.select-filter { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 7px 12px; font-size: 14px; font-family: var(--font); color: var(--text-primary); outline: none; cursor: pointer; }
-.salud-muted { color: var(--text-tertiary); font-size: 13px; }
-.salud-mac { font-size: 13px; font-weight: 500; color: var(--text-primary); }
-.salud-fecha { font-size: 12px; }
+.select-filter { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 7px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; cursor: pointer; }
+.salud-muted { color: var(--text-tertiary); font-size: var(--t-nota); }
+.salud-mac { font-size: var(--t-texto); font-weight: 400; color: var(--text-primary); }
+.salud-fecha { font-size: var(--t-nota); }
 .salud-num { font-variant-numeric: tabular-nums; }
 .salud-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.salud-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-family: var(--font); color: var(--text-primary); cursor: pointer; }
+.salud-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 999px; padding: 6px 14px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); cursor: pointer; }
 .salud-chip-n { font-weight: 700; font-variant-numeric: tabular-nums; }
 .salud-chip.green .salud-chip-n { color: var(--success); }
 .salud-chip.orange .salud-chip-n { color: var(--warning); }
 .salud-chip.red .salud-chip-n { color: var(--danger); }
 .salud-chip.active { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); }
 .ficha-actions { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
-.ficha-selector { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.ficha-selector { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-nota); font-weight: 700; color: var(--text-secondary); }
 .ficha-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
 .ficha-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-.ficha-kpi-n { font-size: 24px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.ficha-kpi-l { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-.ficha-kpi-s { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.ficha-kpi-n { font-size: var(--t-titulo); font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.ficha-kpi-l { font-size: var(--t-nota); color: var(--text-secondary); margin-top: 2px; }
+.ficha-kpi-s { font-size: var(--t-nota); color: var(--text-tertiary); margin-top: 2px; }
 .ficha-kpi.green .ficha-kpi-n { color: var(--success); }
 .ficha-kpi.orange .ficha-kpi-n { color: var(--warning); }
 .ficha-kpi.red .ficha-kpi-n { color: var(--danger); }
 .ficha-kpi.gray .ficha-kpi-n { color: var(--text-tertiary); }
 .ficha-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
-.ficha-card-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; }
-.ficha-sub { font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; }
+.ficha-card-title { font-size: var(--t-texto); font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+.ficha-sub { font-size: var(--t-nota); color: var(--text-secondary); margin-bottom: 12px; }
 .ficha-salud { display: flex; flex-wrap: wrap; gap: 8px; }
 .ficha-umbrales { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
 .ficha-umbrales .field { margin-bottom: 0; }
-.ficha-ayuda { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+.ficha-ayuda { font-size: var(--t-nota); color: var(--text-tertiary); margin-top: 4px; }
 .ficha-form-actions { display: flex; justify-content: flex-end; }
 
 /* Sucursales: selector del cliente (topbar) y ABM de la ficha (admin) */
-.sec-selector { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary); margin-left: auto; margin-right: 12px; }
+.sec-selector { display: flex; align-items: center; gap: 8px; font-size: var(--t-nota); color: var(--text-secondary); margin-left: auto; margin-right: 12px; }
 @media (max-width: 640px) {
-  .sec-selector { font-size: 0; gap: 0; margin-right: 0; }
-  .sec-selector select { font-size: 13px; }
+  .sec-selector { gap: 0; margin-right: 0; }
+  .sec-selector > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sec-selector select { font-size: var(--t-texto); }
   .breadcrumb { max-width: 34vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 .sec-alta { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .sec-alta input { flex: 1; min-width: 200px; }
 .sec-user-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; align-items: end; }
-.sec-tabla { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
-.sec-tabla th { text-align: left; font-size: 11px; text-transform: uppercase; color: var(--text-tertiary); padding: 6px 8px; }
+.sec-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-texto); margin-bottom: 12px; }
+.sec-tabla th { text-align: left; font-size: var(--t-nota); text-transform: uppercase; color: var(--text-tertiary); padding: 6px 8px; }
 .sec-tabla td { padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: middle; }
 .sec-tabla input[type="text"] { width: 100%; max-width: 260px; }
 .sec-acciones { display: flex; gap: 6px; flex-wrap: wrap; }
-.sec-sub { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 14px 0 6px; text-transform: uppercase; }
+.sec-sub { font-size: var(--t-nota); font-weight: 700; color: var(--text-secondary); margin: 14px 0 6px; text-transform: uppercase; }
 /* Campos de texto del ABM de sucursales: mismo aspecto que los selects del panel */
-.sec-alta input, .sec-tabla input[type="text"], .sec-user-form input { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 8px 12px; font-size: 14px; font-family: var(--font); color: var(--text-primary); outline: none; }
+.sec-alta input, .sec-tabla input[type="text"], .sec-user-form input { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 8px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; }
 .sec-alta input:focus, .sec-tabla input[type="text"]:focus, .sec-user-form input:focus { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); }
 
 /* ── Stock de cubiertas individuales ── */
-.stk-resumen { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; min-height: 1em; }
+.stk-resumen { color: var(--text-secondary); font-size: var(--t-texto); margin: 0 0 12px; min-height: 1em; }
 .stk-lista { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
-.stk-cab, .stk-fila { display: grid; grid-template-columns: minmax(72px, .7fr) minmax(120px, 1.4fr) 124px minmax(110px, 1fr) minmax(90px, .8fr) minmax(124px, 1fr) 232px; gap: 12px; align-items: center; padding: 11px 16px; }
+.stk-cab, .stk-fila { display: grid; grid-template-columns: minmax(72px, .7fr) minmax(120px, 1.4fr) 124px minmax(110px, 1fr) minmax(90px, .8fr) minmax(124px, 1fr) 272px; gap: 12px; align-items: center; padding: 11px 16px; }
 .stk-rend { font-variant-numeric: tabular-nums; }
 /* Recauchutado: la cubierta (quema, marca y modelo en líneas propias) y acciones con texto más largo. */
 .reca-fila { grid-template-columns: minmax(140px, 1.2fr) minmax(110px, 1fr) 100px minmax(90px, .8fr) minmax(110px, .9fr) 310px; }
-.stk-cab { font-size: 12px; font-weight: 600; color: var(--text-tertiary); border-bottom: 1px solid var(--border); }
-.stk-fila { border-bottom: 1px solid var(--border); font-size: 14px; }
+.stk-cab { font-size: var(--t-nota); font-weight: 700; color: var(--text-tertiary); border-bottom: 1px solid var(--border); }
+.stk-fila { border-bottom: 1px solid var(--border); font-size: var(--t-texto); }
 .stk-fila:last-child { border-bottom: 0; }
-.stk-quema { font-family: var(--font-mono); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.stk-quema { font-family: var(--font); font-size: var(--t-texto); font-weight: 700; overflow-wrap: anywhere; }
 .reca-fila .stk-quema { overflow-wrap: break-word; }
-.stk-sub { display: block; color: var(--text-secondary); font-size: 12px; font-weight: 400; font-family: var(--font); }
+.stk-sub { display: block; color: var(--text-secondary); font-size: var(--t-nota); font-weight: 400; font-family: var(--font); }
 .stk-sin { color: var(--text-tertiary); }
 .stk-acc { display: flex; gap: 6px; justify-content: flex-end; }
-.stk-btn { padding: 4px 10px; font-size: 13px; }
+.stk-btn { padding: 4px 10px; font-size: var(--t-texto); }
 .stk-subtitulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 10px; }
-.stk-subtitulo h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-secondary); }
+.stk-subtitulo h3 { margin: 0; font-size: var(--t-texto); font-weight: 700; color: var(--text-secondary); }
 /* Condición: color apagado y siempre con texto */
 .badge.cond-nuevo { background: var(--success-bg); color: var(--success); }
 .badge.cond-usado { background: rgba(56,52,36,0.07); color: var(--text-secondary); }
@@ -173,9 +175,9 @@
 @media (max-width: 760px) {
   .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header { min-height: 0; margin-bottom: 12px; }
 }
-/* Entre el móvil y ~1240 px (con el menú lateral, el contenido mide menos de 960 px) las seis columnas no caben: las cinco de datos quedan
+/* Entre el móvil y ~1360 px (con el menú lateral, el contenido mide menos de 1080 px) las seis columnas no caben: las cinco de datos quedan
    en una fila y las acciones pasan a una segunda, alineadas a la derecha, en lugar de apilarse dentro de una columna angosta. */
-@media (min-width: 761px) and (max-width: 1240px) {
+@media (min-width: 761px) and (max-width: 1360px) {
   .stk-cab, .stk-fila { grid-template-columns: minmax(70px, .8fr) minmax(100px, 1.3fr) 112px minmax(90px, 1fr) minmax(76px, .8fr) minmax(124px, 1fr); }
   .reca-fila { grid-template-columns: minmax(120px, 1.3fr) minmax(100px, 1fr) 100px minmax(84px, .8fr) minmax(100px, .9fr); }
   .stk-cab span:last-child { display: none; }
@@ -187,9 +189,9 @@
   .stk-quema { grid-area: quema; }
   .stk-cond { grid-area: cond; justify-self: end; }
   .stk-desc { grid-area: desc; }
-  .stk-loc { grid-area: loc; font-size: 13px; }
-  .stk-compra { grid-area: compra; text-align: right; font-size: 13px; }
-  .stk-rend { grid-area: rend; font-size: 13px; }
+  .stk-loc { grid-area: loc; font-size: var(--t-nota); }
+  .stk-compra { grid-area: compra; text-align: right; font-size: var(--t-nota); }
+  .stk-rend { grid-area: rend; font-size: var(--t-nota); }
   .stk-acc { grid-area: acc; justify-content: flex-start; flex-wrap: wrap; margin-top: 4px; }
 }
 
@@ -197,9 +199,9 @@
    error se marca con el borde rojo y el texto del pie: el color no es lo único que lo dice (docs/14). */
 .lote-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .lote-cab, .lote-fila { display: grid; grid-template-columns: 24px minmax(0, 1fr) 120px auto; gap: 8px; align-items: center; }
-.lote-cab { margin-top: 18px; font-size: 12px; font-weight: 600; color: var(--text-tertiary); }
+.lote-cab { margin-top: 18px; font-size: var(--t-nota); font-weight: 700; color: var(--text-tertiary); }
 .lote-filas { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; padding: 2px; }
-.lote-n { color: var(--text-tertiary); font-size: 12px; text-align: center; }
+.lote-n { color: var(--text-tertiary); font-size: var(--t-nota); text-align: center; }
 .lote-fila input { min-width: 0; }
 .lote-fila-error input { border-color: var(--danger); }
 .lote-acciones { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
@@ -212,7 +214,7 @@
 
 /* Empresa > Usuarios: «Quitar» con el estilo de baja del panel (rojo solo al pasar el mouse, docs/14) y, en móvil, el alcance y el estado
    bajan a la celda del usuario para que las acciones queden a la vista sin desplazar la tabla. */
-.icon-btn.con-texto { width: auto; height: 30px; padding: 0 12px; font: inherit; font-size: 13px; display: inline-flex; align-items: center; }
+.icon-btn.con-texto { width: auto; height: 30px; padding: 0 12px; font: inherit; font-size: var(--t-texto); display: inline-flex; align-items: center; }
 .emp-movil { display: none; }
 @media (max-width: 640px) {
   #view-empresa-usuarios th:nth-child(2), #view-empresa-usuarios th:nth-child(3), #tbody-empresa-usuarios td:nth-child(2), #tbody-empresa-usuarios td:nth-child(3) { display: none; }

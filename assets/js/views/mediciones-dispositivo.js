@@ -63,14 +63,14 @@ function medDeviceRenderList(){
     (d.cliente||'').toLowerCase().includes(q)
   );
   if(!filtered.length){
-    setHtml(container, html`<div style="padding:20px;text-align:center;font-size:13px;color:var(--text-tertiary)">Sin dispositivos</div>`);
+    setHtml(container, html`<div style="padding:20px;text-align:center;font-size:var(--t-texto);color:var(--text-tertiary)">Sin dispositivos</div>`);
     return;
   }
   setHtml(container, joinHtml(filtered.map(d=>html`
     <div class="device-item ${med.selDevice===d.mac?'active':''}" data-mac="${d.mac}">
-      <div style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--text-primary)">${d.mac}</div>
-      ${d.nombre?html`<div style="font-size:11px;color:var(--text-secondary);margin-top:1px">${d.nombre}${d.cliente?' · '+d.cliente:''}</div>`:''}
-      ${!d.registered?html`<div style="font-size:10px;color:var(--warning);margin-top:1px">● No registrado</div>`:''}
+      <div style="font-family:var(--font);font-size:var(--t-texto);font-weight:700;color:var(--text-primary)">${d.mac}</div>
+      ${d.nombre?html`<div style="font-size:var(--t-nota);color:var(--text-secondary);margin-top:1px">${d.nombre}${d.cliente?' · '+d.cliente:''}</div>`:''}
+      ${!d.registered?html`<div style="font-size:var(--t-nota);color:var(--warning);margin-top:1px">● No registrado</div>`:''}
     </div>`)));
 }
 
@@ -125,7 +125,7 @@ ACTIONS.medDeviceSelect=async function(mac){
 function medDeviceRenderSessions(){
   const container=document.getElementById('med-sessions-list');
   if(!med.deviceSessions.length){
-    setHtml(container, html`<div style="padding:32px;text-align:center;font-size:13px;color:var(--text-tertiary)">Sin sesiones registradas</div>`);
+    setHtml(container, html`<div style="padding:32px;text-align:center;font-size:var(--t-texto);color:var(--text-tertiary)">Sin sesiones registradas</div>`);
     return;
   }
   setHtml(container, joinHtml(med.deviceSessions.map((s,i)=>{
@@ -145,8 +145,8 @@ function medDeviceRenderSessions(){
     return html`<div class="session-item ${isActive?'active':''}" data-action="medDeviceSessionSelect" data-args="[${i}]">
       <div class="session-dot" style="background:${dotColor}"></div>
       <div style="flex:1;min-width:0">
-        <div style="font-size:13px;font-weight:${isActive?'600':'500'};color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${vehNom}</div>
-        <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">
+        <div style="font-size:var(--t-texto);font-weight:${isActive?'700':'400'};color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${vehNom}</div>
+        <div style="font-size:var(--t-nota);color:var(--text-secondary);margin-top:2px">
           ${fecha} &nbsp;·&nbsp; ${posiciones} rueda${posiciones!==1?'s':''}${prom?html` &nbsp;·&nbsp; prom. <b>${prom}mm</b>`:''}
         </div>
       </div>

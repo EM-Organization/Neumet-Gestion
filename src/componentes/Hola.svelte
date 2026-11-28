@@ -18,7 +18,7 @@
   });
 </script>
 
-<div class="neumet-isla tw:p-4 tw:text-sm" data-isla="hola">
+<div class="neumet-isla tw:p-4 tw:text-[length:var(--t-texto)]" data-isla="hola">
   <p>Isla de prueba. Rol: {ctx.rol}. Formato de dominio: {fmtNum(1234.5, 1)}</p>
   <p data-alertas>
     {#if fallo}Sin lectura de alertas{:else if alertas === null}Cargando…{:else}Alertas visibles: {alertas}{/if}

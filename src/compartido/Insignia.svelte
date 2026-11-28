@@ -12,6 +12,6 @@
   const t = $derived(tonos[tono] ?? tonos.neutro);
 </script>
 
-<span class="tw:inline-flex tw:items-center tw:gap-1 tw:rounded-full tw:px-[9px] tw:py-0.5 tw:text-xs tw:font-medium {t.clase}" data-tono={tono}>
+<span class="tw:inline-flex tw:items-center tw:gap-1 tw:rounded-full tw:px-[9px] tw:py-0.5 tw:text-[length:var(--t-nota)] tw:font-normal {t.clase}" data-tono={tono}>
   <span aria-hidden="true">{t.simbolo}</span>{texto}
 </span>
