@@ -200,17 +200,14 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   $('#vd-diagrama .vd-rueda[data-pos="1"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); await sleep(300);
   d.scrollingElement.scrollTop = 0; llamadasScroll.length = 0;
   $('#vd-diagrama .vd-rueda[data-pos="3"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); await sleep(500);
-  // U2: las etiquetas de estado del panel pintan los tokens de su estado (mayor desgaste en P3, límite en P4).
-  etiquetaPinta($('#vd-panel .vd-p-estado .vd-tag'), 'mayor', 'Mayor desgaste del panel');
-  // P3 no tiene alertas en el fixture (la alerta es de P4): el panel no muestra la sección «Alertas» aquí.
-  ['Eje 2 izquierda exterior','P3','Mayor desgaste','Desgaste acelerado','Interna','4,2','Desgaste límite','Rotación'].forEach(function(t){
+  // El estado y las banderas se dicen una sola vez, en las etiquetas de arriba del diagrama: el panel no los repite.
+  if($('#vd-panel .vd-p-estado, #vd-panel .vd-tag')) fail('detalle: el panel no lleva etiquetas de estado ni de bandera');
+  ['Eje 2 izquierda exterior','P3','Interna','4,2','Desgaste límite','Rotación'].forEach(function(t){
     if(panel.indexOf(t) === -1) fail('detalle: panel sin "'+t+'"');
   });
   if(panel.indexOf('1,20 mm por semana') === -1) fail('detalle: panel sin tasa');
-  // Aviso de P3 (desgaste acelerado): la etiqueta y el aviso dicen lo mismo una sola vez; sin «RN-» ni «Sin alertas activas».
-  if(panel.split('Desgaste acelerado').length !== 2) fail('detalle: «Desgaste acelerado» debe aparecer exactamente una vez en el panel: '+(panel.split('Desgaste acelerado').length - 1));
+  if(/ya se alcanzó|umbral /.test(panel)) fail('detalle: el panel no repite los umbrales ya cruzados');
   if(/RN-/.test(panel)) fail('detalle: el panel no debe llevar códigos de regla (RN-)');
-  if(/Sin alertas activas/.test(panel)) fail('detalle: el panel no muestra «Sin alertas activas» cuando hay alertas en la posición');
   // Sin «Ver más»: todo el detalle va a la vista, en tarjetas.
   if($('#vd-panel .vd-mas') || /Ver más/.test($('#vd-panel').textContent)) fail('detalle: el panel ya no lleva «Ver más»');
   if(all('#vd-panel .vd-card').length < 5) fail('detalle: el panel debe ordenarse en tarjetas, hay ' + all('#vd-panel .vd-card').length);
@@ -244,8 +241,10 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   var r4s = $('#vd-diagrama .vd-rueda[data-pos="4"]');
   r4s.dispatchEvent(new w.MouseEvent('click', {bubbles: true})); await sleep(500);
   if($('#vd-rotar-destino') || $('#vd-panel [data-action="neumatico-rotar-pos"]')) fail('detalle RN-08: bajo retiro no debe ofrecerse rotar a otro eje');
-  if(!/Retirar ya/.test($('#vd-panel').textContent)) fail('detalle RN-08: bajo retiro falta el aviso «Retirar ya»');
-  if(!/Alertas/.test($('#vd-panel').textContent)) fail('detalle: la posición 4 tiene una alerta y el panel debe mostrar «Alertas»');
+  // La rueda 4 tiene una alerta en el fixture: el panel no lleva tarjeta «Alertas», aviso «Retirar ya» ni estados repetidos.
+  if($('#vd-panel .vd-p-razon') || /Retirar ya|ya se alcanzó/.test($('#vd-panel').textContent)) fail('detalle: bajo retiro el panel no repite el aviso ni «ya se alcanzó»');
+  if(Array.prototype.some.call(all('#vd-panel h4'), function(h){ return h.textContent === 'Alertas'; })) fail('detalle: el panel ya no lleva la tarjeta «Alertas»');
+  if(Array.prototype.some.call(all('#vd-panel th'), function(h){ return h.textContent === 'Estado'; })) fail('detalle: la tabla de mediciones no lleva columna «Estado»');
   if(!$('#vd-panel [data-action="neumatico-retirar"]')) fail('detalle RN-08: bajo retiro falta el botón Retirar neumático');
   // H2: en desgaste límite «Retirar» abre con Baja marcada (no Stock, que devolvería la cubierta gastada al stock).
   $('#vd-panel [data-action="neumatico-retirar"]').click(); await sleep(700);
@@ -264,7 +263,7 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   if(!medCard || !$('#vd-panel .vd-med-num') || medCard.querySelectorAll('.vd-zona').length !== 3 || /Prom/.test(medCard.textContent)) fail('detalle: la última medición debe mostrar el mínimo y 3 huellas, sin promedio: '+(medCard && medCard.textContent));
   var medSec = medCard && medCard.parentNode;
   if(medSec && (!/Medición actual/.test(medSec.querySelector('.vd-med-cab h4').textContent) || !/Medido el/.test(medSec.querySelector('.vd-med-cab .vd-med-fecha').textContent))) fail('detalle: la cabecera de la tarjeta lleva el título y la fecha: '+medSec.textContent);
-  if(medCard && (!/Zona (interna|centro|externa) · umbral /.test(medCard.querySelector('.vd-med-zona').textContent) || medCard.querySelector('.vd-tag'))) fail('detalle: bajo el mínimo van la zona y el umbral, sin etiqueta repetida: '+medCard.textContent);
+  if(medCard && (!/^Zona (interna|centro|externa)$/.test(medCard.querySelector('.vd-med-zona').textContent) || medCard.querySelector('.vd-tag'))) fail('detalle: bajo el mínimo va solo la zona, sin umbral ni etiqueta: '+medCard.textContent);
   // La columna de cada zona no lleva fondo: el color de estado es solo del bloque (la clase global .est-* pintaba la columna entera).
   Array.prototype.forEach.call(all('#vd-panel .vd-zona'), function(z){
     var fondo = w.getComputedStyle(z).backgroundColor, barra = w.getComputedStyle(z.querySelector('.vd-zona-barra')).backgroundColor;
