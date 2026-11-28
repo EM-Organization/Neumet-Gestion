@@ -221,12 +221,11 @@ describe('escala de color', () => {
   });
 });
 
-test('panel de alertas del detalle: el tipo sale de presentacionAlerta (domain/alertas.js), no «Crítica» ni severidades a mano', async () => {
+test('el detalle no repite las alertas: sin tarjeta «Alertas» ni consulta a v_alertas', async () => {
   assert.equal(severidadLabel(3), 'Alta');
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../../assets/js/views/vehiculo-detalle.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(src, /Crítica/);
-  assert.match(src, /presentacionAlerta\(a\)/);
+  assert.doesNotMatch(src, /Crítica|v_alertas|<h4>Alertas<\/h4>/);
 });
 
 describe('desgaste mayor al normal', () => {
@@ -311,7 +310,7 @@ describe('detalle del vehículo: una sola fuente de estado (docs/21)', () => {
   test('el detalle va a la vista, sin «Ver más» ni «Ver datos» y con las últimas 5 mediciones en una tabla', async () => {
     const src = await leer('../../assets/js/views/vehiculo-detalle.js');
     assert.match(src, /<h4>Medición actual<\/h4>/);
-    assert.match(src, /umbral \$\{rango\}/);
+    assert.doesNotMatch(src, /umbral \$\{rango\}|ya se alcanzó/);
     assert.match(src, /const ULTIMAS = 5;/);
     assert.doesNotMatch(src, /Ver más|Ver datos|Ocultar datos|masAbierto|class="vd-mas"/);
     assert.doesNotMatch(src, /Desgaste mayor al normal/);

@@ -21,7 +21,7 @@ let activoId=null;
 // La ficha se abre desde Clientes (abrirFichaCliente): sin cliente elegido se vuelve a la lista.
 export async function loadFicha(){
   if(isClienteMode()) activoId=currentClienteId;
-  if(activoId===null){ switchView('clientes'); return; }
+  if(activoId===null){ switchView('clientes',{reemplazar:true}); return; }
   document.getElementById('ficha-volver').style.display=isClienteMode()?'none':'';
   await cargarCliente();
 }
@@ -158,7 +158,8 @@ ACTIONS.copiarCredencialesApi=async function(){
 
 ACTIONS.loadFicha=loadFicha;
 export const load=loadFicha;
-registerView('ficha','Ficha de cliente',loadFicha,{menu:'clientes',soloAdmin:true});
+registerView('ficha','Ficha de cliente',loadFicha,{menu:'clientes',soloAdmin:true,
+  pantalla:{estado:()=>(activoId===null?null:{id:activoId}),restaurar:e=>{ activoId=e.id; }}});
 ACTIONS.volverAClientes=()=>switchView('clientes');
 onLogin(()=>{ if(isClienteMode()) activoId=currentClienteId; });
 onLogout(()=>{ activoId=null; credenciales=null; });
