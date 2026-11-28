@@ -98,6 +98,6 @@ Decisión del 2026-11-13, confirmada con un cliente: el operario tiene pocos con
 10. **Como máximo 5 columnas por tabla**; el resto va al detalle o a «Más».
 11. **Una acción visible por fila**; las demás van en «Más».
 12. **Cada dato una sola vez por pantalla**, y los contadores en cero se ocultan.
-13. **Como máximo 5 bloques abiertos por panel**; el resto va en «Ver más».
+13. **Panel del detalle de vehículo, excepción del 2026-11-28 (decisión del dueño)**: todo el detalle del neumático va a la vista, ordenado en tarjetas de un solo tema, sin «Ver más» ni desplazamiento interno (docs/21 §6). En el resto de los paneles sigue valiendo: como máximo 5 bloques abiertos; el resto va en «Ver más».
 14. **Sin códigos internos ni jerga**: nada de códigos como RN-xx ni nombres de columnas; sin «swap» ni «histéresis» (ver §3).
-15. **Las acciones destructivas van fuera de la cabecera**, separadas de la acción principal.
+15. **Las acciones destructivas van separadas de la acción principal.** En el detalle de vehículo, «Eliminar vehículo» queda en la cabecera (sin menú «Más»), la última, aparte y con confirmación (decisión del 2026-11-28).

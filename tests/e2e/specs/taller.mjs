@@ -3,7 +3,7 @@
 // Estas pruebas MODIFICAN la base de prueba: cada una usa un camión distinto y corren después de las de solo lectura.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { flujo, abrirDetallePorMatricula, irA, dormir, texto, abrirVerMas } from '../lib/flujo.mjs';
+import { flujo, abrirDetallePorMatricula, irA, dormir, texto } from '../lib/flujo.mjs';
 import { json } from '../lib/verdad.mjs';
 import { confirmarRotacionEnDialogo } from '../lib/rotacion.mjs';
 import { nombrePos, avisoRotacion } from '../../../assets/js/domain/cambio-neumatico.js';
@@ -96,7 +96,6 @@ export function registrar(env) {
     await flujo(env, 'historial-tras-rotar', 'global', async p => {
       await abrirDetallePorMatricula(p, 'DEMO010');
       await seleccionarRueda(p, 1);
-      await abrirVerMas(p);
       assert.match(await texto(p, '#vd-panel'), /Rotación/);
       assert.doesNotMatch(await p.eval(`document.querySelector('#vd-diagrama .vd-rueda[data-pos="1"]').getAttribute('aria-label')`), /desgaste límite/);
       assert.match(await p.eval(`document.querySelector('#vd-diagrama .vd-rueda[data-pos="5"]').getAttribute('aria-label')`), /desgaste límite/);
@@ -263,7 +262,6 @@ export function registrar(env) {
       // El panel de la rueda muestra la quema nueva y 0 km previos
       await seleccionarRueda(p, 4);
       await p.esperar(`/Quema\\s+E2E-001/.test(document.querySelector('#vd-panel').innerText)`, { que: 'quema nueva en el panel' });
-      await abrirVerMas(p);
       assert.match(await texto(p, '#vd-panel'), /Km que ya traía 0 km/);
       // Buscador global: la quema abre el vehículo donde está montado (sin distinguir mayúsculas ni guion)
       await irA(p, 'alertas');

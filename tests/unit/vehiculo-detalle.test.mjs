@@ -308,11 +308,16 @@ describe('detalle del vehículo: una sola fuente de estado (docs/21)', () => {
     assert.doesNotMatch(src, /vd-chip-total/);
     assert.match(src, /clave && clave !== filtro \? clave : null/);
   });
-  test('los textos nuevos del detalle: Desgaste acelerado, Ver datos, Última medición (mm)', async () => {
+  test('el detalle va a la vista, sin «Ver más» ni «Ver datos» y con las últimas 5 mediciones en una tabla', async () => {
     const src = await leer('../../assets/js/views/vehiculo-detalle.js');
     assert.match(src, /Última medición \(mm\)/);
-    assert.match(src, /Ver datos/);
-    assert.match(src, /Ocultar datos/);
+    assert.match(src, /const ULTIMAS = 5;/);
+    assert.doesNotMatch(src, /Ver más|Ver datos|Ocultar datos|masAbierto|class="vd-mas"/);
     assert.doesNotMatch(src, /Desgaste mayor al normal/);
+  });
+  test('la cabecera muestra todas las acciones del vehículo, sin menú «Más» ni el recuadro de alertas repetido', async () => {
+    const src = await leer('../../assets/js/views/vehiculo-detalle.js');
+    assert.doesNotMatch(src, /menuMas|partesRecuadro/);
+    assert.match(src, /vd-cab-peligro/);
   });
 });
