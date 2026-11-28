@@ -59,7 +59,7 @@ Todo lo que no figure aquí queda fuera del backlog vigente (ver 0.3). Los ítem
 | 17 | Unificar el criterio de desgaste desparejo entre JS (`IRREGULARIDAD_MM_DEFECTO`, `unevenWear`) y SQL (`irregularidad_mm`): **hecho (PR 157)**, con el criterio de la base. Queda pasar a `>=` (2 mm o más) en la ola 2, en la base y en el JS a la vez (RN-06) | RN-06 |
 | 18 | Actualizar este documento según [23](23-reglas-negocio.md) (hecho; última revisión 2026-11-25) | RN-02, RN-03, RN-04 / G-03, G-04 |
 
-P2 (después del piloto, fuera de este documento): `reporte_periodo` mensual y trimestral, agente LLM de solo lectura, ahorro por renovación, km por mm como alerta, WhatsApp o mail, bases de auxilio como sucursales, integración con Smartway.
+P2 (después del piloto, fuera de este documento): `reporte_periodo` mensual y trimestral, agente LLM de solo lectura, ahorro por renovación, km por mm como alerta, WhatsApp o mail, bases de auxilio como sucursales, integración con Smartway. El reporte de período, el asistente y el ahorro por renovación se desarrollaron aparte ([24](24-asistente-reportes-ia.md)).
 
 ### 0.3 Qué queda como historia
 

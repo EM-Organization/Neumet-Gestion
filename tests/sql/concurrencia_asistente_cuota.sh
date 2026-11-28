@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Concurrencia de la cuota del asistente (migración 20261126090000_asistente_uso.sql, docs/24 §7).
 # Se carga con `source` desde tests/sql/run.sh (usa el arreglo PSQL y WORK).
-# Dos sesiones reales del mismo usuario con 29 preguntas de hoy: la primera reserva y duerme dentro de su transacción
+# Dos sesiones reales del mismo usuario con 59 preguntas de hoy: la primera reserva y duerme dentro de su transacción
 # (retiene el bloqueo por usuario); la segunda pregunta mientras tanto. Con pg_advisory_xact_lock, la segunda espera,
-# cuenta 30 y se rechaza. Sin él, cuenta 29, se permite y quedan 31 filas: la prueba debe fallar.
+# cuenta 60 y se rechaza. Sin él, cuenta 59, se permite y quedan 61 filas: la prueba debe fallar.
 # Datos propios (cliente 9120), confirmados y borrados al terminar.
 
 ACU_AQ() { "${PSQL[@]}" -X -q -At -v ON_ERROR_STOP=1 "$@"; }
 ACU_UID='e1200000-0000-0000-0000-00000000c0a1'
 ACU_CLI=9120
 
-acu_reset() { # un usuario con 29 preguntas ok de hoy y sin rastros
+acu_reset() { # un usuario con 59 preguntas ok de hoy y sin rastros
   ACU_AQ <<SQL
 delete from public.asistente_uso where cliente_id = $ACU_CLI;
 delete from public.perfiles where user_id = '$ACU_UID';
@@ -19,7 +19,7 @@ insert into auth.users (id, email) values ('$ACU_UID', 'acuota@c') on conflict d
 insert into public.clientes (id, nombre) values ($ACU_CLI, 'Concurrencia cuota');
 insert into public.perfiles (user_id, rol, cliente_id) values ('$ACU_UID', 'cliente', $ACU_CLI);
 insert into public.asistente_uso (user_id, cliente_id, dia, resultado)
-  select '$ACU_UID', $ACU_CLI, (now() at time zone 'America/Montevideo')::date, 'ok' from generate_series(1, 29);
+  select '$ACU_UID', $ACU_CLI, (now() at time zone 'America/Montevideo')::date, 'ok' from generate_series(1, 59);
 SQL
 }
 
@@ -40,7 +40,7 @@ acu_fallar() {
   exit 1
 }
 
-echo "== concurrencia: dos preguntas simultáneas con 29 usadas hoy"
+echo "== concurrencia: dos preguntas simultáneas con 59 usadas hoy"
 acu_reset
 "${PSQL[@]}" -X -q -At -f - >"$WORK/acu1.txt" 2>&1 <<SQL &
 begin;
@@ -70,10 +70,10 @@ wait "$p2" || true
 grep -q 'ERROR' "$WORK/acu1.txt" "$WORK/acu2.txt" && acu_fallar "error en una sesión"
 [ "$(cat "$WORK/acu1.txt" "$WORK/acu2.txt" | grep -c '"permitido": true')" = 1 ] || acu_fallar "solo una pregunta debía permitirse"
 [ "$(cat "$WORK/acu1.txt" "$WORK/acu2.txt" | grep -c '"permitido": false')" = 1 ] || acu_fallar "la otra debía rechazarse"
-grep -q '"usadas": 30' "$WORK/acu1.txt" "$WORK/acu2.txt" || acu_fallar "la rechazada debía contar 30 usadas"
-[ "$(ACU_AQ -c "select count(*) from public.asistente_uso where user_id = '$ACU_UID' and resultado <> 'cuota'")" = 30 ] \
-  || acu_fallar "deben quedar 30 preguntas registradas, no más"
+grep -q '"usadas": 60' "$WORK/acu1.txt" "$WORK/acu2.txt" || acu_fallar "la rechazada debía contar 60 usadas"
+[ "$(ACU_AQ -c "select count(*) from public.asistente_uso where user_id = '$ACU_UID' and resultado <> 'cuota'")" = 60 ] \
+  || acu_fallar "deben quedar 60 preguntas registradas, no más"
 [ "$(ACU_AQ -c "select count(*) from public.asistente_uso where user_id = '$ACU_UID' and resultado = 'cuota'")" = 1 ] \
   || acu_fallar "una sola fila de cuota"
-echo "ok   - dos preguntas simultáneas con 29 usadas: una pasa y la otra se rechaza (30 registradas)"
+echo "ok   - dos preguntas simultáneas con 59 usadas: una pasa y la otra se rechaza (60 registradas)"
 acu_limpiar

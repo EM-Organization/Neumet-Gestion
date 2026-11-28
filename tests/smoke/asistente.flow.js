@@ -4,7 +4,9 @@
 //          'neumet' (equipo Neumet: elige cliente y puede cambiarlo con una respuesta en vuelo).
 // Lo que se prueba: envío por Enter (y que Shift+Enter y Enter mantenido no envían), doble envío, errores
 // 429/500 con y sin «Volver a intentar», historial que se envía, escape del HTML de la respuesta, CSV de una
-// tabla y reporte listo, y el cambio de cliente que vacía la conversación y descarta la respuesta vieja.
+// tabla y reporte listo, los bloques de un informe y su descarga, el progreso, la repregunta y las sugerencias, los
+// avisos y la pantalla de memoria, el precio de referencia, los enlaces, el cambio de cliente que vacía la conversación y
+// descarta la respuesta vieja, y el cierre de sesión.
 window.asistenteFlow = async function (w, d, sleep, fail, log, quien) {
   var fx = w.__asisFx, pref = 'asistente(' + quien + '): ', EQUIPO = quien === 'neumet';
   var $ = function (s) { return d.querySelector(s); }, all = function (s) { return d.querySelectorAll(s); };
@@ -20,10 +22,14 @@ window.asistenteFlow = async function (w, d, sleep, fail, log, quien) {
   var enviar = function (t) { $('#asis-pregunta').value = t; $('#asis-form').requestSubmit(); };
   var cambiarCliente = function (id) { var s = $('#rep-cliente'); s.value = id; s.dispatchEvent(new w.Event('change', { bubbles: true })); };
 
-  // Pintado inicial: «Reportes listos» solo con Alertas (los de la ola 7 no están disponibles)
+  // Pintado inicial: los reportes con costos no se ofrecen a la sucursal
   if (!(await esperar(function () { return listo('alertas'); }, 'botón Alertas de la flota'))) return;
-  if (listo('mensual') || listo('trimestral') || listo('descartadas')) fail(pref + 'se muestran reportes que todavía no están disponibles');
+  var COSTOS = quien !== 'sucursal';
+  if (!listo('descartadas') || !!listo('mensual') !== COSTOS || !!listo('trimestral') !== COSTOS) fail(pref + 'reportes listos que no corresponden al perfil');
   if (listo('alertas').textContent !== 'Alertas de la flota') fail(pref + 'título del reporte listo: ' + listo('alertas').textContent);
+  // El precio de referencia solo lo ve el perfil global
+  if (quien === 'cliente') await esperar(function () { return visible($('#rep-precio-card')); }, 'precio de referencia');
+  else { await sleep(100); if (visible($('#rep-precio-card'))) fail(pref + 'el precio de referencia debe verse solo para el perfil global'); }
   // El selector de cliente solo lo ve el equipo Neumet
   if (visible($('#rep-asistente .asis-cliente')) !== EQUIPO) fail(pref + 'el selector de cliente del asistente debe verse solo para el equipo Neumet');
   // El ejemplo del campo no menciona costos cuando el perfil no los ve (sucursal)
@@ -73,7 +79,7 @@ window.asistenteFlow = async function (w, d, sleep, fail, log, quien) {
   fx.cola.push({ status: 429, body: { error: 'limite_diario' } });
   enviar('Pregunta con límite');
   await esperar(fin, 'respuesta 429');
-  if (estado().indexOf('Se alcanzó el límite de 30 preguntas por día.') === -1) fail(pref + '429 sin mensaje de límite: ' + estado());
+  if (estado().indexOf('Se alcanzó el límite de 60 preguntas por día.') === -1) fail(pref + '429 sin mensaje de límite: ' + estado());
   if ($('[data-asis-reintentar]')) fail(pref + '429 no debe ofrecer Volver a intentar');
   if (sinRespuesta() !== 1) fail(pref + 'la pregunta del 429 debe quedar «Sin respuesta»');
 
@@ -113,6 +119,116 @@ window.asistenteFlow = async function (w, d, sleep, fail, log, quien) {
   await esperar(fin, 'reporte listo');
   if (ultimo().pregunta !== 'Alertas activas de la flota agrupadas por tipo y severidad, con los vehículos afectados. Usar alertas_activas.') fail(pref + 'pregunta del reporte listo: ' + ultimo().pregunta);
 
+  // Informe: bloques, gráfico sin recursos externos, descarga, impresión, repregunta, sugerencias y memoria
+  var informe = { ok: true, titulo: 'Estado de la flota', modelo: 'm', cuota: null, fuentes: [],
+    bloques: [
+      { tipo: 'cifra', etiqueta: 'Neumáticos a retirar', valor: '4' },
+      { tipo: 'grafico', clase: 'barras', titulo: 'Por marca', etiquetas: ['<img src=x>', 'Pirelli'], series: [{ nombre: 'Km', valores: [10, 20] }],
+        fuente: { tool: 'alertas_activas', filas: 2 } },
+      { tipo: 'semaforo', elementos: [{ etiqueta: 'Desgaste', estado: 'critico' }] },
+      { tipo: 'tabla', columnas: ['Vehículo', 'Quema'], filas: [['ABC1234', 'S-001']], vehiculos: [10], cubiertas: ['S-001'] }
+    ],
+    aclaracion: { pregunta: '¿De qué mes?', opciones: ['Octubre', 'Noviembre'] },
+    sugerencias: ['Ver el detalle por eje'],
+    memoria: { cambios: [{ accion: 'creada', id: 2, texto: 'Llaman «coche» al vehículo' }, { accion: 'rechazada', id: null, texto: '', motivo: 'La memoria no guarda precios ni costos.' }],
+      usada: [{ id: 2, tipo: 'vocabulario', texto: 'Llaman «coche» al vehículo' }] } };
+  // Progreso: el paso se muestra antes de que llegue el resultado
+  fx.cola.push({ lineas: [{ linea: { paso: 'Consultando la flota' } }, { linea: { fin: { status: 200, body: informe } }, demoraMs: 300 }] });
+  enviar('Armar un informe');
+  await esperar(function () { return estado().indexOf('Consultando la flota…') !== -1; }, 'paso de progreso');
+  await esperar(fin, 'informe');
+  if (ultimo().progreso !== true) fail(pref + 'el pedido debe solicitar progreso');
+  if (!$('#asis-historial .asis-grafico svg') || !$('#asis-historial .asis-semaforo') || !$('#asis-historial .asis-cifra')) fail(pref + 'faltan bloques del informe');
+  if ($('#asis-historial img') || estado().trim() !== '') fail(pref + 'HTML interpretado o estado sin limpiar: ' + estado());
+  if (!$('#asis-historial [data-asis-vehiculo="10"]') || !$('#asis-historial [data-asis-quema="S-001"]')) fail(pref + 'faltan los enlaces a vehículo y neumático');
+  if (texto().indexOf('La memoria no guarda precios ni costos.') === -1 || texto().indexOf('Se usó la memoria (1)') === -1) fail(pref + 'faltan los avisos de memoria');
+
+  blobs.length = 0; descargas.length = 0;
+  var botones = all('#asis-historial [data-asis-informe]');
+  botones[botones.length - 1].click();
+  var documento = blobs.length ? await blobs[0].text() : '';
+  if (!/^neumet-informe_.*\.html$/.test(descargas[0] || '')) fail(pref + 'nombre del informe: ' + descargas[0]);
+  if (documento.indexOf('<svg') === -1 || documento.indexOf("default-src 'none'") === -1 || /<script|<img|<link|src=["']http|<button/i.test(documento)) fail(pref + 'el informe descargado debe tener el gráfico y ningún script, botón ni recurso externo');
+  var imprimir = w.open, abierta = '';
+  w.open = function () { return null; };
+  var impresiones = all('#asis-historial [data-asis-pdf]');
+  impresiones[impresiones.length - 1].click();
+  if (estado().indexOf('bloqueó la ventana') === -1) fail(pref + 'una ventana bloqueada debe avisarse');
+  w.open = imprimir;
+
+  // Deshacer un cambio de memoria: un solo envío aunque se pulse dos veces
+  var deshacer = $('#asis-historial [data-asis-deshacer]');
+  deshacer.click(); deshacer.click();
+  await esperar(function () { return texto().indexOf('Cambio de memoria deshecho.') !== -1; }, 'cambio deshecho');
+  var restaurar = fx.rpcs.filter(function (r) { return r.nombre === 'asistente_memoria_restaurar'; });
+  if (restaurar.length !== 1 || restaurar[0].args.p_id !== 2 || restaurar[0].args.p_cliente_id !== 1) fail(pref + 'deshacer: ' + JSON.stringify(restaurar));
+
+  // Repregunta y sugerencias: un clic pregunta; las anteriores dejan de ofrecerse
+  if (all('#asis-historial [data-asis-preguntar]').length !== 3) fail(pref + 'faltan las opciones o las sugerencias');
+  $('#asis-historial [data-asis-preguntar="Noviembre"]').click();
+  await esperar(fin, 'respuesta a la repregunta');
+  if (ultimo().pregunta !== 'Noviembre') fail(pref + 'la opción no se envió');
+  if ($('#asis-historial [data-asis-preguntar]')) fail(pref + 'las opciones de un turno anterior siguen ofrecidas');
+
+  // Un resultado cortado a mitad del progreso queda como fallo con reintento
+  fx.cola.push({ lineas: [{ linea: { paso: 'Consultando la flota' } }] });
+  enviar('Respuesta cortada');
+  await esperar(fin, 'respuesta cortada');
+  if (!$('[data-asis-reintentar]')) fail(pref + 'una respuesta cortada debe permitir reintentar');
+
+  // Pantalla de memoria: editar con Enter, rechazo sin perder lo escrito, borrar y restaurar
+  $('#asis-memoria').click();
+  var modal = $('#modal-memoria'), lista = function () { return $('#asis-mem-lista').textContent; };
+  await esperar(function () { return $('[data-mem-editar="2"]'); }, 'entradas de la memoria');
+  if (!modal.classList.contains('show') || $('#asis-mem-lista img')) fail(pref + 'memoria sin abrir o con HTML interpretado');
+  $('[data-mem-editar="2"]').click();
+  fx.rechazo = { code: '23514', message: 'precios_o_costos' };
+  $('#asis-mem-texto').value = 'Cuesta mil pesos';
+  $('[data-mem-form]').requestSubmit();
+  await esperar(function () { return $('#asis-mem-aviso').textContent.indexOf('no guarda precios') !== -1; }, 'rechazo de la memoria');
+  if (!$('#asis-mem-texto') || $('#asis-mem-texto').value !== 'Cuesta mil pesos' || $('#asis-mem-texto').disabled) fail(pref + 'tras un rechazo se pierde lo escrito');
+  $('#asis-mem-texto').value = 'Llaman unidad al vehículo';
+  var antesGuardar = fx.rpcs.length;
+  $('[data-mem-form]').requestSubmit(); $('[data-mem-form]').requestSubmit();
+  await esperar(function () { return lista().indexOf('Llaman unidad al vehículo') !== -1 && !$('#asis-mem-texto'); }, 'entrada guardada');
+  if (fx.rpcs.length !== antesGuardar + 1) fail(pref + 'doble envío al guardar la memoria');
+  $('[data-mem-editar="2"]').click();
+  $('[data-mem-borrar="2"]').click();
+  await esperar(function () { return $('[data-mem-restaurar="2"]'); }, 'entrada borrada');
+  $('[data-mem-restaurar="2"]').click();
+  await esperar(function () { return $('[data-mem-editar="2"]'); }, 'entrada restaurada');
+  $('#asis-mem-vaciar').click();
+  $('#modal-confirm .btn.danger, #confirm-ok').click();
+  await esperar(function () { return $('#asis-mem-vaciar').disabled && !$('[data-mem-editar]'); }, 'memoria vaciada');
+  $('#modal-memoria [data-action="cerrarMemoria"]').click();
+  if (modal.classList.contains('show')) fail(pref + 'la memoria no se cerró');
+
+  // Precio de referencia (perfil global): Enter guarda; un monto mal escrito no llega a la base; vacío lo quita
+  if (quien === 'cliente') {
+    var precios = function () { return fx.rpcs.filter(function (r) { return r.nombre === 'precio_referencia_fijar'; }); };
+    $('#rep-precio-monto').value = 'doce';
+    $('#rep-precio-form').requestSubmit();
+    if (precios().length !== 0 || !$('#rep-precio-error').textContent) fail(pref + 'un monto inválido no debe enviarse');
+    $('#rep-precio-monto').value = '1250,50';
+    $('#rep-precio-form').requestSubmit();
+    await esperar(function () { return !$('#rep-precio-guardar').disabled; }, 'precio guardado');
+    if (precios().length !== 1 || precios()[0].args.p_monto !== 1250.5 || precios()[0].args.p_cliente_id !== 1) fail(pref + 'precio enviado: ' + JSON.stringify(precios()));
+    $('#rep-precio-monto').value = '';
+    $('#rep-precio-form').requestSubmit();
+    await esperar(function () { return !$('#rep-precio-guardar').disabled; }, 'precio quitado');
+    if (precios()[1].args.p_monto !== null) fail(pref + 'el monto vacío debe quitar el precio');
+  }
+
+  // Volver a Reportes conserva el cliente, la conversación y lo escrito
+  var turnos = respuestas();
+  $('#asis-pregunta').value = 'Texto sin enviar';
+  $('.nav-item[data-view="stock"]').click();
+  await sleep(100);
+  $('.nav-item[data-view="reportes"]').click();
+  await sleep(150);
+  if (respuestas() !== turnos || $('#asis-pregunta').value !== 'Texto sin enviar') fail(pref + 'al volver a Reportes se perdió la conversación o lo escrito');
+  if (EQUIPO && $('#rep-cliente').value !== '1') fail(pref + 'al volver a Reportes se perdió el cliente elegido');
+
   if (EQUIPO) {
     // Cambio de cliente con una respuesta en vuelo: la conversación se vacía, el campo queda libre y la respuesta vieja no se pinta
     fx.cola.push({ demoraMs: 400 });
@@ -128,23 +244,16 @@ window.asistenteFlow = async function (w, d, sleep, fail, log, quien) {
     enviar('Con el cliente dos');
     await esperar(fin, 'respuesta con el cliente dos');
     if (ultimo().cliente_id !== 2 || ultimo().historial.length !== 0) fail(pref + 'tras cambiar: cliente_id=' + ultimo().cliente_id + ', historial=' + ultimo().historial.length);
-
-    // Volver a Reportes con una respuesta en vuelo: load() reinicia el selector, así que la conversación se vacía, la
-    // respuesta que llegue después no se pinta y lo escrito en el campo se conserva
-    if (texto().indexOf('Con el cliente dos') === -1) fail(pref + 'antes de volver, la conversación debe tener la pregunta anterior');
-    fx.cola.push({ demoraMs: 400 });
-    var antesVolver = fx.pedidos.length;
-    enviar('En vuelo al volver');
-    await esperar(function () { return fx.pedidos.length > antesVolver; }, 'pedido en vuelo al volver');
-    // Preguntar vacía el campo al enviar: lo escrito sin enviar se pone con la petición en vuelo
-    $('#asis-pregunta').value = 'Texto sin enviar';
-    $('.nav-item[data-view="stock"]').click();
-    await sleep(100);
-    $('.nav-item[data-view="reportes"]').click();
-    await sleep(100);
-    if (texto().trim() !== '') fail(pref + 'al volver a Reportes la conversación debe vaciarse: ' + texto().slice(0, 60));
-    await sleep(600);
-    if (texto().trim() !== '') fail(pref + 'la respuesta en vuelo se pintó después de volver a Reportes');
-    if ($('#asis-pregunta').value !== 'Texto sin enviar') fail(pref + 'al volver a Reportes el campo debe conservar lo escrito');
   }
+
+  // Cerrar sesión con una respuesta en vuelo: no queda nada de la conversación para la sesión siguiente
+  fx.cola.push({ demoraMs: 300 });
+  var antesSalir = fx.pedidos.length;
+  enviar('En vuelo al salir');
+  await esperar(function () { return fx.pedidos.length > antesSalir; }, 'pedido en vuelo al salir');
+  $('#asis-memoria').click();
+  $('#logout-btn').click();
+  await sleep(500);
+  if (texto().trim() !== '' || $('#asis-pregunta').value !== '') fail(pref + 'tras cerrar sesión queda la conversación');
+  if ($('#modal-memoria').classList.contains('show') || $('#asis-mem-lista').textContent.trim() !== '') fail(pref + 'tras cerrar sesión queda la memoria a la vista');
 };

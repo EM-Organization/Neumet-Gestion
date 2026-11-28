@@ -87,7 +87,7 @@ async function intentar(
     // Sin tools no se manda tool_choice: el proveedor lo rechaza.
     ...(p.tools.length > 0 ? { tools: p.tools, tool_choice: p.forzarTexto ? 'none' : 'auto' } : {}),
     temperature: 0.2,
-    max_tokens: 1500,
+    max_tokens: 4000,
     usage: { include: true },
   };
   let res: Response;

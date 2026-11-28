@@ -98,7 +98,7 @@ Una visita es el conjunto de mediciones de un vehículo en el mismo día (hora d
 | Alertas | Lista de problemas activos | Abre con las abiertas. Cinco columnas: vehículo y posición, problema (chip con su texto y el dato del desgaste), abierta hace, «Reconocer» (solo en abiertas no silenciadas) y «Más». Los chips Todas, Abiertas, Reconocidas y Silenciadas cambian el filtro con un clic. Clic en la fila abre la ficha. El menú «Más» tiene «Silenciar» o «Quitar silencio», «Resolver» y «Ver vehículo»; silenciar y resolver solo los ve la empresa, no el equipo Neumet. El umbral se explica una vez, sobre la tabla. «Abierta» va en naranja con ●, el estado siempre en texto y símbolo |
 | Neumáticos › Stock (administrador de empresa) | Cubiertas disponibles, su condición y dónde están | Buscar por quema, marca o modelo; filtrar por sucursal y condición; «Agregar cubiertas» da de alta un lote de una compra (datos comunes una vez; una fila por cubierta con su quema y DOT; Enter pasa de campo y, en el DOT, a una cubierta nueva); agregar, editar, cambiar sucursal, enviar a recauchutar (por fila, a la vista) y, en el menú «Más» de la fila, editar, cambiar sucursal y eliminar cubiertas que nunca se usaron. «Enviar a recauchutar» también está en la pestaña Recauchutado: se ofrece en los dos lugares a propósito, porque desde la fila de Stock la tarea baja de 4 clics a 2 (sin recorrer el menú ni elegir la cubierta de nuevo). Debajo, los lotes anteriores (solo lectura) |
 | Neumáticos › Stock (usuario de sucursal) | No ve el stock | Pantalla vacía: el stock lo gestiona el administrador de empresa. Es la única pestaña que ve: Recauchutado no se le muestra y, si se intenta abrir, vuelve a Stock |
-| Reportes | Sacar informes | Exportar CSV (el de cubiertas suma las columnas de compra: medida, DOT, profundidad inicial, fecha, proveedor, factura, soporte y ubicación; para quien ve costos, también precio y precio por mm; aparecen columnas de vida 4 en adelante si el cliente las tiene) o versión imprimible; abrir el vehículo elegido |
+| Reportes | Preguntar sobre la flota y sacar informes | Asistente: una pregunta y Enter, o un reporte listo con 1 clic; informe descargable, CSV por tabla y memoria de la empresa. El administrador de empresa fija el precio de referencia de un neumático nuevo. Debajo, «Exportar datos»: Mediciones (CSV o imprimible) y Costo por km (solo quien ve costos) |
 | Sucursales (solo administrador de empresa) | Organizar la flota por sucursal | Crear, renombrar y eliminar sucursales (solo vacías); mover un vehículo a otra sucursal o a «Sin sucursal» (la elección se aplica de inmediato, sin confirmación, y un aviso informa el resultado) |
 
 ## 3. Rol administrador (NEUMET)
@@ -162,7 +162,7 @@ Inicio para el administrador añade el bloque «Clientes con más urgencias» (s
 | Vehículos | `vehiculos` | `vehiculo-detalle` (con «Agregar vehículo» para el administrador de empresa) |
 | Alertas | `alertas` | |
 | Neumáticos | `stock` | `recauchutado` (segunda pestaña) |
-| Reportes | `reportes` | |
+| Reportes | `reportes` | Modal «Memoria del asistente» (`modal-memoria`) |
 | Sucursales (Empresa, administrador de empresa) | `sucursales` | |
 | Dispositivos (admin) | `dispositivos` | |
 | Estado de la flota (admin) | `flota` | |

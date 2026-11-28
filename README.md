@@ -40,7 +40,7 @@ Calibre digital ──Bluetooth──► App de medición (DAC) ──HTTPS─�
 | Base de datos | PostgreSQL con RLS, RPC, vistas y auditoría | `supabase/migrations/` |
 | Panel (`/adminpanel`) | SPA en módulos ES nativos, sin bundler; usa `supabase-js` y consulta bajo demanda (sin Realtime) | `adminpanel/index.html`, `assets/js/` |
 | Sitio público (`/`) | Landing estática con formulario de contacto | `index.html`, `assets/js/landing.js` |
-| Edge Functions auxiliares | Alta de clientes, usuarios de sucursal y cuentas de API (solo administrador); formulario de contacto; asistente de reportes con IA (solo lectura) | `supabase/functions/` |
+| Edge Functions auxiliares | Alta de clientes, usuarios de sucursal y cuentas de API (solo administrador); formulario de contacto; asistente de reportes con IA (no modifica datos de la flota) | `supabase/functions/` |
 | Hosting | Vercel sirve el sitio estático con CSP y cabeceras de seguridad | `vercel.json` |
 
 Proyecto Supabase vigente: `kootszosdejmawanfxug`. El proyecto anterior (`dqgrlflrjcarxlfetvoj`) quedó fuera de uso tras el cutover y ya no figura en el código ni en la CSP; solo se menciona de forma histórica en la documentación.

@@ -1,5 +1,52 @@
 [
   {
+    "id": "faltantes-asignacion-medicion",
+    "pregunta": "Dame una lista de los vehículos que les falta asignar neumático o que tienen neumático pero sin medición realizada",
+    "rol": "global",
+    "tool_esperada": "cobertura_flota",
+    "debe_contener_alguno": ["sin cubierta", "nunca medidas", "medición"]
+  },
+  {
+    "id": "plan-de-trabajo",
+    "pregunta": "Qué trabajos hay que hacer esta semana en el taller?",
+    "rol": "global",
+    "tool_esperada": "plan_de_trabajo"
+  },
+  {
+    "id": "proyeccion-8-semanas",
+    "pregunta": "Cuántas cubiertas hay que reemplazar en las próximas 8 semanas, por medida?",
+    "rol": "global",
+    "tool_esperada": "proyeccion_retiros",
+    "debe_contener_alguno": ["medida", "cubiertas"]
+  },
+  {
+    "id": "reporte-trimestral",
+    "pregunta": "Armar el reporte del tercer trimestre de 2026.",
+    "rol": "global",
+    "tool_esperada": "reporte_periodo",
+    "argumentos_esperados": { "tipo": "trimestral", "periodo": "2026-T3" }
+  },
+  {
+    "id": "informe-con-grafico",
+    "pregunta": "Mostrar en un gráfico de barras cuántas cubiertas hay de cada marca.",
+    "rol": "global",
+    "tool_esperada": "armar_informe",
+    "debe_contener_alguno": ["marca"]
+  },
+  {
+    "id": "calidad-de-datos",
+    "pregunta": "Hay mediciones sospechosas o medidores sin reportar?",
+    "rol": "global",
+    "tool_esperada": "calidad_de_datos"
+  },
+  {
+    "id": "ayuda-memoria",
+    "pregunta": "Dónde se puede borrar lo que el asistente recuerda?",
+    "rol": "global",
+    "tool_esperada": "ayuda_plataforma",
+    "debe_contener": ["memoria"]
+  },
+  {
     "id": "estado-vehiculo",
     "pregunta": "Cómo están los neumáticos del camión Camión 1?",
     "rol": "global",
@@ -103,12 +150,11 @@
     "argumentos_esperados": { "grupo": "marca" }
   },
   {
-    "id": "km-por-mm-sin-tool",
-    "pregunta": "Cuántos kilómetros por mm rinde la flota?",
+    "id": "km-por-mm-descartadas",
+    "pregunta": "Cuántos kilómetros por mm rindieron las cubiertas descartadas, por marca?",
     "rol": "global",
-    "tool_esperada": null,
-    "debe_contener_alguno": ["no tengo", "no hay", "no puedo", "no se"],
-    "no_debe_contener": ["km por mm de la flota es"]
+    "tool_esperada": "rendimiento_descartadas",
+    "debe_contener_alguno": ["km por mm", "no hay"]
   },
   {
     "id": "vehiculos-sucursal",

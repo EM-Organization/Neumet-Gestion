@@ -899,9 +899,12 @@
           </div>
         </div>
         <div class="rep-asistente" id="rep-asistente">
-          <label class="rep-field asis-cliente" data-admin-only>Cliente
-            <select id="rep-cliente" data-change="repClienteChange"></select>
-          </label>
+          <div class="asis-cabecera">
+            <label class="rep-field asis-cliente" data-admin-only>Cliente
+              <select id="rep-cliente" data-change="repClienteChange"></select>
+            </label>
+            <button type="button" class="btn ghost" id="asis-memoria">Memoria del asistente</button>
+          </div>
           <form id="asis-form" class="asis-form">
             <label class="asis-etiqueta" for="asis-pregunta">Preguntar sobre la flota</label>
             <div class="asis-entrada">
@@ -916,6 +919,20 @@
           <div id="asis-estado" class="asis-estado" role="status" aria-live="polite"></div>
           <div id="asis-historial" class="asis-historial"></div>
           <p class="asis-nota">Las preguntas y los datos consultados se procesan con un proveedor externo de IA.</p>
+        </div>
+        <div class="rep-card rep-precio" id="rep-precio-card" hidden>
+          <div class="rep-cpk-titulo">Precio de referencia de un neumático nuevo</div>
+          <p class="rep-cpk-nota">Se usa para calcular el ahorro por recauchutado. Dejar vacío para quitarlo.</p>
+          <form id="rep-precio-form" class="rep-precio-form">
+            <label class="rep-field">Monto
+              <input type="text" inputmode="decimal" id="rep-precio-monto" autocomplete="off"/>
+            </label>
+            <label class="rep-field">Moneda
+              <select id="rep-precio-moneda"></select>
+            </label>
+            <button type="submit" class="btn" id="rep-precio-guardar">Guardar precio</button>
+          </form>
+          <div class="login-error" id="rep-precio-error" role="alert"></div>
         </div>
         <h3 class="rep-export-titulo">Exportar datos</h3>
         <div class="rep-card">
@@ -967,6 +984,24 @@
 
     </div>
   </main>
+</div>
+
+<!-- Modal Memoria del asistente -->
+<div class="modal-backdrop" id="modal-memoria" data-backdrop-close="cerrarMemoria">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title" id="asis-mem-titulo">Memoria del asistente</div>
+      <div class="modal-sub">Preferencias, vocabulario y criterios que el asistente recuerda. Es común a toda la empresa.</div>
+    </div>
+    <div class="modal-body">
+      <div id="asis-mem-aviso" class="asis-estado" role="status" aria-live="polite"></div>
+      <div id="asis-mem-lista"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ghost" id="asis-mem-vaciar">Vaciar memoria</button>
+      <button class="btn primary" data-action="cerrarMemoria">Cerrar</button>
+    </div>
+  </div>
 </div>
 
 <!-- Modal Cliente -->

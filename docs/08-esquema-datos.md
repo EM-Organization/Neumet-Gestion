@@ -1695,3 +1695,54 @@ Implementa la compra por lote de stock (RN-29 y RN-30 de docs/23), la vida de la
 - **Vidas altas.** Las cubiertas con vida mayor que 3 que ya existen no cambian; el check nuevo solo impide valores negativos.
 - **Semanas.** Las semanas de Stock y del panel cambian al aplicar, porque pasan a usar la huella mínima. Es el criterio pedido en G-04.
 - **Sucursal sin alta.** El usuario de sucursal recibe 42501 al dar de alta por lote, por diseño: la gestión del stock es del perfil global.
+
+# Apéndice AI · Asistente de reportes: consultas, informes y memoria (`20261126110000_asistente_ampliacion.sql`)
+
+Implementa en la base la ampliación del asistente (issue #169, docs/24): consultas sobre un catálogo cerrado, faltantes, plan de trabajo, proyección de retiros, reportes de período (RN-22, RN-23, RN-24, RN-27) y memoria por empresa. Depende de `20261126090000` (apéndice AH) y `20261126100000` (apéndice AE). No modifica datos existentes. **Pendiente de aplicar:** se aplica con el CLI (`neumet-aplicar-migracion`), no con el MCP `apply_migration`.
+
+## AI.1 Cuota
+- `asistente_reservar` admite 60 preguntas por usuario y día (antes 30; reemplaza lo dicho en AH).
+
+## AI.2 Lectura
+Todas `security invoker`: aplican la RLS y los privilegios por columna de quien consulta. Ejecución solo para `authenticated`.
+
+| RPC | Devuelve |
+|---|---|
+| `asistente_catalogo()` | Temas, campos, filtros y métricas admitidos |
+| `asistente_consultar(p_cliente_id, p_consulta)` | Filas o grupos con totales exactos. Hasta 12 filtros, 14 campos, 3 grupos, 8 métricas y 3 órdenes; `limite` 1 a 400, `pagina` 1 a 1.000. Sin SQL libre: las expresiones salen del catálogo y los valores viajan citados |
+| `cobertura_flota(...)` | Posiciones sin neumático registrado y neumáticos montados sin medición («nunca» o de más de 30 días), auxilio aparte, vehículos sin distribución, totales y paginado por vehículo |
+| `plan_de_trabajo(...)` | Trabajos pendientes por vehículo (RN-18, solo el cálculo) |
+| `proyeccion_retiros(...)` | Neumáticos que llegan al retiro en un horizonte de semanas o km (RN-04, solo el cálculo) |
+| `rendimiento_descartadas(p_cliente_id, p_desde, p_hasta, p_grupo)` | Km por vida y por mm de las bajas, por marca, modelo, motivo o vida (RN-27) |
+| `calidad_de_datos(p_cliente_id, p_dias)` | Datos que faltan o son dudosos |
+
+Errores: 22023 (argumento o campo no admitido) y 42501.
+
+## AI.3 Precio de referencia y reporte de período
+- `precios_referencia (cliente_id PK, monto, moneda, updated_by, updated_at)`: RLS, `select` para `admin` y para el perfil global de su cliente; sin escritura directa. Auditada.
+- `precio_referencia_fijar(p_cliente_id, p_monto, p_moneda)` (`security definer`): solo el perfil global (`sucursal_autorizar_gestion`). Monto nulo borra. 23514 si no es mayor que 0, supera 9999999999 o la moneda no es válida; P0002 si el cliente no existe. Moneda por defecto, la del cliente.
+- `reporte_periodo(p_cliente_id, p_tipo, p_periodo)` (`security definer`, porque agrega costos): `mensual` con `AAAA-MM` o `trimestral` con `AAAA-T1` a `T4`. Solo `admin` y el perfil global de ese cliente (42501); 22023 con tipo o período inválido. `reporte_periodo_datos` es interna, sin ejecución para `authenticated`.
+
+Definiciones:
+- **Km por mm**: suma de km sobre suma de mm entre la primera y la última medición con odómetro de cada neumático, en la misma posición y vehículo, dentro del período, con km y mm mayores que 0.
+- **Costos**: lo gastado en el período por moneda y concepto (compra de neumáticos, cargas de costo y eventos con costo); montar no repite la compra.
+- **CPK y costo por mm**: sobre las bajas del período con costo en una sola moneda y km confiables; el costo por mm exige además profundidad inicial, vida 0 y última huella.
+- **Renovadas**: recauchutados recibidos. **Porcentaje de renovación**: renovadas sobre renovadas más nuevas ingresadas.
+- **Ahorro**: por cada renovada con costo en la moneda de referencia, precio de referencia menos costo del recauchutado. Sin precio, motivo `sin_precio_referencia`.
+- **Top**: 5 marcas y modelos por km por mm.
+- **Moneda heredada**: `eventos_neumatico.costo` y `neumaticos.precio_unidad`, que no guardan moneda, se toman como `UYU`, igual que en `20261117000000_costos_cpk.sql`. En producción no hay datos de ese tipo al 2026-11-28.
+
+## AI.4 Memoria
+- `asistente_memoria (id, cliente_id, tipo, texto, estado, origen, autor_id, autor, creada_at, editada_at, usada_at, vence_at)`: tipo `vocabulario`, `preferencia`, `criterio` o `reporte_favorito`; texto de 3 a 300; estado `activa` o `borrada`.
+- `asistente_memoria_historial`: acción (`crear`, `editar`, `borrar`, `restaurar`), valores anteriores, origen, actor y fecha.
+- RLS: `admin` ve todo; los perfiles de un cliente, lo de su cliente. Solo `select`; se escribe por RPC. Auditada, salvo `usada_at`.
+- `asistente_memoria_guardar`, `_borrar` (una o todas), `_restaurar` y `_usar` (hasta 50 ids): `admin` o cualquier perfil del cliente (global o sucursal); resto 42501. Hasta 50 entradas activas (54000), repetida 23505, inexistente P0002.
+- `asistente_memoria_rechazo(texto)` devuelve el motivo (`precios_o_costos`, `datos_personales`, `claves`, `instrucciones`) y el alta lo rechaza con 23514. Filtra lo detectable; el riesgo residual está aceptado (docs/24 §6.1).
+
+## AI.5 Pruebas
+- SQL: `tests/sql/t_122_asistente_ampliacion.sql` (flota que supera los topes, roles, reportes, precio y memoria). Ajustes en `t_96`, `t_120` y `concurrencia_asistente_cuota.sh`. `tests/sql/run.sh` aplica la migración dos veces.
+- E2E: `tests/e2e/specs/asistente.mjs`, con la API real y el JWT de cada rol.
+
+## AI.6 Riesgos de despliegue
+- **Orden.** Migración aplicada y verificada, después la fusión del front y después la función `asistente-reportes` (docs/11 §9).
+- **Intervalo.** El panel nuevo contra la función anterior no muestra informes: desplegar la función junto con la fusión.

@@ -573,5 +573,35 @@
   "archivo": "supabase/migrations/20261126090000_asistente_uso.sql",
   "linea": 102,
   "texto": "from public.perfiles p where p.user_id = v_uid;"
+ },
+ {
+  "archivo": "supabase/migrations/20261126110000_asistente_ampliacion.sql",
+  "linea": 54,
+  "texto": "from public.perfiles p where p.user_id = v_uid;"
+ },
+ {
+  "archivo": "supabase/migrations/20261126110000_asistente_ampliacion.sql",
+  "linea": 984,
+  "texto": "from public.perfiles p where p.user_id = auth.uid()), 'sistema'),"
+ },
+ {
+  "archivo": "supabase/migrations/20261126110000_asistente_ampliacion.sql",
+  "linea": 1164,
+  "texto": "if not (public.is_admin() or exists (select 1 from public.perfiles p"
+ },
+ {
+  "archivo": "supabase/migrations/20261126110000_asistente_ampliacion.sql",
+  "linea": 1237,
+  "texto": "and exists (select 1 from public.perfiles p where p.user_id = (select auth.uid()) and p.rol = 'cliente'));"
+ },
+ {
+  "archivo": "supabase/migrations/20261126110000_asistente_ampliacion.sql",
+  "linea": 1244,
+  "texto": "and exists (select 1 from public.perfiles p where p.user_id = (select auth.uid()) and p.rol = 'cliente'));"
+ },
+ {
+  "archivo": "supabase/migrations/20261126110000_asistente_ampliacion.sql",
+  "linea": 1267,
+  "texto": "select p.rol, p.cliente_id, p.email into v_rol, v_cli, v_mail from public.perfiles p where p.user_id = auth.uid();"
  }
 ]
