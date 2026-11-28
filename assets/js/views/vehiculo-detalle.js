@@ -326,7 +326,7 @@ function seccionMedicion(fila) {
       <span class="vd-med-est">${tagEstado(e.id)}</span>
       ${zonaMin ? html`<span class="vd-med-zona">Zona ${zonaMin.nombre.toLowerCase()}</span>` : ''}
     </div>
-    <ul class="vd-zonas" aria-label="Huella por zona, en milímetros">${zonas.map(z => html`<li class="vd-zona est-${ESTADOS[z.id].estilo}${z === zonaMin ? ' min' : ''}">
+    <ul class="vd-zonas" aria-label="Huella por zona, en milímetros">${zonas.map(z => html`<li class="vd-zona est-${ESTADOS[z.id].estilo}${Number(z.valor) === minimo ? ' min' : ''}">
       <span class="vd-zona-pista"><span class="vd-zona-barra h${nulo(z.valor) ? 0 : Math.max(1, Math.round(Number(z.valor) / tope * 10))}"></span></span>
       <span class="vd-zona-nombre">${z.nombre}</span>
       <span class="vd-zona-valor"><span class="vd-zona-sim" aria-hidden="true">${ESTADOS[z.id].simbolo}</span>${fmtMedida(z.valor)}</span></li>`)}</ul>

@@ -641,21 +641,22 @@
 .vd-med-etq, .vd-med-zona { font-size: 13px; color: var(--text-secondary); }
 .vd-med-num { font-family: var(--font-display); font-weight: 700; font-size: 48px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--n-oscuro); }
 .vd-med-num small { font-family: var(--font); font-size: 20px; font-weight: 600; }
-.vd-zonas { list-style: none; margin: 0; padding: 0; flex: 1 1 260px; display: flex; gap: 10px; }
-.vd-zona { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.vd-zona-pista { width: 100%; height: 72px; display: flex; align-items: flex-end; }
-.vd-zona-barra { display: block; width: 100%; box-sizing: border-box; min-height: 6px; border: 2px solid var(--est-sinDatos-stroke); border-radius: 8px 8px 4px 4px; background: var(--est-sinDatos-fill); }
-.vd-zona.est-bueno .vd-zona-barra { background: var(--est-bueno-fill); border-color: var(--est-bueno-stroke); }
-.vd-zona.est-poco .vd-zona-barra { background: var(--est-poco-fill); border-color: var(--est-poco-stroke); }
-.vd-zona.est-mayor .vd-zona-barra { background: var(--est-mayor-fill); border-color: var(--est-mayor-stroke); }
-.vd-zona.est-limite .vd-zona-barra { background: var(--est-limite-fill); border-color: var(--est-limite-stroke); }
-.vd-zona.min .vd-zona-barra { box-shadow: 0 0 0 2px var(--n-oscuro); }
+.vd-zonas { list-style: none; margin: 0; padding: 0; flex: 1 1 240px; max-width: 360px; display: flex; gap: 12px; }
+/* La columna anula el fondo de las clases globales .est-*: el color de estado va solo en la barra, sobre una pista neutra. */
+.vd-zona { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; }
+.vd-zona-pista { width: 100%; max-width: 56px; height: 88px; display: flex; align-items: flex-end; overflow: hidden; border-radius: 8px; background: var(--surface-2); }
+.vd-zona-barra { display: block; width: 100%; min-height: 4px; background: var(--est-sinDatos-stroke); }
+.vd-zona.est-bueno .vd-zona-barra { background: var(--est-bueno-stroke); }
+.vd-zona.est-poco .vd-zona-barra { background: var(--est-poco-stroke); }
+.vd-zona.est-mayor .vd-zona-barra { background: var(--est-mayor-stroke); }
+.vd-zona.est-limite .vd-zona-barra { background: var(--est-limite-stroke); }
 .vd-zona.est-bueno .vd-zona-sim { color: var(--est-bueno-sym); } .vd-zona.est-poco .vd-zona-sim { color: var(--est-poco-sym); }
 .vd-zona.est-mayor .vd-zona-sim { color: var(--est-mayor-sym); } .vd-zona.est-limite .vd-zona-sim { color: var(--est-limite-sym); }
-.vd-zona-nombre { font-size: 12px; color: var(--text-secondary); }
+.vd-zona-nombre { order: 1; font-size: 12px; color: var(--text-secondary); }
+.vd-zona.min .vd-zona-nombre { font-weight: 700; color: var(--n-oscuro); text-decoration: underline; text-underline-offset: 3px; }
 .vd-zona-valor { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .vd-zona-sim { font-size: 11px; font-weight: 800; }
-.vd-zona-barra.h0 { height: 0; min-height: 0; border-width: 0; } .vd-zona-barra.h1 { height: 10%; } .vd-zona-barra.h2 { height: 20%; } .vd-zona-barra.h3 { height: 30%; }
+.vd-zona-barra.h0 { height: 0; min-height: 0; } .vd-zona-barra.h1 { height: 10%; } .vd-zona-barra.h2 { height: 20%; } .vd-zona-barra.h3 { height: 30%; }
 .vd-zona-barra.h4 { height: 40%; } .vd-zona-barra.h5 { height: 50%; } .vd-zona-barra.h6 { height: 60%; } .vd-zona-barra.h7 { height: 70%; }
 .vd-zona-barra.h8 { height: 80%; } .vd-zona-barra.h9 { height: 90%; } .vd-zona-barra.h10 { height: 100%; }
 .vd-panel-vacio { color: var(--text-secondary); font-size: 14px; padding: 8px 0; }
