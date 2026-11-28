@@ -987,25 +987,57 @@
 
 /* Asistente de reportes (docs/24 §2): el campo, la respuesta con su fuente y los reportes listos. Solo escritorio (docs/14 §5). */
 .rep-asistente { background:var(--surface); border:1px solid var(--border); border-top:4px solid var(--accent-dark); border-radius:14px; padding:24px; margin-bottom:28px; box-shadow:0 6px 20px rgba(0,0,0,0.06); }
-.asis-cliente { max-width:280px; margin-bottom:14px; }
+.asis-cliente { width:280px; }
+.asis-cabecera { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:14px; }
+.asis-cabecera #asis-memoria { margin-left:auto; }
 .asis-form { display:flex; flex-direction:column; gap:10px; }
 .asis-etiqueta { font-size:18px; font-weight:700; color:var(--text-primary); }
 .asis-entrada { display:flex; gap:10px; align-items:stretch; }
 .asis-entrada textarea { flex:1; min-height:72px; resize:vertical; background:var(--surface-secondary); border:1px solid var(--border-strong); border-radius:10px; padding:12px 14px; font-size:16px; font-family:var(--font); color:var(--text-primary); outline:none; }
 .asis-entrada textarea:focus { border-color:var(--accent-dark); box-shadow:0 0 0 3px var(--accent-light); background:var(--surface); }
 .asis-entrada button { padding:0 24px; justify-content:center; font-size:15px; }
-.asis-entrada button:disabled, .asis-listos button:disabled { opacity:.5; cursor:not-allowed; }
+.asis-entrada button:disabled, .asis-listos button:disabled, .asis-opciones button:disabled, #asis-memoria:disabled { opacity:.5; cursor:not-allowed; }
 .asis-nota { font-size:12px; color:var(--text-secondary); margin:12px 0 0; }
 .asis-estado { display:flex; gap:8px; align-items:center; flex-wrap:wrap; min-height:20px; margin:10px 0 0; font-size:13px; color:var(--text-secondary); }
 .asis-historial { display:flex; flex-direction:column; gap:12px; margin-top:8px; }
 .asis-historial:empty { display:none; }
 .asis-pregunta-hecha { margin:0; align-self:flex-end; max-width:80%; background:var(--surface-secondary); border:1px solid var(--border); border-radius:12px; padding:8px 14px; font-size:14px; font-weight:600; color:var(--text-primary); }
 .asis-sin-respuesta { margin-left:6px; font-size:12px; font-weight:600; color:var(--text-secondary); }
-.asis-respuesta { display:flex; flex-direction:column; align-items:flex-start; gap:8px; border-left:3px solid var(--accent-dark); padding:2px 0 2px 12px; }
+.asis-respuesta { display:flex; flex-direction:column; align-items:stretch; min-width:0; gap:8px; border-left:3px solid var(--accent-dark); padding:2px 0 2px 12px; }
 .asis-respuesta p { margin:0; font-size:14px; line-height:1.5; color:var(--text-primary); }
 .asis-respuesta .asis-fuente { font-size:12px; color:var(--text-secondary); }
 .asis-tabla { overflow-x:auto; align-self:stretch; }
+.asis-respuesta .btn { align-self:flex-start; }
 .asis-respuesta [data-asis-csv] { border-color:var(--border-strong); }
+.asis-bloque { display:flex; flex-direction:column; align-items:stretch; gap:6px; max-width:780px; }
+.asis-titulo { margin:6px 0 0; font-size:17px; }
+.asis-bloque-titulo { margin:6px 0 0; font-size:14px; }
+.asis-tabla { max-height:420px; overflow:auto; }
+.asis-enlace { background:none; border:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer; }
+.asis-cifra { border:1px solid var(--border); border-radius:10px; padding:10px 14px; max-width:420px; }
+.asis-cifra-etiqueta { font-size:13px; color:var(--text-secondary); }
+.asis-cifra-valor { font-size:28px; line-height:1.2; color:var(--text-primary); }
+.asis-leyenda { display:flex; flex-wrap:wrap; gap:14px; list-style:none; margin:0; padding:0; font-size:12px; color:var(--text-primary); }
+.asis-leyenda li { display:flex; align-items:center; gap:5px; }
+.asis-respuesta .asis-eje { font-size:12px; color:var(--text-secondary); }
+.asis-grafico svg { display:block; max-width:720px; height:auto; font-family:var(--font); }
+.asis-datos summary, .asis-memoria-usada summary { cursor:pointer; font-size:12px; font-weight:600; color:var(--text-secondary); }
+.asis-semaforo { list-style:none; margin:0; padding:0; font-size:14px; }
+.asis-semaforo li { display:flex; gap:10px; padding:4px 0; border-bottom:1px solid var(--border); }
+.asis-sem-estado { min-width:90px; font-weight:600; }
+.asis-sem-critico .asis-sem-estado { color:var(--danger); }
+.asis-acciones { margin:0; padding-left:20px; font-size:14px; }
+.asis-acciones li { padding:3px 0; }
+.asis-exportar, .asis-opciones { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.asis-opciones p { flex-basis:100%; }
+.asis-opciones button { border-radius:999px; }
+.asis-memoria-cambio { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.asis-memoria-usada ul { margin:4px 0 0; padding-left:20px; font-size:13px; }
+.asis-mem-form { display:flex; gap:8px; align-items:center; }
+.asis-mem-form input { flex:1; min-width:0; padding:8px 10px; border:1px solid var(--border-strong); border-radius:8px; font:inherit; }
+.asis-mem-vacia { font-size:14px; color:var(--text-secondary); }
+#rep-precio-card[hidden] { display:none; }
+.rep-precio-form { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
 .asis-sugerencias { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .asis-listos { display:contents; }
 .asis-listos button { border-radius:999px; padding:7px 14px; }

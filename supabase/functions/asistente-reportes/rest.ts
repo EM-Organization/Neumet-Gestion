@@ -40,7 +40,7 @@ async function ejecutar(pedir: typeof fetch, url: string, init: RequestInit): Pr
     return { ok: false, status: 0, code: '' };
   }
   const texto = await res.text().catch(() => '');
-  if (!res.ok) return { ok: false, status: res.status, code: codigoDe(texto) };
+  if (!res.ok) return { ok: false, status: res.status, ...errorDe(texto) };
   if (texto === '') return { ok: true, filas: [] };
   let cuerpo: unknown;
   try {
@@ -51,13 +51,19 @@ async function ejecutar(pedir: typeof fetch, url: string, init: RequestInit): Pr
   return { ok: true, filas: Array.isArray(cuerpo) ? cuerpo : [cuerpo] };
 }
 
+// Errores que la base redacta para quien consulta (argumento inválido, rechazo de la memoria): su mensaje se conserva.
+const CODIGOS_CON_MENSAJE = ['22023', '23514', '54000', '23505'];
+
 // PostgREST informa el código de Postgres (p. ej. 42501) en el campo `code` del cuerpo del error.
-function codigoDe(texto: string): string {
+function errorDe(texto: string): { code: string; mensaje?: string } {
   try {
-    const cuerpo = JSON.parse(texto) as { code?: unknown };
-    return typeof cuerpo?.code === 'string' ? cuerpo.code : '';
+    const cuerpo = JSON.parse(texto) as { code?: unknown; message?: unknown };
+    const code = typeof cuerpo?.code === 'string' ? cuerpo.code : '';
+    return CODIGOS_CON_MENSAJE.includes(code) && typeof cuerpo.message === 'string'
+      ? { code, mensaje: cuerpo.message.slice(0, 500) }
+      : { code };
   } catch {
-    return '';
+    return { code: '' };
   }
 }
 

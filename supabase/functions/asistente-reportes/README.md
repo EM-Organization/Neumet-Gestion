@@ -9,15 +9,35 @@ con el modelo gratuito, con respaldo de pago ante fallos.
 `POST /functions/v1/asistente-reportes` con `Authorization: Bearer <JWT del usuario>` y JSON:
 
 ```json
-{ "pregunta": "string", "historial": [{ "rol": "usuario" | "asistente", "texto": "string" }], "cliente_id": 5 }
+{ "pregunta": "string", "historial": [{ "rol": "usuario" | "asistente", "texto": "string" }], "cliente_id": 5, "progreso": true }
 ```
 
 - `pregunta`: tras `trim`, de 1 a 500 caracteres.
 - `historial`: opcional; hasta 10 turnos, `texto` de hasta 4000 caracteres.
 - `cliente_id`: `null`, ausente o entero positivo. Solo lo usa el perfil `admin`; la RPC lo valida.
 - Cuerpo de hasta 24 KB.
+- `progreso`: opcional. Con `true` la respuesta es NDJSON (HTTP 200): una línea `{"paso": "..."}` por avance y al final
+  `{"fin": {"status", "body"}}` con el estado y el cuerpo que habría tenido la respuesta común. Los rechazos previos al
+  trabajo (validación, cupo, acceso) llegan como JSON común.
 
-Éxito (200): `{ "ok": true, "bloques": [...], "fuentes": [...], "modelo": "...", "cuota": { "usadas", "limite" } }`.
+Éxito (200):
+
+```json
+{
+  "ok": true,
+  "titulo": null,
+  "bloques": [],
+  "sugerencias": [],
+  "aclaracion": { "pregunta": "", "opciones": [] },
+  "fuentes": [],
+  "memoria": { "cambios": [], "usada": [] },
+  "modelo": "...",
+  "cuota": { "usadas": 1, "limite": 60 }
+}
+```
+
+`aclaracion` solo aparece cuando el asistente pregunta antes de responder. Los bloques (`titulo`, `parrafo`, `cifra`,
+`tabla`, `grafico`, `semaforo`, `acciones`) están en `contrato.ts`; las cifras salen de los resultados de las tools.
 
 | Estado                | `error`                                                        | Causa                                                                                   |
 | --------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -27,7 +47,7 @@ con el modelo gratuito, con respaldo de pago ante fallos.
 | 429                   | `cuota`                                                        | Sin cupo diario (campo `cuota` con `usadas` y `limite`)                                 |
 | 502                   | `fallo_modelo`                                                 | OpenRouter falló en el principal y en el respaldo                                       |
 | 503                   | `no_disponible`                                                | Falta `OPENROUTER_API_KEY`, o OpenRouter respondió 401, 402 o 403                       |
-| 504                   | `tiempo`                                                       | Pasaron 55 s, o la señal de tiempo se cortó en una llamada                              |
+| 504                   | `tiempo`                                                       | Pasaron 110 s, o la señal de tiempo se cortó en una llamada                             |
 | 500                   | `error_interno`                                                | Error inesperado o respuesta malformada de la RPC                                       |
 
 ## Flujo
@@ -35,8 +55,12 @@ con el modelo gratuito, con respaldo de pago ante fallos.
 1. `preludio` (CORS, método, Bearer, `getUser`, tamaño) y validación del cuerpo.
 2. Sin `OPENROUTER_API_KEY`: 503 sin reservar cupo.
 3. `asistente_reservar` (RPC con el JWT del usuario). Sin cupo: 429.
-4. Bucle: hasta 8 vueltas, hasta 6 llamadas a tools. Al agotar las 6, la vuelta siguiente va con `tool_choice: none`.
-5. `asistente_cerrar` siempre que se reservó cupo (ok o error). Si falla, solo queda en el log (`cerrar_fallo`).
+4. Lee la descripción de los datos (`asistente_catalogo`) y la memoria vigente de la empresa. En paralelo, el paso de
+   memoria le pasa al modelo **solo** la pregunta y la memoria, para decidir qué guardar o borrar.
+5. Bucle: hasta 16 vueltas y 12 llamadas a tools de lectura. Al agotarlas, o pasados 80 s, solo se ofrecen las que
+   cierran (`armar_informe`, `pedir_aclaracion`), que no cuentan para el límite y terminan la pregunta.
+6. Si hubo respuesta, aplica los cambios de memoria y los anuncia.
+7. `asistente_cerrar` siempre que se reservó cupo (ok o error). Si falla, solo queda en el log (`cerrar_fallo`).
 
 ## Modelos y respaldo
 
@@ -68,7 +92,10 @@ JWT del usuario. Una prueba falla si algún `.ts` de la carpeta la menciona.
 - `rest.ts`: PostgREST y Auth con `fetch`.
 - `deps.ts`: cableado real desde el entorno. `index.ts` solo arranca el servidor.
 - `servidor_e2e.ts`: arnés de las pruebas e2e. Usa el handler real, PostgREST real y un modelo guionado (ver abajo).
-- `catalogo.ts`, `contrato.ts`: catálogo de tools y contrato compartido (los mantiene la tarea del catálogo).
+- `catalogo.ts`, `contrato.ts`: ensamblado del catálogo y contrato compartido.
+- `tools.ts`, `campos.ts`, `guia.ts`: tools de lectura, validación de argumentos y guía de la plataforma.
+- `sesion.ts`, `informe.ts`: resultados de la pregunta, bloques del informe y aclaraciones.
+- `memoria.ts`: memoria por empresa. `prompt.ts`, `formato.ts`: prompt y texto plano a bloques.
 
 ## Pruebas
 

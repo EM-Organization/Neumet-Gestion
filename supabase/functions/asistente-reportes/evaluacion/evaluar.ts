@@ -1,18 +1,19 @@
 // Juego de evaluación del asistente de reportes (docs/24 §8.4). A pedido, nunca en CI: gasta cuota de OpenRouter y no es
 // determinista. Usar solo el demo de NEUMET; nunca un usuario de un cliente real.
 //
-// Variables: OPENROUTER_API_KEY, ASISTENTE_MODELO, SUPABASE_URL, SUPABASE_ANON_KEY, EVAL_JWT (perfil global del demo),
+// Variables: OPENROUTER_API_KEY, ASISTENTE_MODELO (uno o varios modelos separados por comas: se miden todos),
+// SUPABASE_URL, SUPABASE_ANON_KEY, EVAL_JWT (perfil global del demo),
 // EVAL_CLIENTE_ID, EVAL_CLIENTE_NOMBRE, y opcionales EVAL_JWT_SUCURSAL, EVAL_SUCURSAL_ID, EVAL_SUCURSAL_NOMBRE (sin
 // ellas se omiten los casos de sucursal).
 // Uso: deno run --allow-net --allow-env --allow-read supabase/functions/asistente-reportes/evaluacion/evaluar.ts
 //
-// Cada caso de preguntas.json se corre con el catálogo real, el prompt real y un bucle mínimo contra OpenRouter. Un caso
-// falla si: no llama a `tool_esperada`, sus argumentos no coinciden con `argumentos_esperados`, la respuesta no tiene
-// `debe_contener` ni alguno de `debe_contener_alguno`, o tiene algo de `no_debe_contener`.
+// Cada caso de preguntas.json se corre con el catálogo real, el prompt real y un bucle mínimo contra OpenRouter, sin
+// memoria de la empresa (el evaluador no escribe nada). Un caso falla si: no llama a `tool_esperada`, sus argumentos no
+// coinciden con `argumentos_esperados`, la respuesta no tiene `debe_contener` ni alguno de `debe_contener_alguno`, o
+// tiene algo de `no_debe_contener`. Por caso y por modelo se informan las consultas, los tokens y el tiempo.
 
 import { catalogo } from '../catalogo.ts';
-import type { ConsultaSelect, Contexto, Rest, ResultadoRest } from '../contrato.ts';
-import { aBloques } from '../formato.ts';
+import type { Bloque, ConsultaSelect, Contexto, Rest, ResultadoRest } from '../contrato.ts';
 
 interface Caso {
   id: string;
@@ -37,7 +38,8 @@ interface Llamada {
   argumentos: string;
 }
 
-const VUELTAS_MAXIMAS = 6;
+const VUELTAS_MAXIMAS = 16;
+const CONSULTAS_MAXIMAS = 12;
 const URL_OPENROUTER = 'https://openrouter.ai/api/v1/chat/completions';
 
 function env(nombre: string): string {
@@ -52,8 +54,8 @@ function hoyEnMontevideo(): string {
 
 async function respuestaRest(respuesta: Response): Promise<ResultadoRest> {
   if (respuesta.ok) return { ok: true, filas: await respuesta.json() };
-  const cuerpo = (await respuesta.json().catch(() => ({}))) as { code?: string };
-  return { ok: false, status: respuesta.status, code: cuerpo.code ?? '' };
+  const cuerpo = (await respuesta.json().catch(() => ({}))) as { code?: string; message?: string };
+  return { ok: false, status: respuesta.status, code: cuerpo.code ?? '', mensaje: cuerpo.message };
 }
 
 /** `Rest` real contra PostgREST con el JWT del perfil de prueba. Mismo filtrado que el handler: solo lectura. */
@@ -70,46 +72,92 @@ function restDe(jwt: string, base: string, anon: string): Rest {
     },
     async rpc(fn: string, args: Record<string, unknown>): Promise<ResultadoRest> {
       const url = `${base}/rest/v1/rpc/${fn}`;
-      return respuestaRest(await fetch(url, { method: 'POST', headers: cabeceras, body: JSON.stringify(args) }));
+      const r = await respuestaRest(
+        await fetch(url, { method: 'POST', headers: cabeceras, body: JSON.stringify(args) }),
+      );
+      // Una RPC que devuelve un objeto llega sin lista.
+      return r.ok && !Array.isArray(r.filas) ? { ok: true, filas: [r.filas] } : r;
     },
   };
 }
 
-async function chat(modelo: string, mensajes: Mensaje[], tools: unknown[]): Promise<Mensaje> {
+async function chat(
+  modelo: string,
+  mensajes: Mensaje[],
+  tools: unknown[],
+): Promise<{ mensaje: Mensaje; tokens: number }> {
   const respuesta = await fetch(URL_OPENROUTER, {
     method: 'POST',
     headers: { authorization: `Bearer ${env('OPENROUTER_API_KEY')}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: modelo, messages: mensajes, tools, temperature: 0 }),
+    body: JSON.stringify({ model: modelo, messages: mensajes, tools, temperature: 0, max_tokens: 4000 }),
   });
   if (!respuesta.ok) throw new Error(`OpenRouter respondió ${respuesta.status}`);
-  const cuerpo = (await respuesta.json()) as { choices: Array<{ message: Mensaje }> };
-  return cuerpo.choices[0].message;
+  const cuerpo = (await respuesta.json()) as {
+    choices: Array<{ message: Mensaje }>;
+    usage?: { total_tokens?: number };
+  };
+  return { mensaje: cuerpo.choices[0].message, tokens: cuerpo.usage?.total_tokens ?? 0 };
+}
+
+interface Corrida {
+  texto: string;
+  llamadas: Llamada[];
+  tokens: number;
+}
+
+/** Todo el texto visible de la respuesta. */
+function textoDe(bloques: Bloque[]): string {
+  return bloques.flatMap((b) => {
+    switch (b.tipo) {
+      case 'titulo':
+      case 'parrafo':
+        return [b.texto];
+      case 'cifra':
+        return [b.etiqueta, b.valor];
+      case 'tabla':
+        return [b.titulo ?? '', ...b.columnas, ...b.filas.flat()];
+      case 'grafico':
+        return [b.titulo, ...b.etiquetas, ...b.series.map((x) => x.nombre)];
+      case 'semaforo':
+        return [b.titulo ?? '', ...b.elementos.flatMap((e) => [e.etiqueta, e.valor ?? ''])];
+      case 'acciones':
+        return [b.titulo ?? '', ...b.elementos.map((e) => e.texto)];
+    }
+  }).join(' ');
 }
 
 /** Bucle mínimo: el modelo pide tools, se ejecutan con el catálogo y se devuelve el resultado al modelo. */
-async function correr(
-  caso: Caso,
-  ctx: Contexto,
-  rest: Rest,
-  modelo: string,
-): Promise<{ texto: string; llamadas: Llamada[] }> {
-  const tools = catalogo.toolsParaRol(ctx);
+async function correr(caso: Caso, ctx: Contexto, rest: Rest, modelo: string): Promise<Corrida> {
+  const tools = catalogo.toolsParaRol(ctx, await catalogo.describirDatos(ctx, rest));
+  const sesion = catalogo.crearSesion();
   const mensajes: Mensaje[] = [
-    { role: 'system', content: catalogo.armarPrompt(ctx, tools) },
+    { role: 'system', content: catalogo.armarPrompt(ctx, tools, []) },
     { role: 'user', content: caso.pregunta },
   ];
   const llamadas: Llamada[] = [];
+  let tokens = 0;
   for (let vuelta = 0; vuelta < VUELTAS_MAXIMAS; vuelta++) {
-    const mensaje = await chat(modelo, mensajes, tools);
-    if (!mensaje.tool_calls?.length) return { texto: mensaje.content ?? '', llamadas };
-    mensajes.push(mensaje);
-    for (const llamada of mensaje.tool_calls) {
-      const salida = await catalogo.ejecutarTool(llamada.function.name, llamada.function.arguments, ctx, rest);
-      llamadas.push({ nombre: llamada.function.name, argumentos: llamada.function.arguments });
+    const agotado = llamadas.length >= CONSULTAS_MAXIMAS;
+    const r = await chat(modelo, mensajes, agotado ? tools.filter((t) => catalogo.esCierre(t.function.name)) : tools);
+    tokens += r.tokens;
+    if (!r.mensaje.tool_calls?.length) {
+      return { texto: textoDe(catalogo.aBloques(r.mensaje.content ?? '')), llamadas, tokens };
+    }
+    mensajes.push(r.mensaje);
+    for (const llamada of r.mensaje.tool_calls) {
+      const { name, arguments: argumentos } = llamada.function;
+      const salida = await catalogo.ejecutarTool(name, argumentos, ctx, rest, sesion);
+      llamadas.push({ nombre: name, argumentos });
+      if (salida.cierre) {
+        const texto = salida.cierre.tipo === 'aclaracion'
+          ? `${salida.cierre.pregunta} ${salida.cierre.opciones.join(' ')}`
+          : textoDe(salida.cierre.bloques);
+        return { texto, llamadas, tokens };
+      }
       mensajes.push({ role: 'tool', tool_call_id: llamada.id, content: salida.contenido });
     }
   }
-  return { texto: '', llamadas };
+  return { texto: '', llamadas, tokens };
 }
 
 const normalizar = (texto: string): string => texto.toLowerCase();
@@ -126,13 +174,7 @@ function evaluar(caso: Caso, resultado: { texto: string; llamadas: Llamada[] }):
       }
     }
   }
-  const plano = normalizar(
-    aBloques(resultado.texto)
-      .map((
-        bloque,
-      ) => (bloque.tipo === 'parrafo' ? bloque.texto : [...bloque.columnas, ...bloque.filas.flat()].join(' ')))
-      .join(' '),
-  );
+  const plano = normalizar(resultado.texto);
   for (const fragmento of caso.debe_contener ?? []) {
     if (!plano.includes(normalizar(fragmento))) return `falta «${fragmento}»`;
   }
@@ -169,30 +211,42 @@ function contextoDe(rol: 'global' | 'sucursal', hoy: string): Contexto {
 async function main(): Promise<void> {
   const base = env('SUPABASE_URL');
   const anon = env('SUPABASE_ANON_KEY');
-  const modelo = env('ASISTENTE_MODELO');
+  const modelos = env('ASISTENTE_MODELO').split(',').map((m) => m.trim()).filter(Boolean);
   const casos = JSON.parse(await Deno.readTextFile(new URL('./preguntas.json', import.meta.url))) as Caso[];
   const hoy = hoyEnMontevideo();
   const jwtSucursal = Deno.env.get('EVAL_JWT_SUCURSAL');
 
   let fallas = 0;
-  for (const caso of casos) {
-    const jwt = caso.rol === 'global' ? env('EVAL_JWT') : jwtSucursal;
-    if (!jwt) {
-      console.log(`OMITIDA ${caso.id} · falta EVAL_JWT_SUCURSAL`);
-      continue;
+  for (const modelo of modelos) {
+    console.log(`\nModelo ${modelo}`);
+    let bien = 0;
+    let corridos = 0;
+    for (const caso of casos) {
+      const jwt = caso.rol === 'global' ? env('EVAL_JWT') : jwtSucursal;
+      if (!jwt) {
+        console.log(`OMITIDA ${caso.id} · falta EVAL_JWT_SUCURSAL`);
+        continue;
+      }
+      const ctx = contextoDe(caso.rol, hoy);
+      const inicio = Date.now();
+      corridos++;
+      try {
+        const resultado = await correr(caso, ctx, restDe(jwt, base, anon), modelo);
+        const motivo = evaluar(caso, resultado);
+        if (!motivo) bien++;
+        console.log(
+          `${
+            motivo ? 'FALLA' : 'OK'
+          } ${caso.id} · consultas ${resultado.llamadas.length} · tokens ${resultado.tokens}` +
+            ` · ${((Date.now() - inicio) / 1000).toFixed(1)} s${motivo ? ` · ${motivo}` : ''}`,
+        );
+      } catch (error) {
+        console.log(`FALLA ${caso.id} · ${error instanceof Error ? error.message : 'error desconocido'}`);
+      }
     }
-    const ctx = contextoDe(caso.rol, hoy);
-    try {
-      const resultado = await correr(caso, ctx, restDe(jwt, base, anon), modelo);
-      const motivo = evaluar(caso, resultado);
-      if (motivo) fallas++;
-      console.log(`${motivo ? 'FALLA' : 'OK'} ${caso.id}${motivo ? ` · ${motivo}` : ''}`);
-    } catch (error) {
-      fallas++;
-      console.log(`FALLA ${caso.id} · ${error instanceof Error ? error.message : 'error desconocido'}`);
-    }
+    fallas += corridos - bien;
+    console.log(`${modelo}: ${bien} de ${corridos} casos OK`);
   }
-  console.log(`${casos.length - fallas} de ${casos.length} casos OK`);
   if (fallas > 0) Deno.exit(1);
 }
 

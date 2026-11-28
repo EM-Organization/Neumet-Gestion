@@ -1,6 +1,6 @@
 -- Asistente de reportes con IA: cuota y registro (migración 20261126090000_asistente_uso.sql, docs/24 §4, §7, §9):
 --   1. asistente_reservar por rol (global, sucursal, admin, api, sin perfil, empresa dada de baja, anon);
---   2. cuota de 30 por usuario y día, con las filas de ayer y de «cuota» que no cuentan;
+--   2. cuota de 60 por usuario y día, con las filas de ayer y de «cuota» que no cuentan;
 --   3. asistente_cerrar: solo la fila propia «en_curso», validaciones y cierre repetido;
 --   4. visibilidad de asistente_uso por rol y escrituras directas denegadas;
 --   5. las dos RPC son SECURITY DEFINER con search_path vacío.
@@ -16,7 +16,7 @@ create temp table res (paso text, r jsonb);
 grant all on res to public;
 
 insert into auth.users (id, email) values
-  ('e1200000-0000-0000-0000-000000000002', 'ga2@t'),    -- global de A: 29 de ayer y una «cuota» de hoy
+  ('e1200000-0000-0000-0000-000000000002', 'ga2@t'),    -- global de A: 59 de ayer y una «cuota» de hoy
   ('e1200000-0000-0000-0000-000000000003', 'ga3@t'),    -- global de A: caso de pedir otro cliente y de cierre
   ('e1200000-0000-0000-0000-0000000000a1', 'suc120@t'), -- sucursal Salto de A
   ('e1200000-0000-0000-0000-0000000000d1', 'baja120@t'); -- perfil de una empresa dada de baja
@@ -29,27 +29,27 @@ insert into public.perfiles (user_id, rol, cliente_id, sucursal_id) values
   ('e1200000-0000-0000-0000-0000000000a1', 'cliente', 1, 1201),
   ('e1200000-0000-0000-0000-0000000000d1', 'cliente', 1203, null);
 
--- Partida. Global A (u_cli_a, de los fixtures): 29 filas ok de hoy. Global A2: 29 de ayer y una «cuota» de hoy.
+-- Partida. Global A (u_cli_a, de los fixtures): 59 filas ok de hoy. Global A2: 59 de ayer y una «cuota» de hoy.
 insert into public.asistente_uso (user_id, cliente_id, dia, resultado)
-  select test.u_cli_a(), 1, pg_temp.hoy(), 'ok' from generate_series(1, 29);
+  select test.u_cli_a(), 1, pg_temp.hoy(), 'ok' from generate_series(1, 59);
 insert into public.asistente_uso (user_id, cliente_id, dia, resultado)
-  select 'e1200000-0000-0000-0000-000000000002', 1, pg_temp.hoy() - 1, 'ok' from generate_series(1, 29);
+  select 'e1200000-0000-0000-0000-000000000002', 1, pg_temp.hoy() - 1, 'ok' from generate_series(1, 59);
 insert into public.asistente_uso (user_id, cliente_id, dia, resultado)
   values ('e1200000-0000-0000-0000-000000000002', 1, pg_temp.hoy(), 'cuota');
 
--- ---- 1 y 2. Cuota del global A: la pregunta 30 pasa, la 31 y las siguientes se rechazan --------------------------
+-- ---- 1 y 2. Cuota del global A: la pregunta 60 pasa, la 61 y las siguientes se rechazan --------------------------
 select test.become('authenticated', test.u_cli_a());
 insert into res values ('g1', public.asistente_reservar(null));
-select test.eq('1: la pregunta 30 del día se permite', (select (r ->> 'permitido')::boolean from res where paso = 'g1'), true);
-select test.eq('1: usadas = 30', (select (r ->> 'usadas')::integer from res where paso = 'g1'), 30);
+select test.eq('1: la pregunta 60 del día se permite', (select (r ->> 'permitido')::boolean from res where paso = 'g1'), true);
+select test.eq('1: usadas = 60', (select (r ->> 'usadas')::integer from res where paso = 'g1'), 60);
 select test.eq('1: rol global', (select r ->> 'rol' from res where paso = 'g1'), 'global');
 select test.eq('1: costos visibles para el global', (select (r ->> 'costos_visibles')::boolean from res where paso = 'g1'), true);
 select test.eq('1: cliente_nombre del cliente A', (select r ->> 'cliente_nombre' from res where paso = 'g1'), 'Cliente A');
 select test.eq('1: moneda por defecto del cliente', (select r ->> 'moneda_default' from res where paso = 'g1'), 'USD');
 
 insert into res values ('g2', public.asistente_reservar(null));
-select test.eq('2: la pregunta 31 se rechaza', (select (r ->> 'permitido')::boolean from res where paso = 'g2'), false);
-select test.eq('2: usadas = 30 al rechazar', (select (r ->> 'usadas')::integer from res where paso = 'g2'), 30);
+select test.eq('2: la pregunta 61 se rechaza', (select (r ->> 'permitido')::boolean from res where paso = 'g2'), false);
+select test.eq('2: usadas = 60 al rechazar', (select (r ->> 'usadas')::integer from res where paso = 'g2'), 60);
 select test.eq('2: una fila cuota', (select count(*) from public.asistente_uso
   where user_id = test.u_cli_a() and resultado = 'cuota'), 1::bigint);
 insert into res values ('g3', public.asistente_reservar(null));
@@ -131,7 +131,7 @@ select test.denied('9: modelo de 101 caracteres', $$select public.asistente_cerr
 select test.become('authenticated', test.u_cli_a());
 select test.eq('10: el global no ve filas de otro usuario', (select count(*) from public.asistente_uso
   where user_id <> test.u_cli_a()), 0::bigint);
-select test.eq('10: el global ve sus 31 filas (29 ok, en curso y cuota)', (select count(*) from public.asistente_uso), 31::bigint);
+select test.eq('10: el global ve sus 61 filas (59 ok, en curso y cuota)', (select count(*) from public.asistente_uso), 61::bigint);
 select test.become('authenticated', test.u_admin());
 select test.eq('10: el admin ve las filas de otro usuario', (select count(*) from public.asistente_uso
   where user_id = 'e1200000-0000-0000-0000-000000000003'), 1::bigint);

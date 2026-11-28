@@ -13,9 +13,12 @@ type Mensaje = {
 
 const MARCA = /\[\[tool:([a-z_]+) (\{.*?\})\]\]/g;
 
+const DE_MEMORIA = ['guardar_memoria', 'borrar_memoria'];
+
 /**
  * Pide una tool por cada marca `[[tool:NOMBRE {json}]]` del último mensaje del usuario; cuando ya hay resultados de tools,
  * responde con esos resultados. Así las pruebas e2e fijan qué consulta se hace sin depender de un modelo real.
+ * Las marcas de memoria solo se emiten en el paso de memoria, y en ese paso no se emite ninguna otra.
  */
 export const modeloGuionado: ClienteModelo = {
   llamar(p: PeticionModelo): Promise<RespuestaModelo> {
@@ -24,9 +27,11 @@ export const modeloGuionado: ClienteModelo = {
     const desdeUsuario = mensajes.slice(ultimoUsuario + 1);
     const resultados = desdeUsuario.filter((m) => m.role === 'tool');
 
+    const pasoMemoria = p.tools.some((t) => DE_MEMORIA.includes(t.function.name));
     if (resultados.length === 0) {
       const texto = String(mensajes[ultimoUsuario]?.content ?? '');
-      const llamadas = [...texto.matchAll(MARCA)].map((m, i) => ({
+      const marcas = [...texto.matchAll(MARCA)].filter((m) => DE_MEMORIA.includes(m[1]) === pasoMemoria);
+      const llamadas = marcas.map((m, i) => ({
         id: `c${i + 1}`,
         nombre: m[1],
         argumentos: m[2],

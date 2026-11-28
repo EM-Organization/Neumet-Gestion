@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   recortarHistorial, periodosCerrados, reportesVisibles, preguntaReporte, mensajeError, normalizarRespuesta,
   textoFuente, tablaACsv, turnosCompletados, textoRespuesta, PREGUNTA_ALERTAS,
+  datosDeGrafico, leerLineaProgreso, textoCambioMemoria, errorMemoria,
 } from '../../assets/js/domain/asistente.js';
 
 const turno = (i, texto = `t${i}`) => ({ rol: i % 2 ? 'asistente' : 'usuario', texto });
@@ -42,9 +43,9 @@ describe('periodosCerrados', () => {
 });
 
 describe('reportes listos', () => {
-  test('sin costos o con costos: solo «alertas» (los de la ola 7 no están disponibles)', () => {
-    assert.deepEqual(reportesVisibles(true), ['alertas']);
-    assert.deepEqual(reportesVisibles(false), ['alertas']);
+  test('con costos se ofrecen los cuatro; sin costos no aparecen los del período', () => {
+    assert.deepEqual(reportesVisibles(true), ['alertas', 'mensual', 'trimestral', 'descartadas']);
+    assert.deepEqual(reportesVisibles(false), ['alertas', 'descartadas']);
   });
   test('la pregunta de alertas es la fija de docs/24', () => {
     assert.equal(preguntaReporte('alertas', '2026-06-15'), PREGUNTA_ALERTAS);
@@ -59,7 +60,7 @@ describe('reportes listos', () => {
 
 describe('mensajeError', () => {
   test('429: límite diario, sin reintentar', () => {
-    assert.deepEqual(mensajeError(429), { texto: 'Se alcanzó el límite de 30 preguntas por día. Volver a intentar mañana.', reintentar: false });
+    assert.deepEqual(mensajeError(429), { texto: 'Se alcanzó el límite de 60 preguntas por día. Volver a intentar mañana.', reintentar: false });
   });
   test('503: no disponible, sin reintentar', () => {
     assert.deepEqual(mensajeError(503), { texto: 'El asistente no está disponible en este momento.', reintentar: false });
@@ -83,21 +84,22 @@ describe('mensajeError', () => {
 describe('normalizarRespuesta (forma del contrato C2)', () => {
   test('descarta bloques de tipo desconocido y pasa celdas a texto', () => {
     const r = normalizarRespuesta({ ok: true, bloques: [{ tipo: 'imagen', src: 'x' }, { tipo: 'tabla', columnas: ['A'], filas: [[5], [null]] }], fuentes: [], modelo: 'm' });
-    assert.deepEqual(r.bloques, [{ tipo: 'tabla', columnas: ['A'], filas: [['5'], ['']] }]);
+    assert.equal(r.bloques.length, 1);
+    assert.deepEqual(r.bloques[0].filas, [['5'], ['']]);
   });
   test('párrafos con texto; un párrafo sin texto se descarta', () => {
     const r = normalizarRespuesta({ ok: true, bloques: [{ tipo: 'parrafo', texto: 'Hola' }, { tipo: 'parrafo', texto: 7 }], fuentes: [] });
     assert.deepEqual(r.bloques, [{ tipo: 'parrafo', texto: 'Hola' }]);
   });
-  test('tope de 20 bloques, 12 columnas y 200 filas', () => {
+  test('tope de 20 bloques, 12 columnas y 2000 filas', () => {
     const parrafos = Array.from({ length: 25 }, () => ({ tipo: 'parrafo', texto: 'x' }));
     assert.equal(normalizarRespuesta({ bloques: parrafos }).bloques.length, 20);
     const ancha = { tipo: 'tabla', columnas: Array.from({ length: 15 }, (_, i) => 'c' + i), filas: [Array.from({ length: 15 }, () => 1)] };
     const r = normalizarRespuesta({ bloques: [ancha] });
     assert.equal(r.bloques[0].columnas.length, 12);
     assert.equal(r.bloques[0].filas[0].length, 12);
-    const larga = { tipo: 'tabla', columnas: ['A'], filas: Array.from({ length: 250 }, () => [1]) };
-    assert.equal(normalizarRespuesta({ bloques: [larga] }).bloques[0].filas.length, 200);
+    const larga = { tipo: 'tabla', columnas: ['A'], filas: Array.from({ length: 2050 }, () => [1]) };
+    assert.equal(normalizarRespuesta({ bloques: [larga] }).bloques[0].filas.length, 2000);
   });
   test('sin bloques o nulo: null (forma inválida)', () => {
     assert.equal(normalizarRespuesta(null), null);
@@ -106,7 +108,7 @@ describe('normalizarRespuesta (forma del contrato C2)', () => {
   });
   test('fuentes y cuota con valores por defecto', () => {
     const r = normalizarRespuesta({ bloques: [], fuentes: [{ tool: 'cpk_por_grupo', filas: '3', recortado: 1 }], cuota: { usadas: 2, limite: 30 } });
-    assert.deepEqual(r.fuentes, [{ tool: 'cpk_por_grupo', desde: null, hasta: null, filas: 3, recortado: false }]);
+    assert.deepEqual(r.fuentes, [{ tool: 'cpk_por_grupo', desde: null, hasta: null, filas: 3, total: null, filtros: '', recortado: false }]);
     assert.deepEqual(r.cuota, { usadas: 2, limite: 30 });
   });
 });
@@ -124,20 +126,17 @@ describe('tablaACsv (mismo escape que los CSV del panel)', () => {
 });
 
 describe('textoFuente', () => {
+  const base = { tool: 'cpk_por_grupo', desde: null, hasta: null, filas: 42, total: null, filtros: '', recortado: false };
   test('con período', () => {
-    assert.equal(
-      textoFuente({ tool: 'cpk_por_grupo', desde: '2026-07-01', hasta: '2026-09-30', filas: 42, recortado: false }),
-      'Datos de costo por km, 2026-07-01 a 2026-09-30, 42 filas',
-    );
+    assert.equal(textoFuente({ ...base, desde: '2026-07-01', hasta: '2026-09-30' }), 'Datos de costo por km, 01/07/2026 a 30/09/2026, 42 filas');
   });
-  test('sin período', () => {
-    assert.equal(textoFuente({ tool: 'cpk_por_grupo', desde: null, hasta: null, filas: 42, recortado: false }), 'Datos de costo por km, 42 filas');
+  test('muestra, filtros y recorte', () => {
+    assert.equal(textoFuente({ ...base, filas: 2, total: 40, filtros: 'Marca: Michelin', recortado: true }),
+      'Datos de costo por km, 2 filas de 40. Filtros: Marca: Michelin. Resultado recortado');
   });
-  test('recortado', () => {
-    assert.equal(textoFuente({ tool: 'cpk_por_grupo', desde: null, hasta: null, filas: 42, recortado: true }), 'Datos de costo por km, 42 filas, resultado recortado');
-  });
-  test('una sola fila y una tool desconocida se muestran tal cual', () => {
-    assert.equal(textoFuente({ tool: 'otra_tool', desde: null, hasta: null, filas: 1, recortado: false }), 'Datos de otra_tool, 1 fila');
+  test('el total no se repite si están todas las filas', () => assert.equal(textoFuente({ ...base, total: 42 }), 'Datos de costo por km, 42 filas'));
+  test('una tool desconocida no muestra su nombre interno', () => {
+    assert.equal(textoFuente({ ...base, tool: 'otra_tool', filas: 1 }), 'Datos de la plataforma, 1 fila');
   });
 });
 
@@ -154,5 +153,63 @@ describe('historial que se envía', () => {
   });
   test('una tabla se pasa como líneas separadas por « | »', () => {
     assert.equal(textoRespuesta([{ tipo: 'tabla', columnas: ['Marca', 'CPK'], filas: [['Michelin', '0.10']] }]), 'Marca | CPK\nMichelin | 0.10');
+  });
+});
+
+describe('bloques de un informe', () => {
+  const normalizar = bloque => normalizarRespuesta({ bloques: [bloque] }).bloques[0];
+
+  test('gráfico: valores no numéricos quedan sin dato y la tabla de datos lo dice', () => {
+    const b = normalizar({ tipo: 'grafico', clase: 'barras', titulo: 'T', etiquetas: ['a', 'b'], ejeX: 'Marca', series: [{ nombre: 'Km', valores: [1200.5, '<svg>'] }] });
+    assert.deepEqual(b.series[0].valores, [1200.5, null]);
+    assert.deepEqual(datosDeGrafico(b), { columnas: ['Marca', 'Km'], filas: [['a', '1.201'], ['b', 'Sin dato']] });
+  });
+  test('gráfico sin un solo número o de clase desconocida se descarta', () => {
+    const malo = { tipo: 'grafico', etiquetas: ['a'], series: [{ nombre: 's', valores: [null] }] };
+    assert.deepEqual(normalizarRespuesta({ bloques: [{ ...malo, clase: 'barras' }, { ...malo, clase: 'torta' }] }).bloques, []);
+  });
+  test('tabla: los enlaces siguen a su fila y solo se aceptan ids válidos', () => {
+    const b = normalizar({ tipo: 'tabla', columnas: ['Vehículo'], filas: ['mala', ['A'], ['B']], vehiculos: [1, '2); x', 3], cubiertas: [null, null, 'Q1'] });
+    assert.deepEqual(b.vehiculos, [null, 3]);
+    assert.deepEqual(b.cubiertas, [null, 'Q1']);
+  });
+  test('semáforo: un estado desconocido se descarta y el texto del historial nombra el estado', () => {
+    const b = normalizar({ tipo: 'semaforo', elementos: [{ etiqueta: 'A', estado: 'critico', valor: '2 mm' }, { etiqueta: 'B', estado: 'otro' }] });
+    assert.equal(b.elementos.length, 1);
+    assert.equal(textoRespuesta([b]), 'Crítico: A (2 mm)');
+  });
+  test('sugerencias, repregunta y memoria con topes', () => {
+    const r = normalizarRespuesta({
+      bloques: [], sugerencias: ['a', '', 'b', 'c', 'd'], aclaracion: { pregunta: '¿Cuál?', opciones: ['x', 7, 'y'] },
+      memoria: { cambios: [{ accion: 'creada', id: 4, texto: 'T' }, { accion: 'otra' }], usada: [{ id: 1, texto: 'U' }] },
+    });
+    assert.deepEqual(r.sugerencias, ['a', 'b']);
+    assert.deepEqual(r.aclaracion, { pregunta: '¿Cuál?', opciones: ['x', 'y'] });
+    assert.equal(r.memoria.cambios.length, 1);
+    assert.equal(r.memoria.usada[0].texto, 'U');
+  });
+  test('la repregunta entra al historial y cada turno se acota a 4000 caracteres', () => {
+    const respuesta = normalizarRespuesta({ bloques: [{ tipo: 'parrafo', texto: 'x'.repeat(5000) }] });
+    const corta = normalizarRespuesta({ bloques: [], aclaracion: { pregunta: '¿Cuál?', opciones: ['A', 'B'] } });
+    const turnos = turnosCompletados([{ pregunta: 'p', respuesta }, { pregunta: 'q', respuesta: corta }]);
+    assert.equal(turnos[1].texto.length, 4000);
+    assert.equal(turnos[3].texto, '¿Cuál? Opciones: A / B');
+  });
+});
+
+describe('progreso y memoria', () => {
+  test('líneas de progreso: paso, final y basura', () => {
+    assert.deepEqual(leerLineaProgreso('{"paso":"Consultando"}'), { paso: 'Consultando' });
+    assert.deepEqual(leerLineaProgreso('{"fin":{"status":200,"body":{}}}'), { fin: { status: 200, body: {} } });
+    for (const linea of ['', 'no es json', '{"otro":1}', 'null']) assert.equal(leerLineaProgreso(linea), null, linea);
+  });
+  test('avisos de memoria', () => {
+    assert.equal(textoCambioMemoria({ accion: 'creada', texto: 'Llamar «coche» al vehículo' }), 'Guardado en la memoria: «Llamar «coche» al vehículo»');
+    assert.equal(textoCambioMemoria({ accion: 'rechazada', texto: '', motivo: 'La memoria no guarda claves.' }), 'No se guardó en la memoria. La memoria no guarda claves.');
+  });
+  test('errores de la base en palabras; uno desconocido da null', () => {
+    assert.equal(errorMemoria({ code: '23514', message: 'precios_o_costos' }), 'La memoria no guarda precios ni costos.');
+    assert.match(errorMemoria({ code: '54000' }), /llena/);
+    assert.equal(errorMemoria({ code: 'XX000' }), null);
   });
 });
