@@ -138,7 +138,7 @@ Decisión del dueño (2026-11-27): **se envían sin anonimizar**, tal como los v
 
 - Salen: la pregunta, el historial de la sesión, la memoria de la empresa, el prompt del sistema y los resultados de las tools (patentes, nombres de vehículos, marcas, km, mm y, si el rol los ve, precios y costos).
 - No salen: correos, tokens, `user_id`, claves ni datos de otros clientes (esto último lo garantiza §4).
-- **Riesgo**: el endpoint gratuito de Nemotron puede guardar y usar para entrenamiento lo que recibe. Con la ampliación salen más datos por pregunta. **Pendiente de confirmar antes de desplegarla**: seguir así o pasar a un proveedor sin retención. Hoy la función solo acepta como principal un identificador `:free`; usar uno de pago como principal exige cambiar `elegirModelos`.
+- **Riesgo**: el endpoint gratuito de Nemotron puede guardar y usar para entrenamiento lo que recibe. Con la ampliación salen más datos por pregunta. Riesgo aceptado: se mantienen Nemotron 3 Ultra gratis como principal y DeepSeek V4.1 Flash de respaldo (confirmado el 2026-11-28).
 - El panel muestra una nota fija: «Las preguntas y los datos consultados se procesan con un proveedor externo de IA».
 
 ## 7. Proveedor y modelos
@@ -224,4 +224,5 @@ Juego de 27 preguntas (`evaluacion/preguntas.json`) sobre los datos del demo, qu
 | 2026-11-28 | La ampliación del #169 entra en una sola entrega, con los reportes de período |
 | 2026-11-28 | Límites al doble: 60 preguntas por usuario y día, 12 consultas, 16 vueltas y 110 s |
 | 2026-11-28 | Faltantes en dos listas, auxilio y vehículos sin distribución aparte (§5) |
+| 2026-11-28 | La ampliación mantiene los dos modelos y el envío sin anonimizar (§6.2) |
 | 2026-11-28 | La memoria rechaza precios e importes detectables; se acepta el riesgo residual (§6.1) |

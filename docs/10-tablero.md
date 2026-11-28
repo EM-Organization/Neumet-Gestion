@@ -90,7 +90,7 @@
 1. Existencia del usuario administrador con su fila en `perfiles` y **Allow new users to sign up** desactivado (runbook §1).
 2. Secretos de `crear-cliente`, `crear-cuenta-api` y `crear-usuario-seccional` (`ALLOWED_ORIGINS`; opcional `INVITE_REDIRECT_TO`).
 3. MFA para el equipo Neumet: pasa a obligatorio en un PR propio (docs/17 PR 12b); hasta entonces, opcional.
-4. Asistente LLM (`docs/24`): en producción la primera versión (migración `20261126090000_asistente_uso` y función `asistente-reportes`). Ampliación del issue #169 en `feat/asistente-169`: informes con gráficos, faltantes, reportes de período, memoria por empresa y 60 preguntas por usuario y día (migración `20261126110000`, **sin aplicar**; apéndice AI de `docs/08`). Pendiente antes de desplegar: confirmar el proveedor del modelo (`docs/24` §6.2) y correr la evaluación con los dos modelos.
+4. Asistente LLM (`docs/24`): en producción la primera versión (migración `20261126090000_asistente_uso` y función `asistente-reportes`). Ampliación del issue #169 en `feat/asistente-169`: informes con gráficos, faltantes, reportes de período, memoria por empresa y 60 preguntas por usuario y día (migración `20261126110000`, **sin aplicar**; apéndice AI de `docs/08`). Pendiente: correr la evaluación con los dos modelos.
 
 ### Desarrollo
 - Ola 2 de F8, ajustes menores de la revisión (no bloquean; la ola 3 resolvió el filtro del trigger como guarda, el prefijo `t_104` y la prueba SQL de CA-31): las alertas que no son de límite de vehículos inactivos no se cierran solas (ya pasaba con `limite`); `km_por_mm_revision` sin parámetro en `alerta_configurar`; posible flaky de Stock en el modo cliente del smoke.
