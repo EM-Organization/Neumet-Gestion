@@ -128,10 +128,12 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   log.push('detalle-cab='+cab.replace(/\s+/g,' ').slice(0,120));
   ['Camión 01','AB123CD','07','123.456 km','Última medición'].forEach(function(t){ if(cab.indexOf(t) === -1) fail('detalle: cabecera sin "'+t+'"'); });
   etiquetaPinta($('#vd-cab .vd-tag'), 'limite', 'Desgaste límite de la cabecera');
-  // «Eliminar vehículo» (solo admin de empresa) vive en el menú «Más» de la cabecera, nunca como botón suelto.
-  if(Array.prototype.some.call(all('#vd-cab .btn'), function(b){ return b.textContent.trim() === 'Eliminar vehículo'; })) fail('detalle: «Eliminar vehículo» no debe ser un botón suelto en la cabecera');
-  var menuCab = $('#vd-cab [data-menu-mas]');
-  if(!menuCab || !/Eliminar vehículo/.test(menuCab.textContent)) fail('detalle: el menú «Más» de la cabecera debe contener «Eliminar vehículo»');
+  // Las acciones del vehículo van todas a la vista (sin menú «Más»); «Eliminar vehículo» (solo admin de empresa) es el último botón y va aparte.
+  if($('#vd-cab [data-menu-mas]')) fail('detalle: la cabecera ya no lleva menú «Más»');
+  var botonesCab = Array.prototype.map.call(all('#vd-cab .vd-cab-acciones .btn'), function(b){ return b.textContent.trim(); });
+  if(botonesCab[botonesCab.length - 1] !== 'Eliminar vehículo' || !$('#vd-cab .vd-cab-acciones .vd-cab-peligro')) fail('detalle: «Eliminar vehículo» debe ser el último botón de la cabecera y llevar la marca de peligro: ' + botonesCab.join('|'));
+  // El estado no se repite: en la cabecera solo está la etiqueta del vehículo, sin el recuadro «cambiar / revisar» (ese desglose vive en los chips del diagrama).
+  if(/× \d+ cambiar|\d+ revisar/.test($('#vd-cab').textContent)) fail('detalle: la cabecera no debe repetir el recuadro de alertas «cambiar / revisar»: ' + $('#vd-cab').textContent.replace(/\s+/g,' ').slice(0,200));
   if(!$('#vd-cab .vd-tag.est-limite')) fail('detalle: el estado del vehículo (peor neumático) debe ser una etiqueta con estilo de desgaste límite');
 
   // Diagrama: 10 ruedas con una clase por estado, mm y símbolo (el color nunca va solo)
@@ -191,11 +193,11 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   if($('#vd-panel').getBoundingClientRect().top < $('.topbar, #topbar, header').getBoundingClientRect().bottom - 1) fail('detalle: el panel quedó bajo la barra superior');
   // En el arnés el desplazamiento suave no avanza, así que además se mide la llamada: no hubo ningún scrollIntoView del panel.
   if(llamadasScroll.length) fail('detalle: elegir P3 con el panel a la vista no debe desplazar nada, llamadas: ' + JSON.stringify(llamadasScroll));
-  // Escritorio: el panel va pegado (sticky, styles.css) y sigue a la vista al bajar la página, así que elegir otra rueda no desplaza nada.
+  // Escritorio: el desplazamiento es el de la página; la tarjeta del diagrama va pegada (sticky, styles.css) y sigue a la vista al bajar,
+  // así que desde ella se elige otra rueda. Con el inicio del panel ya fuera de la vista, el panel se desplaza a su inicio (docs/21 §5.6).
   d.scrollingElement.scrollTop = 700; await sleep(200);
-  if($('#vd-panel').getBoundingClientRect().top < $('.topbar, #topbar, header').getBoundingClientRect().bottom - 1) fail('detalle: el panel pegado quedó bajo la barra superior al bajar la página');
+  if(w.getComputedStyle($('#vd-panel')).overflowY === 'auto' || w.getComputedStyle($('#vd-panel .vd-p-scroll')).overflowY === 'auto') fail('detalle: el panel no debe tener desplazamiento interno');
   $('#vd-diagrama .vd-rueda[data-pos="1"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); await sleep(300);
-  if(llamadasScroll.length) fail('detalle: con el panel pegado elegir otra rueda no debe desplazar: ' + JSON.stringify(llamadasScroll));
   d.scrollingElement.scrollTop = 0; llamadasScroll.length = 0;
   $('#vd-diagrama .vd-rueda[data-pos="3"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); await sleep(500);
   // U2: las etiquetas de estado del panel pintan los tokens de su estado (mayor desgaste en P3, límite en P4).
@@ -209,8 +211,9 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   if(panel.split('Desgaste acelerado').length !== 2) fail('detalle: «Desgaste acelerado» debe aparecer exactamente una vez en el panel: '+(panel.split('Desgaste acelerado').length - 1));
   if(/RN-/.test(panel)) fail('detalle: el panel no debe llevar códigos de regla (RN-)');
   if(/Sin alertas activas/.test(panel)) fail('detalle: el panel no muestra «Sin alertas activas» cuando hay alertas en la posición');
-  // «Ver más» (datos de la rueda) arranca cerrado.
-  if(!$('#vd-panel .vd-mas') || $('#vd-panel .vd-mas').open !== false) fail('detalle: «Ver más» debe arrancar cerrado');
+  // Sin «Ver más»: todo el detalle va a la vista, en tarjetas.
+  if($('#vd-panel .vd-mas') || /Ver más/.test($('#vd-panel').textContent)) fail('detalle: el panel ya no lleva «Ver más»');
+  if(all('#vd-panel .vd-card').length < 5) fail('detalle: el panel debe ordenarse en tarjetas, hay ' + all('#vd-panel .vd-card').length);
   // Número de quema y km del neumático (v_km_cubierta): previos 20.000 + tramo actual 3.456 (123.456 - 120.000 del montaje) = 23.456
   ['Quema Q-0103','Km que ya traía','20.000 km','Km recorridos','3.456 km','En el tramo actual','Km totales','23.456 km'].forEach(function(t){
     if(panel.indexOf(t) === -1) fail('detalle: panel sin "'+t+'"');
@@ -221,8 +224,7 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
     if(panel.indexOf(t) === -1) fail('detalle: panel sin "'+t+'" (costo)');
   });
   if(d.body.innerHTML.indexOf('<programada>') !== -1) fail('detalle: evento sin escapar');
-  // El gráfico se carga al abrir «Ver más» (cerrado por defecto): se abre y se espera el dibujo.
-  var masC = $('#vd-panel .vd-mas'); if(masC) masC.open = true;
+  // El gráfico se carga solo al elegir la rueda: se espera el dibujo.
   for(var t = 0; t < 40 && !$('#vd-chart-wrap svg'); t++) await sleep(50);
   var ch = $('#vd-chart-wrap svg');
   if(!ch) fail('detalle: no se dibujo el grafico');
@@ -234,7 +236,8 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
     if(!/Interna \d+,\d · Centro \d+,\d · Externa \d+,\d · Mínimo \d+,\d mm \(decide el estado\) · Promedio \d+,\d mm \(informativo\) · (Buen estado|Poco desgaste|Mayor desgaste|Desgaste límite)$/.test(tipPunto)) fail('detalle: el tooltip del punto debe traer fecha, interna, centro, externa, mínimo (que decide), promedio (informativo) y estado: '+tipPunto);
     if(ch.querySelectorAll('.vd-g-proy,.vd-g-umbral').length) fail('detalle: el grafico no lleva proyeccion ni lineas de umbral');
     if(ch.getAttribute('role') !== 'img' || !/^Evolución del desgaste de /.test(ch.getAttribute('aria-label') || '')) fail('detalle: el grafico necesita role img y aria-label');
-    var vd = $('#vd-chart-wrap details.vd-datos-det'); if(!vd || vd.querySelectorAll('tbody tr').length !== 10) fail('detalle: falta la tabla Ver datos con 10 filas');
+    var vd = $('#vd-chart-wrap table.vd-datos-tabla'); if(!vd || vd.querySelectorAll('tbody tr').length !== 5) fail('detalle: la tabla de mediciones debe mostrar las últimas 5 filas (hay ' + (vd ? vd.querySelectorAll('tbody tr').length : 'ninguna') + ')');
+    if($('#vd-chart-wrap details')) fail('detalle: la tabla de mediciones ya no es desplegable');
   }
 
   // RN-08: la rueda 4 mide 2,5 mm (bajo el límite de retiro). No se ofrece rotar a otro eje; se muestra el retiro.
@@ -256,9 +259,9 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
     $('#modal-retirar [data-action="neumatico-retirar-cerrar"]').click(); await sleep(300);
   }
   // Móvil (390 px): el encabezado visible de la última columna es «Prom.»; «Promedio» queda como nombre accesible.
-  // El promedio ya no es columna de la tabla de mediciones: va en «Ver datos» del gráfico (la tabla decide por el mínimo).
-  var thMM = $('#vd-panel .vd-mm-tabla thead');
-  if(!thMM || /Prom/.test(thMM.textContent)) fail('detalle: la tabla de mediciones no debe tener columna de promedio: '+(thMM && thMM.textContent));
+  // La última medición muestra el mínimo en grande y las tres huellas; el promedio solo va en la tabla de mediciones (el mínimo decide).
+  var medCard = $('#vd-panel .vd-medicion');
+  if(!medCard || !$('#vd-panel .vd-med-num') || medCard.querySelectorAll('.vd-zona').length !== 3 || /Prom/.test(medCard.textContent)) fail('detalle: la última medición debe mostrar el mínimo y 3 huellas, sin promedio: '+(medCard && medCard.textContent));
   $('#vd-diagrama .vd-rueda[data-pos="3"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); await sleep(500);
 
   // Contrato con el taller: botones presentes con data-*; handlers REALES de cambio-neumatico.js (no un stub)
@@ -388,9 +391,6 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
     var bAl = $('#vd-alinear-btn');
     if(!bAl) fail('alinear: falta el botón «Registrar alineación» en la cabecera');
     else {
-      // «Ver más» abierto antes de registrar la alineación: la recarga del vehículo repinta el panel y debe conservarlo abierto.
-      var masPanel = $('#vd-panel .vd-mas'); if(masPanel){ masPanel.open = true; await sleep(50); }
-      var nodoMas = $('#vd-panel .vd-mas');
       bAl.click(); await esperarRotar();
       if($('#rotar-title').textContent !== 'Registrar alineación') fail('alinear: título del diálogo: '+$('#rotar-title').textContent);
       if(motivosDe() !== '|desgaste_lateral|control|reparacion_tren|otro') fail('alinear: motivos de alineación: '+motivosDe());
@@ -403,10 +403,6 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
       if(ra.length !== nAl + 1) fail('alinear: una sola llamada a vehiculo_alinear ('+(ra.length - nAl)+')');
       else if(ra[nAl].args.p_vehiculo_id !== 10 || ra[nAl].args.p_motivo_codigo !== 'control' || ra[nAl].args.p_odometro_km !== null) fail('alinear: args de vehiculo_alinear: '+JSON.stringify(ra[nAl].args));
       if($('#toast-msg').textContent !== 'Alineación registrada en 2 neumáticos en Camión 01') fail('alinear: aviso de éxito: '+$('#toast-msg').textContent);
-      // Tras recargar el vehículo el panel se repinta (nodo nuevo) y «Ver más» sigue abierto.
-      for(var u2 = 0; u2 < 40 && $('#vd-panel .vd-mas') === nodoMas; u2++) await sleep(50);
-      var masTras = $('#vd-panel .vd-mas');
-      if(!masTras || masTras === nodoMas || !masTras.open) fail('detalle: tras recargar el vehículo «Ver más» debe seguir abierto (repintado: '+(masTras !== nodoMas)+', abierto: '+(!!masTras && masTras.open)+')');
     }
     // Cambiar: abre el modal real del taller con el neumatico de P3
     r3 = $('#vd-diagrama .vd-rueda[data-pos="3"]');
@@ -453,15 +449,10 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
     if($('#toast-msg').textContent !== 'No disponible') fail('detalle: sin accion registrada deberia decir "No disponible"');
   }
 
-  // H4: con la rueda 3 elegida, un Esc que cierra algo encima (menú «Más», modal) no debe cerrar también el panel.
+  // H4: con la rueda 3 elegida, un Esc que cierra un modal abierto encima no debe cerrar también el panel.
   // Se despacha como una tecla real: cancelable y sobre el elemento con foco.
   var escTecla = function(){ (d.activeElement || d).dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); };
   if(!$('#vd-diagrama .vd-rueda.sel[data-pos="3"]')) { r3.dispatchEvent(new w.MouseEvent('click',{bubbles:true})); await sleep(400); }
-  $('#vd-cab [data-menu-mas-btn]').click(); await sleep(200);
-  escTecla(); await sleep(200);
-  if(!$('#vd-cab .menu-mas-lista').hidden) fail('detalle: Esc en «Más» debe cerrar el menú');
-  if(!$('#vd-panel').classList.contains('abierto') || !$('#vd-diagrama .vd-rueda.sel[data-pos="3"]') || /Elegir una rueda/.test($('#vd-panel').textContent)) fail('detalle: Esc en «Más» no debe cerrar el panel de la rueda');
-  if(d.activeElement !== $('#vd-cab [data-menu-mas-btn]')) fail('detalle: Esc en «Más» debe devolver el foco a «Más»');
   // El foco va al botón antes de abrir: el modal devuelve el foco a quien lo tenía (click() por sí solo no lo mueve).
   var abreModal = async function(boton, modal){
     if(!boton) { fail('detalle: no hay botón para abrir '+modal+' (el panel no está abierto)'); return false; }
@@ -573,11 +564,6 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   await window.calidadDetalleFlow(w,d,sleep,fail,log); // indicador de confiabilidad, invalidar y marcar como válida
   var q = w.__vehFx.queries.join(',');
   if(q.indexOf('v_estado_neumaticos') === -1 || q.indexOf('v_alertas') === -1) fail('detalle: no consulto las vistas SQL');
-  // Recuadro de la cabecera: el camión 01 tiene una alerta de desgaste límite abierta (vehiculo.fixture).
-  if(!/× 1 cambiar/.test($('#vd-cab').textContent.replace(/\s+/g, ' ')) || /0 revisar/.test($('#vd-cab').textContent)) fail('detalle: el recuadro de la cabecera debe ser «× 1 cambiar», sin «0 revisar»');
-  // Color (RN-20): «cambiar» en rojo (hay uno); sin «revisar», porque es cero y no se muestra.
-  var recD = $('#vd-cab .vd-cab-titulo');
-  if(!recD || !recD.querySelector('.badge.red') || recD.querySelector('.badge.orange')) fail('detalle: el recuadro de la cabecera debe ser solo «cambiar», en rojo');
   // El historial de la rueda sale del neumático montado (vista), no de mediciones por posición.
   if(q.indexOf('v_mediciones_neumatico') === -1 || /(^|,)mediciones(,|$)/.test(q)) fail('detalle: las mediciones deben leerse de v_mediciones_neumatico, no de mediciones por posicion');
   $('#breadcrumb-parent').click(); await sleep(400);

@@ -20,9 +20,8 @@ import { esAdmin, esAdminEmpresa } from '../core/auth.js';
 import { contextoListo, filtrarFilas, nombreSucursal } from '../core/seccional.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
 import { fmtNum, fmtFecha, plural } from '../domain/formato.js';
-import { partesRecuadro, presentacionAlerta, detalleAlerta } from '../domain/alertas.js';
+import { presentacionAlerta, detalleAlerta } from '../domain/alertas.js';
 import { avisoPanel, textoKmPrevios, itemsMasCabecera, textoSemanas, semanasHasta } from '../domain/panel-rueda.js';
-import { menuMas } from '../core/menu-mas.js';
 import { TIPO_LABEL } from '../domain/ciclo-vida.js';
 import { etiquetaMotivo } from '../domain/motivos.js';
 import { cargarMotivosCliente } from '../core/motivos.js';
@@ -51,7 +50,6 @@ let vehiculoId = null;
 let filtro = null; // estado elegido en los chips ('limite'|'mayor'|'poco'|'bueno'|'sinDatos'|'acelerado'|'irregular'); solo atenúa, no cambia la selección
 let datos = null; // { veh, filas, alertas, eventos, ref, layout, geo, u, th, porPos, obs, calPorPos }
 let calAbierto = false; // detalle de «mediciones con observaciones» desplegado (se conserva al recargar tras una acción)
-let masAbierto = false; // «Ver más» del panel desplegado (se conserva al recargar; se reinicia al abrir otro vehículo)
 let seleccion = null;
 let focoTrasCarga = null; // rueda a enfocar cuando el detalle se redibuje tras una rotación o un cambio
 let preseleccion = null; // rueda a seleccionar al terminar de cargar (enlace desde Inicio)
@@ -107,7 +105,7 @@ export function abrirDetalle(id, pos = null, origenForzado = null, esUrl = false
     origen = 'inicio';
   }
   vehiculoId = id;
-  seleccion = null; filtro = null; masAbierto = false;
+  seleccion = null; filtro = null;
   preseleccion = nulo(pos) ? null : Number(pos);
   entradaPorUrl = esUrl;
   cacheMediciones.clear();
@@ -138,15 +136,15 @@ function cabecera() {
   const sem = estadoVehiculo(filas, datos.th);
   const ult = filas.reduce((m, f) => (f.ultima_medicion_at && (!m || f.ultima_medicion_at > m) ? f.ultima_medicion_at : m), null);
   const sucursal = !nulo(veh.sucursal_id) ? nombreSucursal(veh.sucursal_id) : '';
-  // El recuadro de alertas va en la fila del título (sin párrafo propio); a la derecha, lo que se hace con el vehículo.
-  const recuadro = partesRecuadro(datos.alertas).map((p, i) => html`${i ? ' · ' : ''}${chip(p.color, p.texto, p.simbolo)}`);
-  const alinear = puedeOperar() ? html`<button type="button" class="btn ghost" id="vd-alinear-btn" data-action="vehiculo-alinear" data-vehiculo-id="${vehiculoId}">Registrar alineación</button>` : '';
-  // Sin ítems (Neumet sin operar ni administrar la empresa) no hay menú «Más».
+  // El estado va una sola vez junto al título (el del peor neumático); el desglose por estado vive en los chips del diagrama.
+  // A la derecha, todo lo que se hace con el vehículo, a la vista y sin menú «Más»; lo destructivo va aparte y al final.
+  const alinear = puedeOperar() ? html`<button type="button" class="btn primary" id="vd-alinear-btn" data-action="vehiculo-alinear" data-vehiculo-id="${vehiculoId}">Registrar alineación</button>` : '';
   const items = itemsMasCabecera({ puedeOperar: puedeOperar(), esAdminEmpresa: esAdminEmpresa(), vehiculoId });
+  const botonItem = i => html`<button type="button" class="btn ghost${i.peligro ? ' vd-cab-peligro' : ''}" data-action="${i.action}" data-args="${JSON.stringify(i.args || [])}">${i.label}</button>`;
   const dato = (t, v) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`;
   setHtml($('vd-cab'), html`
-    <div class="vd-cab-titulo"><h2>${etiquetaCoche(veh.nombre)}</h2>${filas.length ? tagEstado(sem) : chip('gray', 'Sin neumáticos', '–')}${veh.activo === false ? chip('gray', 'Inactivo', '–') : ''}${recuadro}
-      <div class="vd-cab-acciones">${alinear}${items.length ? menuMas({ etiqueta: 'Más acciones del vehículo', items }) : ''}</div></div>
+    <div class="vd-cab-titulo"><h2>${etiquetaCoche(veh.nombre)}</h2>${filas.length ? tagEstado(sem) : chip('gray', 'Sin neumáticos', '–')}${veh.activo === false ? chip('gray', 'Inactivo', '–') : ''}
+      <div class="vd-cab-acciones">${alinear}${items.map(botonItem)}</div></div>
     <dl class="vd-datos">
       ${dato('Matrícula', veh.patente || '—')}
       ${veh.numero && String(veh.numero) !== String(veh.nombre) ? dato('Número de coche', veh.numero) : ''}
@@ -311,12 +309,29 @@ function frase(nombre, semanas, yaPaso) {
   return html`<li>${nombre}: ${textoSemanas(semanas)}.</li>`;
 }
 
+// Última medición: el MÍNIMO (lo que decide el estado) en grande y las tres huellas como barras de izquierda a derecha.
+// El estado de cada zona lo dicen el símbolo y el texto de la tarjeta, nunca solo el color. Las barras usan clases h0..h10 (CSP sin estilos en línea).
+const ZONAS = [['mm1', 'Interna'], ['mm2', 'Centro'], ['mm3', 'Externa']];
 function seccionMedicion(fila) {
   if (!fila || nulo(huellaMinima(fila))) return html`<p class="vd-p-nota">Este neumático todavía no tiene mediciones completas (faltan huellas).</p>`;
-  // El promedio no va aquí: está en «Ver datos» del gráfico, y la nota que explica por qué es informativo, en la velocidad.
-  return html`<table class="vd-mm-tabla"><thead><tr><th scope="col">Interna</th><th scope="col">Centro</th><th scope="col">Externa</th><th scope="col">Mínimo</th></tr></thead>
-    <tbody><tr><td>${fmtMedida(fila.mm1)}</td><td>${fmtMedida(fila.mm2)}</td><td>${fmtMedida(fila.mm3)}</td><td>${fmtMedida(huellaMinima(fila))}</td></tr></tbody></table>
-    <p class="vd-p-nota">Medido el ${fmtFecha(fila.ultima_medicion_at)}${!nulo(fila.odometro_km) ? html` · ${fmtNum(fila.odometro_km)} km` : ''}</p>`;
+  const minimo = Number(huellaMinima(fila));
+  const e = estadoDeFila(fila);
+  const zonas = ZONAS.map(([k, nombre]) => ({ nombre, valor: fila[k], id: wearStatus(fila[k], datos.th) }));
+  const zonaMin = zonas.find(z => Number(z.valor) === minimo);
+  const tope = Math.max(datos.th.buen * 1.5, ...zonas.map(z => Number(z.valor) || 0)); // escala común de las tres barras
+  return html`<div class="vd-medicion">
+    <div class="vd-med-min">
+      <span class="vd-med-etq">Profundidad mínima</span>
+      <span class="vd-med-num">${fmtMedida(minimo)}<small> mm</small></span>
+      <span class="vd-med-est">${tagEstado(e.id)}</span>
+      ${zonaMin ? html`<span class="vd-med-zona">Zona ${zonaMin.nombre.toLowerCase()}</span>` : ''}
+    </div>
+    <ul class="vd-zonas" aria-label="Huella por zona, en milímetros">${zonas.map(z => html`<li class="vd-zona est-${ESTADOS[z.id].estilo}${z === zonaMin ? ' min' : ''}">
+      <span class="vd-zona-pista"><span class="vd-zona-barra h${nulo(z.valor) ? 0 : Math.max(1, Math.round(Number(z.valor) / tope * 10))}"></span></span>
+      <span class="vd-zona-nombre">${z.nombre}</span>
+      <span class="vd-zona-valor"><span class="vd-zona-sim" aria-hidden="true">${ESTADOS[z.id].simbolo}</span>${fmtMedida(z.valor)}</span></li>`)}</ul>
+  </div>
+  <p class="vd-p-nota">Medido el ${fmtFecha(fila.ultima_medicion_at)}${!nulo(fila.odometro_km) ? html` · ${fmtNum(fila.odometro_km)} km` : ''}</p>`;
 }
 
 function seccionTasa(fila, u, razonMostrada) {
@@ -332,19 +347,21 @@ function seccionTasa(fila, u, razonMostrada) {
     <p class="vd-p-nota">El mínimo decide el estado; el promedio es informativo.</p>`;
 }
 
-// Datos propios del neumático montado: km (previos + tramos montados, calculados en v_km_cubierta). El número de quema va en la cabecera del panel.
+// Uso y costo del neumático montado, en dos tarjetas (km: v_km_cubierta; costo: v_costo_cubierta). El número de quema va en la cabecera del panel.
 function seccionNeumatico(fila) {
   const n = fila && !nulo(fila.neumatico_id) ? datos.neumPorId.get(fila.neumatico_id) : null;
-  if (!n) return html`<p class="vd-p-nota">${ESTADOS.sinDatos.texto} del neumático.</p>`;
+  if (!n) return html`<section class="vd-card"><h4>Neumático</h4><p class="vd-p-nota">${ESTADOS.sinDatos.texto} del neumático.</p></section>`;
   const k = resumenKm(datos.km.get(n.id));
   const dato = (t, v) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`;
   const km = v => (v === null ? 'Sin dato' : `${fmtNum(v)} km`);
-  return html`<dl class="vd-datos vd-datos-neum">
+  const uso = html`<section class="vd-card"><h4>Neumático</h4><dl class="vd-datos vd-datos-neum">
     ${dato('Km que ya traía', textoKmPrevios(n.km_previos))}
     ${k.disponible ? html`${dato('Km recorridos', km(k.recorridos))}
     ${dato('En el tramo actual', km(k.tramoActual))}
     ${dato('Km totales', km(k.totales))}` : ''}
-  </dl>${k.nota ? html`<p class="vd-p-nota">${k.nota}</p>` : ''}${seccionCosto(n)}`;
+  </dl>${k.nota ? html`<p class="vd-p-nota">${k.nota}</p>` : ''}</section>`;
+  const costo = seccionCosto(n);
+  return costo ? html`<div class="vd-cards-par">${uso}${costo}</div>` : uso;
 }
 
 // Costo y costo por km del neumático (v_costo_cubierta). Sin fila (perfil de sucursal, vista no disponible): no se muestra.
@@ -353,11 +370,11 @@ function seccionCosto(n) {
   const c = resumenCosto(datos.costo.get(n.id));
   if (!c.disponible) return '';
   const dato = (t, v) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`;
-  return html`<dl class="vd-datos vd-datos-neum vd-costo">
+  return html`<section class="vd-card"><h4>Costo</h4><dl class="vd-datos vd-datos-neum vd-costo">
     ${dato('Costo', c.textoCosto)}
     ${dato('Costo por km', c.textoCpk)}
   </dl>${c.nota ? html`<p class="vd-p-nota">${c.nota}</p>` : ''}
-  ${puedeRegistrarCosto() ? html`<button type="button" class="btn ghost vd-costo-btn" data-action="detalleRegistrarCosto" data-args="[${n.id}]">Registrar costo</button>` : ''}`;
+  ${puedeRegistrarCosto() ? html`<button type="button" class="btn ghost vd-costo-btn" data-action="detalleRegistrarCosto" data-args="[${n.id}]">Registrar costo</button>` : ''}</section>`;
 }
 
 function etiquetasPanel(fila, r) {
@@ -366,7 +383,7 @@ function etiquetasPanel(fila, r) {
   const detalle = [fila && fila.marca, fila && fila.modelo].filter(Boolean).join(' ');
   if (detalle) tags.push(html`<span class="vd-etiqueta vd-etiqueta-neum">${detalle}</span>`);
   if (fila && !nulo(fila.vida)) tags.push(html`<span class="vd-etiqueta vd-etiqueta-vida">${etiquetaVida(fila.vida)}</span>`);
-  // El número de quema sale aquí (identifica la cubierta) y no en «Ver más».
+  // El número de quema sale aquí (identifica la cubierta).
   const quema = fila && !nulo(fila.neumatico_id) ? datos.neumPorId.get(fila.neumatico_id)?.numero_quema : null;
   if (quema) tags.push(html`<span class="vd-etiqueta">Quema ${quema}</span>`);
   return joinHtml(tags);
@@ -382,18 +399,18 @@ function seccionAviso(aviso) {
 function seccionAlertas(pos) {
   const al = datos.alertas.filter(a => Number(a.posicion) === pos).sort((a, b) => Number(b.severidad) - Number(a.severidad));
   if (!al.length) return '';
-  return html`<h4>Alertas</h4><ul class="vd-alertas">${al.map(a => {
+  return html`<section class="vd-card"><h4>Alertas</h4><ul class="vd-alertas">${al.map(a => {
     const p = presentacionAlerta(a);
     return html`<li>${chip(p.color, p.etiqueta, p.simbolo)} ${detalleAlerta(a)}</li>`;
-  })}</ul>`;
+  })}</ul></section>`;
 }
 
 // Mediciones con observaciones del neumático montado ahí (sospechosas e invalidadas) y acciones para resolverlas.
 function seccionCalidad(pos) {
   const rows = datos.calPorPos.get(pos) || [];
   if (!rows.length) return '';
-  return html`<h4>Calidad de las mediciones</h4>
-    <p class="vd-p-nota">${textoObservaciones(rows.length)} · ${detalleObservaciones(rows)}</p>${listaCalidad(rows, { tipos: datos.tipos })}`;
+  return html`<section class="vd-card"><h4>Calidad de las mediciones</h4>
+    <p class="vd-p-nota">${textoObservaciones(rows.length)} · ${detalleObservaciones(rows)}</p>${listaCalidad(rows, { tipos: datos.tipos })}</section>`;
 }
 
 // Indicador del vehículo: cuántas mediciones tienen observaciones, con el detalle desplegable.
@@ -457,40 +474,40 @@ function renderPanel() {
   const ind = fila ? banderaDeFila(fila) : null;
   if (!fila) {
     setHtml(body, html`
-      <div class="vd-p-head">
+      <section class="vd-card vd-card-cab"><div class="vd-p-head">
         <div><h3 id="vd-panel-titulo" tabindex="-1">${nombrePos(pos, tipoLayout(datos.veh))}</h3>
           <div class="vd-p-sub">${etiquetasPanel(null, r)}</div></div>
         <button type="button" class="vd-cerrar" data-action="detalleCerrarPanel" aria-label="Cerrar detalle de la posición"><span aria-hidden="true">&times;</span></button>
-      </div>
-      <div class="vd-p-scroll"><div class="vd-p-estado">${chip('gray', 'Vacía', '–')}</div>
-        <p class="vd-p-texto">Sin neumático montado en esta posición.</p></div>
+      </div></section>
+      <div class="vd-p-scroll"><section class="vd-card"><div class="vd-p-estado">${chip('gray', 'Vacía', '–')}</div>
+        <p class="vd-p-texto">Sin neumático montado en esta posición.</p></section></div>
       ${puedeOperar() ? html`<div class="vd-pie"><div class="vd-p-acciones"><button type="button" class="btn primary" data-action="neumatico-montar" data-vehiculo-id="${vehiculoId}" data-posicion="${pos}">Montar neumático</button></div></div>` : ''}`);
     return;
   }
   const bajoRetiro = estadoDeFila(fila).id === 'limite';
   const aviso = avisoPanel({ bajoRetiro, razonBandera: ind && ind.mayorAlNormal ? ind.razon : null, semanasRetiro: semanasHasta(huellaMinima(fila), u.retiro, fila.tasa_mm_semana) });
+  // Todo el detalle va a la vista, en tarjetas con un solo tema cada una; el desplazamiento es el de la página.
   setHtml(body, html`
-    <div class="vd-p-head">
-      <div><h3 id="vd-panel-titulo" tabindex="-1">${nombrePos(pos, tipoLayout(datos.veh))}</h3>
-        <div class="vd-p-sub">${etiquetasPanel(fila, r)}</div></div>
-      <button type="button" class="vd-cerrar" data-action="detalleCerrarPanel" aria-label="Cerrar detalle del neumático"><span aria-hidden="true">&times;</span></button>
-    </div>
+    <section class="vd-card vd-card-cab">
+      <div class="vd-p-head">
+        <div><h3 id="vd-panel-titulo" tabindex="-1">${nombrePos(pos, tipoLayout(datos.veh))}</h3>
+          <div class="vd-p-sub">${etiquetasPanel(fila, r)}</div></div>
+        <button type="button" class="vd-cerrar" data-action="detalleCerrarPanel" aria-label="Cerrar detalle del neumático"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="vd-p-estado">${tagEstado(estadoDeFila(fila).id)}${banderasDe(ind).map(tagBandera)}</div>
+      ${seccionAviso(aviso)}
+    </section>
     <div class="vd-p-scroll">
-    <div class="vd-p-estado">${tagEstado(estadoDeFila(fila).id)}${banderasDe(ind).map(tagBandera)}</div>
-    ${seccionAviso(aviso)}
-    <h4>Última medición (mm)</h4>${seccionMedicion(fila)}
+    <section class="vd-card"><h4>Última medición (mm)</h4>${seccionMedicion(fila)}</section>
+    <section class="vd-card"><h4>Evolución del desgaste</h4><div id="vd-chart-wrap"><p class="vd-p-nota">Cargando mediciones…</p></div></section>
     ${seccionAlertas(pos)}
     ${seccionCalidad(pos)}
-    <details class="vd-mas"${masAbierto ? ' open' : ''}><summary>Ver más</summary>
-      <h4>Neumático</h4>${seccionNeumatico(fila)}
-      <h4>Evolución del desgaste</h4><div id="vd-chart-wrap"><p class="vd-p-nota">Cargando mediciones…</p></div>
-      <h4>Velocidad de desgaste</h4>${seccionTasa(fila, u, ind && ind.mayorAlNormal && ind.tasaAlta)}
-      <h4>Historial reciente</h4>${seccionEventos(pos, fila)}
-    </details>
+    ${seccionNeumatico(fila)}
+    <section class="vd-card"><h4>Velocidad de desgaste</h4>${seccionTasa(fila, u, ind && ind.mayorAlNormal && ind.tasaAlta)}</section>
+    <section class="vd-card"><h4>Historial reciente</h4>${seccionEventos(pos, fila)}</section>
     </div>
     ${acciones(pos, bajoRetiro)}`);
-  // El gráfico pide mediciones a la base: solo se carga si «Ver más» está abierto (al abrirlo, en el listener de init).
-  if (masAbierto) cargarGrafico(pos);
+  cargarGrafico(pos); // pide las mediciones a la base y pinta el gráfico y la tabla; el token descarta una respuesta vieja
 }
 
 async function medicionesDe(pos) {
@@ -520,18 +537,17 @@ async function cargarGrafico(pos) {
   const lugar = nombrePos(pos, tipoLayout(datos.veh));
   const det = document.createElement('div');
   setHtml(det, tablaDatos(d));
-  const desplegable = det.querySelector('details');
-  desplegable.addEventListener('toggle', () => { det.querySelector('.vd-ver-datos').textContent = desplegable.open ? 'Ocultar datos' : 'Ver datos'; });
   wrap.replaceChildren(construirGrafico(d, lugar), det);
 }
 
-// «Ver datos» / «Ocultar datos»: la misma serie del gráfico en una tabla, para quien no ve el gráfico.
+// Las últimas mediciones del neumático en una tabla (la misma serie del gráfico, para quien no lo ve). Nunca más de ULTIMAS filas.
+const ULTIMAS = 5;
 function tablaDatos(d) {
-  const filas = [...d.puntos].reverse().map(p => html`<tr><td>${fmtFecha(p.fecha)}</td><td>${fmtMedida(p.mm1)}</td><td>${fmtMedida(p.mm2)}</td><td>${fmtMedida(p.mm3)}</td><td>${fmtMedida(p.valor)}</td><td>${ESTADOS[p.estado].texto}</td></tr>`);
-  return html`<details class="vd-datos-det"><summary><span class="vd-ver-datos">Ver datos</span></summary>
-    <div class="vd-datos-scroll"><table class="vd-datos-tabla"><caption class="sr-only">Mediciones del neumático, en milímetros</caption>
+  const todas = [...d.puntos].reverse();
+  const filas = todas.slice(0, ULTIMAS).map(p => html`<tr><td>${fmtFecha(p.fecha)}</td><td>${fmtMedida(p.mm1)}</td><td>${fmtMedida(p.mm2)}</td><td>${fmtMedida(p.mm3)}</td><td>${fmtMedida(p.valor)}</td><td>${tagEstado(p.estado)}</td></tr>`);
+  return html`<div class="vd-datos-scroll"><table class="vd-datos-tabla"><caption class="sr-only">Últimas mediciones del neumático, en milímetros</caption>
     <thead><tr><th scope="col">Fecha</th><th scope="col">Interna</th><th scope="col">Centro</th><th scope="col">Externa</th><th scope="col">Promedio</th><th scope="col">Estado</th></tr></thead>
-    <tbody>${filas}</tbody></table></div></details>`;
+    <tbody>${filas}</tbody></table></div>${todas.length > ULTIMAS ? html`<p class="vd-p-nota">Últimas ${ULTIMAS} de ${todas.length} mediciones.</p>` : ''}`;
 }
 
 function construirGrafico(d, lugar) {
@@ -706,12 +722,6 @@ export function init() {
   });
   // El evento «toggle» no burbujea: se escucha en captura para recordar si el detalle está desplegado.
   $('vd-calidad').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('cal-detalle')) calAbierto = e.target.open; }, true);
-  // «Ver más» del panel: recuerda si está abierto y, al abrirlo, carga el gráfico de la rueda seleccionada.
-  $('vd-panel-body').addEventListener('toggle', e => {
-    if (!e.target.classList || !e.target.classList.contains('vd-mas')) return;
-    masAbierto = e.target.open;
-    if (masAbierto && !nulo(seleccion)) cargarGrafico(seleccion);
-  }, true);
   const dia = $('vd-diagrama');
   dia.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;

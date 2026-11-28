@@ -36,8 +36,8 @@ export function textoKmPrevios(v) {
   return nulo(v) ? 'Sin registrar' : `${fmtNum(v)} km`;
 }
 
-// Ítems del menú «Más» de la cabecera del vehículo, en el orden en que se muestran. Sin ítems, la vista no dibuja el menú.
-// Eliminar va último y en rojo: es lo único destructivo de la cabecera.
+// Acciones secundarias de la cabecera del vehículo, en el orden en que se muestran; la vista las dibuja como botones a la vista (ya no hay menú «Más»).
+// Eliminar va último y con la marca `peligro` (borde y texto en rojo suave): es lo único destructivo de la cabecera.
 export function itemsMasCabecera({ puedeOperar, esAdminEmpresa, vehiculoId }) {
   const items = [];
   if (puedeOperar) items.push({ label: 'Distribución y servicio', action: 'vehiculo-cambiar-distribucion', args: [vehiculoId] });

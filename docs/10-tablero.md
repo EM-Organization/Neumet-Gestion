@@ -16,6 +16,7 @@
 | CI (`.github/workflows/ci.yml`) | Jobs `secrets`, `static`, `lint`, `build`, `test`, `smoke`, `deno`, `sql` y `e2e` |
 
 ## Hecho
+- Rediseño del detalle de vehículo (`feat/detalle-vehiculo-rediseno`, solo front, sin migración; decisión del dueño del 2026-11-28, ver docs/21 §6): el panel del neumático deja el desplazamiento interno y el «Ver más» y pasa a una pila de tarjetas con el desplazamiento de la página; el esquema queda fijo (sticky) a la izquierda; «Última medición» muestra el mínimo en grande y las tres huellas como barras; la tabla «Ver datos» se reemplaza por las últimas 5 mediciones bajo el gráfico; las acciones de «Más» (Distribución y servicio, Odómetro y ciclo de vida, Eliminar vehículo) quedan a la vista en la cabecera y se quita el recuadro «cambiar / revisar» repetido. Verificado con lint, `check`, unitarias, smoke (36 modos), e2e (199) y capturas del detalle en escritorio, portátil y móvil. Clics de las tareas frecuentes: no aumentan (las acciones de la cabecera pasan de dos clics a uno).
 - Auditoría, plan de despliegue, identidad visual, endurecimiento del panel (XSS, SRI), CSP, `.vercelignore`.
 - Esquema SQL con RLS, roles y auditoría; API de proveedor (contrato, función, migración); vistas, odómetro, ciclo de vida y umbrales por cliente.
 - Panel en módulos ES con tests unitarios, smoke, visuales, SQL y E2E contra base real local.
