@@ -149,7 +149,12 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   });
   log.push('estilos='+JSON.stringify(estilos));
   if(estilos.bueno !== 5 || estilos.poco !== 2 || estilos.mayor !== 1 || estilos.limite !== 1 || estilos.sinDatos !== 1) fail('detalle: estilos de las ruedas: '+JSON.stringify(estilos));
-  if(all('#vd-diagrama .vd-bandera').length < 1) fail('detalle: falta la insignia de desgaste acelerado');
+  if(all('#vd-diagrama .vd-bandera').length < 1) fail('detalle: falta la insignia de desgaste');
+  // P3 gasta rápido y P6 tiene huellas distintas: cada causa con su chip.
+  ['acelerado','irregular'].forEach(function(id){
+    var c = $('#vd-resumen [data-filtro="'+id+'"]');
+    if(!c || !new RegExp('1 Desgaste '+id).test(c.textContent)) fail('detalle: chip «Desgaste '+id+'»: '+(c && c.textContent));
+  });
   var r4 = $('#vd-diagrama .vd-rueda[data-pos="4"]'), r5 = $('#vd-diagrama .vd-rueda[data-pos="5"]');
   if(!/^Posición P4, .+, 2,5 milímetros, desgaste límite$/.test(r4.getAttribute('aria-label'))) fail('detalle: aria-label de la rueda 4: '+r4.getAttribute('aria-label'));
   if(r5.querySelector('.vd-mm').textContent !== '—') fail('detalle: la rueda sin datos debe mostrar —');
@@ -545,8 +550,8 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   if(rAux.querySelector('.vd-mm').textContent !== '2,0' || !/desgaste límite/.test(rAux.getAttribute('aria-label'))) fail('detalle: el auxilio debe dibujarse con su estado real: '+rAux.getAttribute('aria-label'));
   if($('#vd-resumen [data-filtro="limite"]') || $('#vd-resumen [data-filtro="mayor"]')) fail('detalle: el auxilio cuenta como advertencia en los chips: '+$('#vd-resumen').textContent);
   if(!/3 neumáticos/.test($('#vd-cab').textContent.replace(/\s+/g, ' ')) ||!/1 Buen estado/.test($('#vd-resumen [data-filtro="bueno"]').textContent) || !/2 Poco desgaste/.test($('#vd-resumen [data-filtro="poco"]').textContent)) fail('detalle: chips del auxilio: '+$('#vd-resumen').textContent.replace(/\s+/g,' '));
-  // R3: el auxilio irregular no lleva insignia ni cuenta en «Desgaste acelerado» (una sola regla para chip, insignia y filtro).
-  if($('#vd-diagrama .vd-bandera[data-pos="99"]') || $('#vd-resumen [data-filtro="acelerado"]')) fail('detalle: el auxilio lleva insignia o cuenta como acelerado');
+  // R3: el auxilio irregular no lleva insignia ni cuenta en «Desgaste irregular» (una sola regla para chip, insignia y filtro).
+  if($('#vd-diagrama .vd-bandera[data-pos="99"]') || $('#vd-resumen [data-filtro="acelerado"]') || $('#vd-resumen [data-filtro="irregular"]')) fail('detalle: el auxilio lleva insignia o cuenta en una bandera');
   $('#vd-resumen [data-filtro="poco"]').click(); await sleep(100);
   if(all('#vd-diagrama .vd-rueda.dim').length !== 1) fail('detalle: el filtro «Poco desgaste» debe atenuar solo P1: P3 y el auxilio (que cuenta como poco) coinciden con el chip');
   $('#vd-resumen [data-filtro="poco"]').click(); await sleep(100);

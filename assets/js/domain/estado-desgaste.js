@@ -47,7 +47,17 @@ export const ESTADOS = Object.freeze({
   limite: { id: 'limite', texto: 'Desgaste límite', simbolo: '×', estilo: 'limite' },
   sinDatos: { id: 'sinDatos', texto: 'Sin datos', simbolo: '', estilo: 'sinDatos' },
 });
+// Banderas aparte del estado: cada causa tiene su nombre. «Acelerado» habla solo de velocidad; «irregular», de la diferencia
+// entre las huellas de una misma medición (puede darse sin que el desgaste avance).
 export const BANDERA = Object.freeze({ id: 'acelerado', texto: 'Desgaste acelerado', simbolo: '!' });
+export const BANDERA_IRREGULAR = Object.freeze({ id: 'irregular', texto: 'Desgaste irregular', simbolo: '!' });
+export const BANDERAS = Object.freeze([BANDERA, BANDERA_IRREGULAR]);
+
+// Banderas que corresponden a un indicador (evaluarDesgaste o banderaDeFila). Sin bandera, lista vacía.
+export function banderasDe(ind) {
+  if (!ind || !ind.mayorAlNormal) return [];
+  return BANDERAS.filter(b => (b === BANDERA ? ind.tasaAlta : ind.irregular));
+}
 // Orden de los chips: de lo más urgente a lo mejor; «Sin datos» y la bandera van al final (docs/21 §5.1).
 export const ORDEN_ESTADOS = Object.freeze(['limite', 'mayor', 'poco', 'bueno', 'sinDatos']);
 
@@ -89,7 +99,7 @@ export function contarEstadosFilas(filas, th) {
   return out;
 }
 
-// «Desgaste acelerado»: UNA regla para el chip, la insignia, el filtro, la etiqueta y el panel. El auxilio no la lleva.
+// Indicador de las banderas: UNA regla para el chip, la insignia, el filtro, la etiqueta y el panel. El auxilio no las lleva.
 export function banderaDeFila(fila, ref) {
   const ind = evaluarDesgaste(fila, ref);
   return esAuxilio(fila) ? { ...ind, mayorAlNormal: false } : ind;
