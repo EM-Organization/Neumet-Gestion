@@ -49,7 +49,7 @@ chk 404 /tests/visual/enlace_ref_$SUF/$ARCH
 chk 404 /tests/visual/enlace_ref_$SUF/$ARCH_MAY
 chk 404 /.git/config
 chk 404 /$OCULTO
-chk 404 /.claude/agents/neumet-ux.md
+chk 404 /.claude/launch.json
 chk 404 /adminpanel/../.git/config
 chk 400 /tests/%00
 chk 200 /adminpanel/

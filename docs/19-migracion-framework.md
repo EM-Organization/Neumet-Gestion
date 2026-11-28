@@ -214,7 +214,7 @@ Decisión del director (2026-11-16): no hay prueba de concepto previa aparte; el
 | 5 | Accesibilidad | axe, foco y teclado y lector de pantalla en escritorio (móvil, informativo) |
 | 6 | Pruebas | Smoke, e2e y visuales viejos pasan sin cambios; una prueba de componente en Vitest en modo navegador |
 | 7 | Experimento comparativo | El mismo ticket a dos autores `sonnet`, uno con Svelte y otro con React: bloqueantes del revisor, sintaxis vieja, líneas |
-| 8 | Clics | Declarados sin aumentar; auditados con `neumet-ux` |
+| 8 | Clics | Declarados sin aumentar; auditados con `tests/visual/navegar.sh` |
 | 9 | Operación | Rollback del preview, caché de módulos y tiempo de build |
 
 ## 7. Olas, reparto de agentes y estimación
@@ -331,7 +331,7 @@ Lo que más la mueve: el tamaño de `vehiculo-detalle.js` y `mediciones-*`, el f
 | Dos clientes GoTrue | El `ctx.db` es el cliente del panel viejo; chequeo 1 de la validación del piloto (sección 6) |
 | CSP rota solo en Vercel | El e2e envía las cabeceras; chequeo 2 en un preview; `verificar-dist` |
 | Previews contra producción | Riesgo aceptado mientras no haya datos reales; previews protegidos; reevaluar staging si entran clientes reales |
-| Regresión de clics del operario | Cada PR declara clics y se audita con `neumet-ux`; el principio de [14](14-guia-de-textos.md) §5 rige |
+| Regresión de clics del operario | Cada PR declara clics y se audita con `tests/visual/navegar.sh`; el principio de [14](14-guia-de-textos.md) §5 rige |
 | La migración quita capacidad a F8 | Regla de encaje 7.2 y regla de reparto (el autor A siempre cubre F8) |
 | La pista de migración queda esperando a F10 (migración B, «Uso») | Piloto de reserva sobre una pantalla libre de solo lectura y olas 2 y 3 sobre pantallas libres, sin depender de «Uso» (7.2.1) |
 | Dos sistemas conviviendo meses | Regla escrita de cuál usar, banderas por rol y ola 5 con fecha de retiro |

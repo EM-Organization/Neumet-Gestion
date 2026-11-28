@@ -39,4 +39,4 @@ Apéndice en `docs/08-esquema-datos.md` con la siguiente letra libre (`grep -n '
 tablas/columnas, RPC con su autorización, pruebas, límites. Actualizar `docs/10-tablero.md`.
 
 ## 6. Entrega
-La migración viaja en el PR **sin aplicar**. Decirlo en el cuerpo del PR. El orden es: revisor aprueba → `neumet-aplicar-migracion` → fusionar el front.
+La migración viaja en el PR **sin aplicar**. Decirlo en el cuerpo del PR. El orden es: revisión → `neumet-aplicar-migracion` → fusionar el front.
