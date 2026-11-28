@@ -101,3 +101,19 @@ Decisión del 2026-11-13, confirmada con un cliente: el operario tiene pocos con
 13. **Panel del detalle de vehículo, excepción del 2026-11-28 (decisión del dueño)**: todo el detalle del neumático va a la vista, ordenado en tarjetas de un solo tema, sin «Ver más» ni desplazamiento interno (docs/21 §6). En el resto de los paneles sigue valiendo: como máximo 5 bloques abiertos; el resto va en «Ver más».
 14. **Sin códigos internos ni jerga**: nada de códigos como RN-xx ni nombres de columnas; sin «swap» ni «histéresis» (ver §3).
 15. **Las acciones destructivas van separadas de la acción principal.** En el detalle de vehículo, «Eliminar vehículo» queda en la cabecera (sin menú «Más»), la última, aparte y con confirmación (decisión del 2026-11-28).
+
+## 6. Tipografía
+
+Decisión del dueño del 2026-11-28: una sola tipografía, tres tamaños y dos grosores en toda la plataforma.
+
+| Regla | Valor |
+|---|---|
+| Familia | **Inter**, también en títulos, matrículas, números de coche, códigos y gráficos. Sin segunda tipografía |
+| Tamaños | **20 px** (`--t-titulo`): títulos y cifras destacadas. **16 px** (`--t-texto`): texto, tablas, botones y formularios. **13 px** (`--t-nota`): etiquetas, chips y notas |
+| Grosores | **400** (normal) y **700** (negrita) |
+
+- La jerarquía se da con tamaño, grosor y color. Las cifras usan ancho tabular.
+- Los tamaños y la familia salen de las variables de `assets/css/tokens.css`; en SVG se escriben los mismos valores.
+- Alcance: panel, textos de los gráficos, informes imprimibles e islas de `src/`. El logo no cambia.
+- Excepciones: la landing pública (`index.html` de la raíz); el informe descargado del asistente, que no puede cargar fuentes externas y cae en la tipografía del sistema si el equipo no tiene Inter; y los diagramas SVG que se escalan con la pantalla, donde el tamaño declarado es el nominal.
+- `tests/unit/tipografia.test.mjs` falla ante otra familia, tamaño o grosor.

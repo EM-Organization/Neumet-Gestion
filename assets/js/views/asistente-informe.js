@@ -7,14 +7,14 @@ import { pintarBloques } from './asistente-bloques.js';
 import { printDoc } from './report.js';
 
 // Constante propia (sin datos): va sin escapar.
-const ESTILO = `body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1d1d1f;max-width:780px;margin:24px auto;padding:0 16px;line-height:1.45}
-h1{font-size:22px;margin:0 0 4px}h3{font-size:18px;margin:20px 0 6px}h4{font-size:15px;margin:0 0 6px}
-section{margin:16px 0}svg{break-inside:avoid}table{width:100%;border-collapse:collapse;font-size:12px}
+const ESTILO = `body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;color:#1d1d1f;max-width:780px;margin:24px auto;padding:0 16px;line-height:1.45}
+h1{font-size:20px;margin:0 0 4px}h3{font-size:20px;margin:20px 0 6px}h4{font-size:16px;margin:0 0 6px}
+section{margin:16px 0}svg{break-inside:avoid}table{width:100%;border-collapse:collapse;font-size:16px}
 th,td{border-bottom:1px solid #d2d2d7;padding:5px 6px;text-align:left}tr{break-inside:avoid}
-summary{font-size:12px;color:#6e6e73}.asis-fuente,.meta,.asis-eje{font-size:11px;color:#6e6e73;margin:4px 0}
-.asis-cifra-etiqueta{display:block;font-size:12px;color:#6e6e73}.asis-cifra-valor{font-size:28px}
-.asis-leyenda{display:flex;gap:14px;list-style:none;padding:0;margin:0 0 6px;font-size:12px}
-.asis-semaforo{list-style:none;padding:0}.asis-sem-estado{display:inline-block;min-width:90px;font-weight:600}
+summary{font-size:13px;color:#6e6e73}.asis-fuente,.meta,.asis-eje{font-size:13px;color:#6e6e73;margin:4px 0}
+.asis-cifra-etiqueta{display:block;font-size:13px;color:#6e6e73}.asis-cifra-valor{font-size:20px}
+.asis-leyenda{display:flex;gap:14px;list-style:none;padding:0;margin:0 0 6px;font-size:13px}
+.asis-semaforo{list-style:none;padding:0}.asis-sem-estado{display:inline-block;min-width:90px;font-weight:700}
 .asis-sem-critico .asis-sem-estado{color:#c0392b}@media print{body{margin:0}}`;
 
 export function documentoInforme(respuesta, { titulo, pregunta, fecha = new Date() }) {

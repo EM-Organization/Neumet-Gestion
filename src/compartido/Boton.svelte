@@ -12,7 +12,7 @@
     ...resto
   } = $props();
 
-  const base = 'tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:rounded-[9px] tw:px-4 tw:min-h-10 tw:text-sm tw:font-medium tw:cursor-pointer tw:transition-colors tw:border tw:border-transparent tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-[var(--accent-dark)] tw:disabled:opacity-50 tw:disabled:cursor-not-allowed';
+  const base = 'tw:inline-flex tw:items-center tw:justify-center tw:gap-2 tw:rounded-[9px] tw:px-4 tw:min-h-10 tw:text-[length:var(--t-texto)] tw:font-normal tw:cursor-pointer tw:transition-colors tw:border tw:border-transparent tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-[var(--accent-dark)] tw:disabled:opacity-50 tw:disabled:cursor-not-allowed';
   const variantes = {
     primario: 'tw:bg-[var(--accent-dark)] tw:text-white tw:hover:bg-[var(--accent-dark-hover)]',
     secundario: 'tw:bg-[var(--surface)] tw:text-[var(--text-primary)] tw:border-[var(--border-strong)] tw:hover:bg-[var(--surface-2)]',

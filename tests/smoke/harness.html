@@ -180,6 +180,18 @@
     if($('#modal-neumaticos')) fail('vehiculos: queda el editor de neumáticos del equipo Neumet');
     if(!cliMode && (!/\d+ ruedas/.test($('#tbody-vehiculos').textContent) || /WHL/.test($('#tbody-vehiculos').textContent))) fail('vehiculos: el tipo de vehículo debe decir «N ruedas», no «WHL»: '+$('#tbody-vehiculos').textContent.replace(/\s+/g,' ').slice(0,160));
     nav('mediciones'); await sleep(500);
+    // Elegir un neumático dibuja su historial: el gráfico fallaba con «svgEl is not a function».
+    var mc=$('#med-cliente-select');
+    if(!cliMode){ mc.value=mc.options[1].value; mc.dispatchEvent(new w.Event('change',{bubbles:true})); await sleep(700); }
+    var mv=$('#med-vehiculo-select');
+    if(mv.options.length>1){
+      mv.value=mv.options[1].value; mv.dispatchEvent(new w.Event('change',{bubbles:true})); await sleep(900);
+      var rueda=d.querySelector('#med-truck-svg g[cursor="pointer"]');
+      if(!rueda) fail('mediciones: diagrama sin ruedas');
+      else { rueda.dispatchEvent(new w.MouseEvent('click',{bubbles:true})); await sleep(900);
+        if(!d.querySelector('#med-chart-svg text')) fail('mediciones: el gráfico del neumático no se dibujó');
+        else log.push('mediciones: grafico del neumatico ok'); }
+    } else log.push('mediciones: sin vehiculos para el grafico');
     var dm=d.querySelector('[data-mode="device"],[data-mode="dispositivo"]');
     if(dm){ dm.click(); await sleep(600); } else log.push('sin tab modo dispositivo');
     var di=d.querySelector('#med-device-list .device-item');

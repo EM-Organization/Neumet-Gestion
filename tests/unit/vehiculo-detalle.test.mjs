@@ -310,7 +310,8 @@ describe('detalle del vehículo: una sola fuente de estado (docs/21)', () => {
   });
   test('el detalle va a la vista, sin «Ver más» ni «Ver datos» y con las últimas 5 mediciones en una tabla', async () => {
     const src = await leer('../../assets/js/views/vehiculo-detalle.js');
-    assert.match(src, /Última medición \(mm\)/);
+    assert.match(src, /<h4>Medición actual<\/h4>/);
+    assert.match(src, /umbral \$\{rango\}/);
     assert.match(src, /const ULTIMAS = 5;/);
     assert.doesNotMatch(src, /Ver más|Ver datos|Ocultar datos|masAbierto|class="vd-mas"/);
     assert.doesNotMatch(src, /Desgaste mayor al normal/);

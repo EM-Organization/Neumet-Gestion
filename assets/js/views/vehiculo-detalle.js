@@ -230,9 +230,9 @@ function dibujarRuedaVacia(svg, r) {
   const t = svgEl('title'); t.textContent = etq; g.appendChild(t);
   g.appendChild(svgEl('rect', { class: 'vd-goma vd-goma-vacia', x: r.x, y: r.y, width: r.ancho, height: r.alto, rx: 6 }));
   const txt = (cls, y, s) => { const e = svgEl('text', { class: cls, x: r.x + r.ancho / 2, y }); e.textContent = s; g.appendChild(e); };
-  txt('vd-pos', r.y + 12, r.auxilio ? 'AUX' : `P${r.posicion}`);
-  txt('vd-mas', r.y + 33, '+');
-  txt('vd-sim', r.y + 46, 'Vacía');
+  txt('vd-pos', r.y + 18, r.auxilio ? 'AUX' : `P${r.posicion}`);
+  txt('vd-mas', r.y + 40, '+');
+  txt('vd-sim', r.y + 58, 'Vacía');
   svg.appendChild(g);
 }
 
@@ -256,9 +256,9 @@ function dibujarRueda(svg, r, banderas) {
   g.appendChild(svgEl('rect', { class: 'vd-goma', x: r.x, y: r.y, width: r.ancho, height: r.alto, rx: 6 }));
   const txt = (cls, y, s) => { const el = svgEl('text', { class: cls, x: r.x + r.ancho / 2, y }); el.textContent = s; g.appendChild(el); };
   // La etiqueta de posición baja a y+14: la insignia (metida 4 px en el borde superior) no debe cubrirla.
-  txt('vd-pos', r.y + 14, r.auxilio ? 'AUX' : `P${r.posicion}`);
-  txt('vd-mm', r.y + 31, nulo(e.mm) ? '—' : fmtMedida(e.mm));
-  txt('vd-sim', r.y + 46, e.simbolo);
+  txt('vd-pos', r.y + 18, r.auxilio ? 'AUX' : `P${r.posicion}`);
+  txt('vd-mm', r.y + 39, nulo(e.mm) ? '—' : fmtMedida(e.mm));
+  txt('vd-sim', r.y + 57, e.simbolo);
   svg.appendChild(g);
   if (ind.mayorAlNormal) banderas.push({ r, fila });
 }
@@ -269,7 +269,7 @@ function dibujarBandera(svg, { r, fila }) {
   const g = svgEl('g', { class: `vd-bandera${coincideFiltro(fila) ? '' : ' dim'}`, 'data-pos': String(r.posicion), 'aria-hidden': 'true' });
   const cx = r.x + r.ancho / 2, cy = r.y + b.overlapIntoTirePx - b.badgeDiameterPx / 2;
   g.appendChild(svgEl('circle', { cx, cy, r: b.badgeDiameterPx / 2 - b.ringPx / 2 }));
-  const s = svgEl('text', { x: cx, y: cy + 3.6 }); s.textContent = BANDERAS[0].simbolo; g.appendChild(s);
+  const s = svgEl('text', { x: cx, y: cy + 4.5 }); s.textContent = BANDERAS[0].simbolo; g.appendChild(s);
   svg.appendChild(g);
 }
 
@@ -286,7 +286,7 @@ function dibujarDiagrama() {
   const c = geo.chasis;
   svg.appendChild(svgEl('rect', { class: 'vd-chasis', x: c.x, y: c.y, width: c.ancho, height: c.alto, rx: 10 }));
   svg.appendChild(svgEl('rect', { class: 'vd-cabina', x: geo.cabina.x, y: geo.cabina.y, width: geo.cabina.ancho, height: geo.cabina.alto, rx: 10 }));
-  const frente = svgEl('text', { class: 'vd-txt-suave', x: c.x + c.ancho / 2, y: c.y + 27, 'text-anchor': 'middle' }); frente.textContent = 'FRENTE'; svg.appendChild(frente);
+  const frente = svgEl('text', { class: 'vd-txt-suave', x: c.x + c.ancho / 2, y: c.y + 34, 'text-anchor': 'middle' }); frente.textContent = 'FRENTE'; svg.appendChild(frente);
   geo.ejes.forEach(e => {
     const delEje = geo.ruedas.filter(r => r.eje === e.eje);
     const x1 = Math.min(...delEje.map(r => r.x + r.ancho / 2)), x2 = Math.max(...delEje.map(r => r.x + r.ancho / 2));
@@ -309,29 +309,32 @@ function frase(nombre, semanas, yaPaso) {
   return html`<li>${nombre}: ${textoSemanas(semanas)}.</li>`;
 }
 
-// Última medición: el MÍNIMO (lo que decide el estado) en grande y las tres huellas como barras de izquierda a derecha.
-// El estado de cada zona lo dicen el símbolo y el texto de la tarjeta, nunca solo el color. Las barras usan clases h0..h10 (CSP sin estilos en línea).
+// Medición actual: a la izquierda el MÍNIMO (lo que decide el estado) con su zona y el umbral del estado; a la derecha un bloque
+// por zona, de alto proporcional a la huella mayor de las tres. El nombre del estado y su símbolo van en la cabecera del panel;
+// aquí cada zona lo repite para lectores de pantalla. Los altos usan clases h0..h10 (CSP sin estilos en línea).
 const ZONAS = [['mm1', 'Interna'], ['mm2', 'Centro'], ['mm3', 'Externa']];
 function seccionMedicion(fila) {
-  if (!fila || nulo(huellaMinima(fila))) return html`<p class="vd-p-nota">Este neumático todavía no tiene mediciones completas (faltan huellas).</p>`;
+  const titulo = html`<h4>Medición actual</h4>`;
+  if (!fila || nulo(huellaMinima(fila))) return html`${titulo}<p class="vd-p-nota">Este neumático todavía no tiene mediciones completas (faltan huellas).</p>`;
   const minimo = Number(huellaMinima(fila));
   const e = estadoDeFila(fila);
   const zonas = ZONAS.map(([k, nombre]) => ({ nombre, valor: fila[k], id: wearStatus(fila[k], datos.th) }));
   const zonaMin = zonas.find(z => Number(z.valor) === minimo);
-  const tope = Math.max(datos.th.buen * 1.5, ...zonas.map(z => Number(z.valor) || 0)); // escala común de las tres barras
-  return html`<div class="vd-medicion">
-    <div class="vd-med-min">
+  const mayor = Math.max(0, ...zonas.map(z => Number(z.valor) || 0));
+  const rango = rangoEstado(e.id, datos.th);
+  const detalle = [zonaMin ? `Zona ${zonaMin.nombre.toLowerCase()}` : '', rango ? `umbral ${rango}` : ''].filter(Boolean).join(' · ');
+  return html`<div class="vd-med-cab">${titulo}<span class="vd-med-fecha">Medido el ${fmtFecha(fila.ultima_medicion_at)}${!nulo(fila.odometro_km) ? html` · ${fmtNum(fila.odometro_km)} km` : ''}</span></div>
+  <div class="vd-medicion">
+    <div class="vd-med-min" data-estado="${ESTADOS[e.id].estilo}">
       <span class="vd-med-etq">Profundidad mínima</span>
       <span class="vd-med-num">${fmtMedida(minimo)}<small> mm</small></span>
-      <span class="vd-med-est">${tagEstado(e.id)}</span>
-      ${zonaMin ? html`<span class="vd-med-zona">Zona ${zonaMin.nombre.toLowerCase()}</span>` : ''}
+      <span class="vd-med-zona">${detalle}</span>
     </div>
-    <ul class="vd-zonas" aria-label="Huella por zona, en milímetros">${zonas.map(z => html`<li class="vd-zona est-${ESTADOS[z.id].estilo}${Number(z.valor) === minimo ? ' min' : ''}">
-      <span class="vd-zona-pista"><span class="vd-zona-barra h${nulo(z.valor) ? 0 : Math.max(1, Math.round(Number(z.valor) / tope * 10))}"></span></span>
+    <ul class="vd-zonas" aria-label="Huella por zona, en milímetros">${zonas.map(z => html`<li class="vd-zona est-${ESTADOS[z.id].estilo}">
+      <span class="vd-zona-pista"><span class="vd-zona-barra h${mayor && !nulo(z.valor) ? Math.max(1, Math.round(Number(z.valor) / mayor * 10)) : 0}"></span></span>
       <span class="vd-zona-nombre">${z.nombre}</span>
-      <span class="vd-zona-valor"><span class="vd-zona-sim" aria-hidden="true">${ESTADOS[z.id].simbolo}</span>${fmtMedida(z.valor)}</span></li>`)}</ul>
-  </div>
-  <p class="vd-p-nota">Medido el ${fmtFecha(fila.ultima_medicion_at)}${!nulo(fila.odometro_km) ? html` · ${fmtNum(fila.odometro_km)} km` : ''}</p>`;
+      <span class="vd-zona-valor">${fmtMedida(z.valor)}<span class="sr-only"> (${ESTADOS[z.id].texto})</span></span></li>`)}</ul>
+  </div>`;
 }
 
 function seccionTasa(fila, u, razonMostrada) {
@@ -498,7 +501,7 @@ function renderPanel() {
       ${seccionAviso(aviso)}
     </section>
     <div class="vd-p-scroll">
-    <section class="vd-card"><h4>Última medición (mm)</h4>${seccionMedicion(fila)}</section>
+    <section class="vd-card">${seccionMedicion(fila)}</section>
     <section class="vd-card"><h4>Evolución del desgaste</h4><div id="vd-chart-wrap"><p class="vd-p-nota">Cargando mediciones…</p></div></section>
     ${seccionAlertas(pos)}
     ${seccionCalidad(pos)}

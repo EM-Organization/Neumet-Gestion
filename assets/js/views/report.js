@@ -130,9 +130,9 @@ export async function generarReportePDF(){
           <line x1="0" y1="${H-PAD-(UMBRALES.RETIRO_MM-min)*scaleY}" x2="${W}" y2="${H-PAD-(UMBRALES.RETIRO_MM-min)*scaleY}" stroke="#c0392b" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>
         </svg>`;
       } else if(sparkVals.length===1){
-        sparkSVG=html`<span style="font-size:11px;color:#8e8e93">1 medición</span>`;
+        sparkSVG=html`<span style="font-size:13px;color:#8e8e93">1 medición</span>`;
       } else {
-        sparkSVG=html`<span style="font-size:11px;color:#8e8e93">Sin historial</span>`;
+        sparkSVG=html`<span style="font-size:13px;color:#8e8e93">Sin historial</span>`;
       }
 
       // Variación primera vs última
@@ -146,15 +146,15 @@ export async function generarReportePDF(){
       }
 
       return html`<tr>
-        <td style="font-weight:600;color:var(--text-primary)">Pos. ${pos}</td>
+        <td style="font-weight:700;color:var(--text-primary)">Pos. ${pos}</td>
         <td>${(n?.marca||'—')}</td>
         <td>${(n?.modelo||'—')}</td>
         <td>${n?.fecha_compra?fmtDate(n.fecha_compra):'—'}</td>
         <td style="text-align:center">
-          <span style="display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:700;background:${color}18;color:${color};border:1px solid ${color}40">
+          <span style="display:inline-block;padding:2px 8px;border-radius:5px;font-size:13px;font-weight:700;background:${color}18;color:${color};border:1px solid ${color}40">
             ${label}
           </span><br>
-          <span style="font-size:13px;font-weight:600;color:${color}">${fmtMM(minMM)}</span>
+          <span style="font-size:16px;font-weight:700;color:${color}">${fmtMM(minMM)}</span>
         </td>
         <td style="text-align:center">${fmtDate(ultima?.created_at||null)}</td>
         <td style="text-align:center">${sparkSVG}</td>
@@ -176,33 +176,34 @@ export async function generarReportePDF(){
 <html lang="es">
 <head>
 <meta charset="UTF-8"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
 <title>Reporte NEUMET · ${etiquetaCoche(veh?.nombre)}</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;color:#383424;padding:40px;font-size:14px}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#383424;padding:40px;font-size:16px}
   @media print{body{padding:20px}}
   .header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:24px;border-bottom:2px solid #383424;margin-bottom:28px}
-  .brand{font-size:22px;font-weight:800;color:#383424;letter-spacing:-0.5px}
+  .brand{font-size:20px;font-weight:700;color:#383424;letter-spacing:-0.5px}
   .brand span{color:#615A3F}
-  .report-meta{text-align:right;font-size:12px;color:#615A3F;line-height:1.8}
+  .report-meta{text-align:right;font-size:13px;color:#615A3F;line-height:1.8}
   .report-meta strong{color:#383424}
   .veh-title{font-size:20px;font-weight:700;color:#383424;margin-bottom:4px}
   .veh-sub{font-size:13px;color:#615A3F}
   .kpis{display:flex;gap:16px;margin:24px 0}
   .kpi{flex:1;border:1px solid #e5e5ea;border-radius:10px;padding:14px 18px;text-align:center}
-  .kpi-n{font-size:28px;font-weight:800;letter-spacing:-1px}
-  .kpi-l{font-size:11px;color:#615A3F;margin-top:2px;font-weight:500}
+  .kpi-n{font-size:20px;font-weight:700;letter-spacing:-1px}
+  .kpi-l{font-size:13px;color:#615A3F;margin-top:2px;font-weight:400}
   .kpi.ok .kpi-n,.kpi.poco .kpi-n{color:#1a7f37}
   .kpi.warn .kpi-n,.kpi.mayor .kpi-n{color:#b25000}
   .kpi.crit .kpi-n,.kpi.limite .kpi-n{color:#c0392b}
   .kpi.total .kpi-n{color:#383424}
   h3{font-size:13px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#615A3F;margin-bottom:12px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:16px}
   thead tr{background:#EBEBEB}
-  th{padding:10px 12px;text-align:left;font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#615A3F;border-bottom:1px solid #e5e5ea}
+  th{padding:10px 12px;text-align:left;font-size:13px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#615A3F;border-bottom:1px solid #e5e5ea}
   td{padding:11px 12px;border-bottom:1px solid #f2f2f2;vertical-align:middle}
   tr:last-child td{border-bottom:none}
-  .footer{margin-top:32px;padding-top:16px;border-top:1px solid #e5e5ea;font-size:11px;color:#615A3F;display:flex;justify-content:space-between}
+  .footer{margin-top:32px;padding-top:16px;border-top:1px solid #e5e5ea;font-size:13px;color:#615A3F;display:flex;justify-content:space-between}
   @media print{
     .no-print{display:none}
     table{page-break-inside:avoid}
@@ -213,7 +214,7 @@ export async function generarReportePDF(){
 <div class="header">
   <div>
     <div class="brand">NEU<span>MET</span></div>
-    <div style="font-size:12px;color:#615A3F;margin-top:4px">Reporte de estado de neumáticos</div>
+    <div style="font-size:13px;color:#615A3F;margin-top:4px">Reporte de estado de neumáticos</div>
   </div>
   <div class="report-meta">
     <div><strong>Vehículo:</strong> ${(etiquetaCoche(veh?.nombre)||'—')}</div>

@@ -215,24 +215,24 @@ function buildDoc(rows, truncated) {
     <td>${etiquetaCoche(t.nombre)}</td><td>${t.patente || '—'}</td><td>Pos. ${t.posicion ?? '—'}</td><td>${t.idneumatico ?? '—'}</td>
     <td style="font-weight:700;color:${COLOR[t.estado]}">${LABEL[t.estado]}</td><td>${fmtMm(t.minimo)}</td><td>${fmtMm(t.promedio)}</td><td>${fmtDate(t.created_at)}</td></tr>`));
   return html`<!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"/><title>Reporte NEUMET · ${titulo}</title>
+<html lang="es"><head><meta charset="UTF-8"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet"><title>Reporte NEUMET · ${titulo}</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#383424;padding:40px;font-size:14px}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;color:#383424;padding:40px;font-size:16px}
   @media print{body{padding:20px}}
   .header{padding-bottom:20px;border-bottom:2px solid #383424;margin-bottom:24px}
-  .brand{font-size:22px;font-weight:800}.brand span{color:#615A3F}
-  .meta{font-size:12px;color:#615A3F;margin-top:6px;line-height:1.7}
-  .warn{background:#fdecea;border:1px solid #c0392b;color:#c0392b;padding:10px;border-radius:8px;margin-bottom:16px;font-weight:600}
+  .brand{font-size:20px;font-weight:700}.brand span{color:#615A3F}
+  .meta{font-size:13px;color:#615A3F;margin-top:6px;line-height:1.7}
+  .warn{background:#fdecea;border:1px solid #c0392b;color:#c0392b;padding:10px;border-radius:8px;margin-bottom:16px;font-weight:700}
   .kpis{display:flex;gap:16px;margin:20px 0}
   .kpi{flex:1;border:1px solid #e5e5ea;border-radius:10px;padding:12px;text-align:center}
-  .kpi-n{font-size:26px;font-weight:800}.kpi-l{font-size:11px;color:#615A3F}
+  .kpi-n{font-size:20px;font-weight:700}.kpi-l{font-size:13px;color:#615A3F}
   .kpi.nuevo .kpi-n,.kpi.poco .kpi-n{color:#1a7f37}.kpi.mayor .kpi-n{color:#b25000}.kpi.limite .kpi-n{color:#c0392b}
   h3{font-size:13px;text-transform:uppercase;color:#615A3F;margin:22px 0 10px}
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th{background:#EBEBEB;padding:8px 10px;text-align:left;font-size:11px;text-transform:uppercase;color:#615A3F}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  th{background:#EBEBEB;padding:8px 10px;text-align:left;font-size:13px;text-transform:uppercase;color:#615A3F}
   td{padding:8px 10px;border-bottom:1px solid #f2f2f2}
-  .footer{margin-top:28px;padding-top:12px;border-top:1px solid #e5e5ea;font-size:11px;color:#615A3F}
+  .footer{margin-top:28px;padding-top:12px;border-top:1px solid #e5e5ea;font-size:13px;color:#615A3F}
 </style></head><body>
 <div class="header"><div class="brand">NEU<span>MET</span></div>
 <div class="meta"><strong>${titulo}</strong><br>Última medición de cada neumático · Generado el ${fmtDate(new Date().toISOString())}</div></div>

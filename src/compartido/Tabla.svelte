@@ -30,7 +30,7 @@
   <ul class="tw:list-none tw:flex tw:flex-col tw:gap-3" aria-label={leyenda}>
     {#each filas as fila, i (clave(fila, i))}
       <li class="tw:rounded-xl tw:border tw:border-[var(--border)] tw:bg-[var(--surface)] tw:p-3">
-        <dl class="tw:grid tw:grid-cols-[auto_1fr] tw:gap-x-3 tw:gap-y-1 tw:text-sm">
+        <dl class="tw:grid tw:grid-cols-[auto_1fr] tw:gap-x-3 tw:gap-y-1 tw:text-[length:var(--t-texto)]">
           {#each columnas as col (col.clave)}
             <dt class="tw:text-[var(--text-secondary)]">{col.etiqueta}</dt>
             <dd class="tw:text-[var(--text-primary)]">{#if celda}{@render celda(fila, col)}{:else}{valor(fila, col)}{/if}</dd>
@@ -41,12 +41,12 @@
   </ul>
 {:else}
   <div class="tw:overflow-x-auto">
-    <table class="tw:w-full tw:border-collapse tw:text-sm">
+    <table class="tw:w-full tw:border-collapse tw:text-[length:var(--t-texto)]">
       {#if leyenda}<caption class="tw:sr-only">{leyenda}</caption>{/if}
       <thead>
         <tr>
           {#each columnas as col (col.clave)}
-            <th scope="col" class="tw:px-3 tw:py-2 tw:text-left tw:text-xs tw:font-medium tw:uppercase tw:tracking-wide tw:text-[var(--text-tertiary)] {col.alinear === 'der' ? 'tw:text-right' : ''}">{col.etiqueta}</th>
+            <th scope="col" class="tw:px-3 tw:py-2 tw:text-left tw:text-[length:var(--t-nota)] tw:font-bold tw:uppercase tw:tracking-wide tw:text-[var(--text-tertiary)] {col.alinear === 'der' ? 'tw:text-right' : ''}">{col.etiqueta}</th>
           {/each}
         </tr>
       </thead>

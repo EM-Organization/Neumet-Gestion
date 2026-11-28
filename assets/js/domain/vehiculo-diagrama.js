@@ -99,7 +99,8 @@ export function layoutRuedas(posiciones, tipo) {
 }
 
 // ── Geometría (unidades del viewBox; frente hacia arriba) ──
-export const GEO = { ancho: 300, rueda: { w: 30, h: 52 }, pasoEje: 88, chasisX: 105, chasisAncho: 90, margen: 14, cabina: 46, hueco: 4 };
+// Una unidad = 1 px con el SVG a su ancho máximo: así los textos del diagrama miden lo que dicen sus estilos.
+export const GEO = { ancho: 320, rueda: { w: 40, h: 66 }, pasoEje: 110, chasisX: 112, chasisAncho: 96, margen: 16, cabina: 56, hueco: 4 };
 
 /**
  * Coordenadas de cada rueda para dibujar el layout. Devuelve { ancho, alto, chasis, cabina, ejes: [{eje, y}],

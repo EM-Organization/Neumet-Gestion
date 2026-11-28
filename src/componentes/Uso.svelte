@@ -15,7 +15,7 @@
   const meses = $derived(mesesElegibles(ahora()));
   const enCurso = $derived(mesEnCurso(ahora()));
   const rangoInicial = () => rangoDeSeleccion(SELECCION_ULTIMOS, ahora());
-  const claseSelect = 'tw:min-h-10 tw:rounded-[9px] tw:border tw:border-[var(--border-strong)] tw:bg-[var(--surface)] tw:px-3 tw:text-sm tw:text-[var(--text-primary)] tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-[var(--accent-dark)]';
+  const claseSelect = 'tw:min-h-10 tw:rounded-[9px] tw:border tw:border-[var(--border-strong)] tw:bg-[var(--surface)] tw:px-3 tw:text-[length:var(--t-texto)] tw:text-[var(--text-primary)] tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-[var(--accent-dark)]';
 
   let seleccion = $state(SELECCION_ULTIMOS); // valor del selector «Mes»
   let rango = $state(rangoInicial());
@@ -50,13 +50,13 @@
 </script>
 
 <div class="neumet-isla tw:flex tw:flex-col tw:gap-4" data-isla="uso">
-  <h2 class="tw:text-base tw:font-semibold tw:text-[var(--text-primary)]">Uso mensual por cliente</h2>
+  <h2 class="tw:text-[length:var(--t-texto)] tw:font-bold tw:text-[var(--text-primary)]">Uso mensual por cliente</h2>
 
   {#if sinPermiso}
     <EstadoVacio titulo="Sin permiso" detalle="Esta pantalla es solo para el equipo Neumet." />
   {:else}
     <div class="tw:flex tw:flex-wrap tw:items-end tw:gap-4">
-      <label class="tw:flex tw:flex-col tw:gap-1 tw:text-sm tw:text-[var(--text-secondary)]">
+      <label class="tw:flex tw:flex-col tw:gap-1 tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
         Mes
         <select
           class={claseSelect}
@@ -67,7 +67,7 @@
           {#each meses as k (k)}<option value={k}>{etiquetaMes(k)}</option>{/each}
         </select>
       </label>
-      <label class="tw:flex tw:flex-col tw:gap-1 tw:text-sm tw:text-[var(--text-secondary)]">
+      <label class="tw:flex tw:flex-col tw:gap-1 tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
         Cliente
         <select
           class={claseSelect}
@@ -80,20 +80,20 @@
       </label>
     </div>
 
-    <p class="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-sm tw:text-[var(--text-secondary)]">
+    <p class="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
       <Insignia tono="info" texto="En curso: {etiquetaMes(enCurso)}, sin cerrar" />
       <span>Solo se muestran meses cerrados. Los meses son calendario UTC.</span>
     </p>
 
     {#if estado.fase === 'cargando'}
-      <p role="status" class="tw:py-6 tw:text-center tw:text-sm tw:text-[var(--text-secondary)]">Cargando uso…</p>
+      <p role="status" class="tw:py-6 tw:text-center tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">Cargando uso…</p>
     {:else if estado.fase === 'error'}
-      <div role="alert" class="tw:flex tw:flex-col tw:items-start tw:gap-3 tw:rounded-xl tw:border tw:border-[var(--border)] tw:bg-[var(--surface)] tw:p-4 tw:text-sm tw:text-[var(--text-primary)]">
+      <div role="alert" class="tw:flex tw:flex-col tw:items-start tw:gap-3 tw:rounded-xl tw:border tw:border-[var(--border)] tw:bg-[var(--surface)] tw:p-4 tw:text-[length:var(--t-texto)] tw:text-[var(--text-primary)]">
         <p><strong>Error:</strong> {estado.error}</p>
         <Boton variante="secundario" onclick={cargar}>Reintentar</Boton>
       </div>
     {:else}
-      <p role="status" class="tw:text-sm tw:text-[var(--text-secondary)]">
+      <p role="status" class="tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
         {estado.filas.length === 1 ? '1 registro' : `${estado.filas.length} registros`}
       </p>
       <Tabla
@@ -103,7 +103,7 @@
         vacio={{ titulo: 'Sin meses cerrados en este rango', detalle: 'Elegir otro rango de meses. El mes en curso aparece cuando se cierra.' }}
       />
       {#if estado.filas.length > 0}
-        <p class="tw:text-xs tw:text-[var(--text-tertiary)]">
+        <p class="tw:text-[length:var(--t-nota)] tw:text-[var(--text-tertiary)]">
           Llamadas API no incluye logins, que se cuentan aparte. Vehículos, dispositivos, usuarios y último ingreso son una foto
           tomada al primer cierre de cada mes.
         </p>

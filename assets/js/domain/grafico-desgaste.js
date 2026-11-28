@@ -29,9 +29,9 @@ export function fechaEje(t, conAnio = false) {
   return `${f.getDate()} ${MESES[f.getMonth()]}${conAnio ? ` ${String(f.getFullYear()).slice(2)}` : ''}`;
 }
 
-// Ancho aproximado por carácter de un rótulo de 12 px en seminegrita. Si el rótulo no cabe se oculta en vez de
+// Ancho aproximado por carácter de un rótulo de 13 px en negrita. Si el rótulo no cabe se oculta en vez de
 // recortarse: el chip del mismo estado ya lo nombra.
-const ANCHO_CHAR = 6.8;
+const ANCHO_CHAR = 7.8;
 
 /**
  * Geometría del gráfico en un SVG de `ancho` x `alto`. th = { buen, poco, mayor }. Las bandas ocupan todo el ancho del

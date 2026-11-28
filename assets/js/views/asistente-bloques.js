@@ -20,23 +20,23 @@ function barras(b) {
   const filas = d.filas.map(f => {
     const detalle = f.barras.map(x => `${b.series[x.serie].nombre}: ${fmtValor(x.valor)}`).join('; ') || 'Sin dato';
     return html`<g><title>${f.etiqueta}. ${detalle}</title><rect x="0" y="${f.y}" width="${ANCHO}" height="${d.altoFila}" fill="transparent"/>
-<text x="${d.margenEtiqueta - 8}" y="${f.centro + 4}" text-anchor="end" font-size="12" fill="${TINTA}">${recortar(f.etiqueta, 30)}</text>
+<text x="${d.margenEtiqueta - 8}" y="${f.centro + 4}" text-anchor="end" font-size="13" fill="${TINTA}">${recortar(f.etiqueta, 26)}</text>
 ${f.barras.map(x => html`<path d="${trazoBarra(x.x0, x.x1, x.y, d.grueso)}" fill="${COLORES[x.serie]}"/>${d.rotular
-    ? html`<text x="${x.valor < 0 ? x.x1 - 6 : x.x1 + 6}" y="${x.y + d.grueso - 2}" text-anchor="${x.valor < 0 ? 'end' : 'start'}" font-size="11" fill="${TENUE}">${fmtValor(x.valor)}</text>`
+    ? html`<text x="${x.valor < 0 ? x.x1 - 6 : x.x1 + 6}" y="${x.y + d.grueso - 2}" text-anchor="${x.valor < 0 ? 'end' : 'start'}" font-size="13" fill="${TENUE}">${fmtValor(x.valor)}</text>`
     : ''}`)}</g>`;
   });
   return html`<svg viewBox="0 0 ${ANCHO} ${d.alto}" width="100%" role="img" aria-label="${b.titulo}">${filas}<line x1="${d.base}" y1="0" x2="${d.base}" y2="${d.alto}" stroke="${TENUE}" stroke-width="1"/></svg>`;
 }
 
-const grillaY = d => d.marcasY.map(m => html`<line x1="${d.izquierda}" y1="${m.y}" x2="${ANCHO - d.derecha}" y2="${m.y}" stroke="${GRILLA}" stroke-width="1"/><text x="${d.izquierda - 8}" y="${m.y + 4}" text-anchor="end" font-size="11" fill="${TENUE}">${fmtValor(m.valor)}</text>`);
-const tituloX = (b, d) => html`<text x="${(ANCHO + d.izquierda) / 2}" y="${d.alto - 6}" text-anchor="middle" font-size="12" fill="${TENUE}">${b.ejeX}</text>`;
+const grillaY = d => d.marcasY.map(m => html`<line x1="${d.izquierda}" y1="${m.y}" x2="${ANCHO - d.derecha}" y2="${m.y}" stroke="${GRILLA}" stroke-width="1"/><text x="${d.izquierda - 8}" y="${m.y + 4}" text-anchor="end" font-size="13" fill="${TENUE}">${fmtValor(m.valor)}</text>`);
+const tituloX = (b, d) => html`<text x="${(ANCHO + d.izquierda) / 2}" y="${d.alto - 6}" text-anchor="middle" font-size="13" fill="${TENUE}">${b.ejeX}</text>`;
 
 function lineas(b) {
   const d = disposicionLineas(b);
   // Una franja por columna: el detalle aparece sin tener que acertar al punto.
   const franjas = d.columnas.map((c, i) => html`<rect x="${c.x - d.paso / 2}" y="${d.arriba}" width="${d.paso}" height="${d.alto - d.arriba - d.abajo}" fill="transparent"><title>${c.etiqueta}. ${b.series.map(s => `${s.nombre}: ${s.valores[i] === null ? 'Sin dato' : fmtValor(s.valores[i])}`).join('; ')}</title></rect>`);
   return html`<svg viewBox="0 0 ${ANCHO} ${d.alto}" width="100%" role="img" aria-label="${b.titulo}">${grillaY(d)}
-${d.columnas.filter(c => c.rotulo).map(c => html`<text x="${c.x}" y="${d.alto - d.abajo + 18}" text-anchor="middle" font-size="11" fill="${TENUE}">${recortar(c.etiqueta, 16)}</text>`)}
+${d.columnas.filter(c => c.rotulo).map(c => html`<text x="${c.x}" y="${d.alto - d.abajo + 18}" text-anchor="middle" font-size="13" fill="${TENUE}">${recortar(c.etiqueta, 14)}</text>`)}
 ${d.series.map(s => html`<path d="${s.trazo}" fill="none" stroke="${COLORES[s.serie]}" stroke-width="2" stroke-linejoin="round"/>${s.puntos.map(p => marca(FORMAS[s.serie], p.x, p.y, COLORES[s.serie]))}`)}
 ${franjas}${tituloX(b, d)}</svg>`;
 }
@@ -44,7 +44,7 @@ ${franjas}${tituloX(b, d)}</svg>`;
 function dispersion(b) {
   const d = disposicionDispersion(b);
   return html`<svg viewBox="0 0 ${ANCHO} ${d.alto}" width="100%" role="img" aria-label="${b.titulo}">${grillaY(d)}
-${d.marcasX.map(m => html`<text x="${m.x}" y="${d.alto - d.abajo + 18}" text-anchor="middle" font-size="11" fill="${TENUE}">${fmtValor(m.valor)}</text>`)}
+${d.marcasX.map(m => html`<text x="${m.x}" y="${d.alto - d.abajo + 18}" text-anchor="middle" font-size="13" fill="${TENUE}">${fmtValor(m.valor)}</text>`)}
 ${d.series.map(s => s.puntos.map(p => html`<g><title>${b.etiquetas[p.indice]}. ${b.series[s.serie].nombre}: ${fmtValor(p.valor)}</title><circle cx="${p.x}" cy="${p.y}" r="10" fill="transparent"/>${marca(FORMAS[s.serie], p.x, p.y, COLORES[s.serie])}</g>`))}
 ${tituloX(b, d)}</svg>`;
 }

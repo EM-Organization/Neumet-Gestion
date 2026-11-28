@@ -9,7 +9,7 @@
 </script>
 
 {#snippet aviso(a)}
-  <div class="tw:flex tw:items-center tw:gap-2 tw:rounded-[10px] tw:bg-[var(--text-primary)] tw:px-4 tw:py-2.5 tw:text-sm tw:text-white tw:shadow-lg {a.error ? 'tw:border-l-4 tw:border-[var(--danger)]' : ''}" data-aviso>
+  <div class="tw:flex tw:items-center tw:gap-2 tw:rounded-[10px] tw:bg-[var(--text-primary)] tw:px-4 tw:py-2.5 tw:text-[length:var(--t-texto)] tw:text-white tw:shadow-lg {a.error ? 'tw:border-l-4 tw:border-[var(--danger)]' : ''}" data-aviso>
     <span aria-hidden="true">{a.error ? '▲' : '✓'}</span>
     <span>{#if a.error}<strong class="tw:mr-1">Error:</strong>{/if}{a.mensaje}</span>
     <button type="button" class="tw:ml-1 tw:min-h-8 tw:cursor-pointer tw:rounded tw:px-2 tw:underline" onclick={() => cola.cerrar(a.id)}>Cerrar aviso</button>

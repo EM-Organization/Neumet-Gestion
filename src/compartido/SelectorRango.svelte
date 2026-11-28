@@ -6,7 +6,7 @@
   let { opciones, desde, hasta, etiqueta = (k) => k, alCambiar, deshabilitado = false } = $props();
 
   const asc = $derived([...opciones].sort());
-  const claseSelect = 'tw:min-h-10 tw:rounded-[9px] tw:border tw:border-[var(--border-strong)] tw:bg-[var(--surface)] tw:px-3 tw:text-sm tw:text-[var(--text-primary)] tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-[var(--accent-dark)] tw:disabled:opacity-50';
+  const claseSelect = 'tw:min-h-10 tw:rounded-[9px] tw:border tw:border-[var(--border-strong)] tw:bg-[var(--surface)] tw:px-3 tw:text-[length:var(--t-texto)] tw:text-[var(--text-primary)] tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-[var(--accent-dark)] tw:disabled:opacity-50';
 
   function cambiar(cual, valor) {
     let nuevo = { desde, hasta, [cual]: valor };
@@ -17,13 +17,13 @@
 </script>
 
 <div class="tw:flex tw:flex-wrap tw:items-end tw:gap-3" role="group" aria-label="Rango de meses">
-  <label class="tw:flex tw:flex-col tw:gap-1 tw:text-sm tw:text-[var(--text-secondary)]">
+  <label class="tw:flex tw:flex-col tw:gap-1 tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
     Desde
     <select class={claseSelect} value={desde} disabled={deshabilitado} onchange={(e) => cambiar('desde', e.currentTarget.value)}>
       {#each asc as k (k)}<option value={k} selected={k === desde}>{etiqueta(k)}</option>{/each}
     </select>
   </label>
-  <label class="tw:flex tw:flex-col tw:gap-1 tw:text-sm tw:text-[var(--text-secondary)]">
+  <label class="tw:flex tw:flex-col tw:gap-1 tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
     Hasta
     <select class={claseSelect} value={hasta} disabled={deshabilitado} onchange={(e) => cambiar('hasta', e.currentTarget.value)}>
       {#each asc as k (k)}<option value={k} selected={k === hasta}>{etiqueta(k)}</option>{/each}

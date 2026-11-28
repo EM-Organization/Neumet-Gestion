@@ -262,11 +262,16 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   // La última medición muestra el mínimo en grande y las tres huellas; el promedio solo va en la tabla de mediciones (el mínimo decide).
   var medCard = $('#vd-panel .vd-medicion');
   if(!medCard || !$('#vd-panel .vd-med-num') || medCard.querySelectorAll('.vd-zona').length !== 3 || /Prom/.test(medCard.textContent)) fail('detalle: la última medición debe mostrar el mínimo y 3 huellas, sin promedio: '+(medCard && medCard.textContent));
-  // La columna de cada zona no lleva fondo: el color de estado es solo de la barra (la clase global .est-* pintaba el bloque entero).
+  var medSec = medCard && medCard.parentNode;
+  if(medSec && (!/Medición actual/.test(medSec.querySelector('.vd-med-cab h4').textContent) || !/Medido el/.test(medSec.querySelector('.vd-med-cab .vd-med-fecha').textContent))) fail('detalle: la cabecera de la tarjeta lleva el título y la fecha: '+medSec.textContent);
+  if(medCard && (!/Zona (interna|centro|externa) · umbral /.test(medCard.querySelector('.vd-med-zona').textContent) || medCard.querySelector('.vd-tag'))) fail('detalle: bajo el mínimo van la zona y el umbral, sin etiqueta repetida: '+medCard.textContent);
+  // La columna de cada zona no lleva fondo: el color de estado es solo del bloque (la clase global .est-* pintaba la columna entera).
   Array.prototype.forEach.call(all('#vd-panel .vd-zona'), function(z){
     var fondo = w.getComputedStyle(z).backgroundColor, barra = w.getComputedStyle(z.querySelector('.vd-zona-barra')).backgroundColor;
     if(fondo !== 'rgba(0, 0, 0, 0)') fail('detalle: la columna de la zona no debe tener fondo: '+fondo);
-    if(barra === w.getComputedStyle(z.querySelector('.vd-zona-pista')).backgroundColor) fail('detalle: la barra debe distinguirse de su pista: '+barra);
+    var borde = w.getComputedStyle(z.querySelector('.vd-zona-barra')).borderTopWidth;
+    if(barra === 'rgba(0, 0, 0, 0)' || borde !== '2px') fail('detalle: cada zona es un bloque con relleno y borde: '+barra+' '+borde);
+    if(z.querySelector('.vd-zona-barra').offsetWidth < z.offsetWidth - 1) fail('detalle: el bloque ocupa el ancho de su zona');
   });
   $('#vd-diagrama .vd-rueda[data-pos="3"]').dispatchEvent(new w.MouseEvent('click', {bubbles: true})); await sleep(500);
 

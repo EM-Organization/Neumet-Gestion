@@ -73,10 +73,10 @@ function renderClientes(){
     const dispCount=disps.length;
     const dispActivos=disps.filter(d=>d.activo).length;
     const dispHtml=dispCount===0
-      ?html`<span style="color:var(--text-tertiary);font-size:13px">—</span>`
+      ?html`<span style="color:var(--text-tertiary);font-size:var(--t-texto)">—</span>`
       :html`<div style="display:flex;flex-direction:column;gap:3px">
           <span class="badge ${dispActivos>0?'blue':''}">● ${dispCount} dispositivo${dispCount!==1?'s':''}</span>
-          ${disps.map(d=>html`<span class="mono-cell" style="font-size:11px;color:var(--text-secondary)">${d.mac_address}</span>`)}
+          ${disps.map(d=>html`<span class="mono-cell" style="font-size:var(--t-nota);color:var(--text-secondary)">${d.mac_address}</span>`)}
         </div>`;
     return html`<tr style="${del?'opacity:.55':''}" data-deleted="${del?'1':'0'}">
       <td class="id-cell">#${c.id}</td>
@@ -84,7 +84,7 @@ function renderClientes(){
       <td>${dispHtml}</td>
       <td><span class="badge ${st.cls}">● ${st.lbl}</span></td>
       <td><div class="actions">
-        ${del?html`<span style="font-size:12px;color:var(--text-tertiary)">Eliminado</span>`:html`<button class="icon-btn" data-action="abrirFichaCliente" data-args="[${c.id}]" title="Abrir ficha" aria-label="Abrir ficha de ${c.nombre}">
+        ${del?html`<span style="font-size:var(--t-nota);color:var(--text-tertiary)">Eliminado</span>`:html`<button class="icon-btn" data-action="abrirFichaCliente" data-args="[${c.id}]" title="Abrir ficha" aria-label="Abrir ficha de ${c.nombre}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         </button>
         <button class="icon-btn" data-a="edit" data-id="${c.id}" title="Editar">
