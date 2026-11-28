@@ -7,6 +7,17 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([typ
 const visible = el => el.getClientRects().length > 0;
 const focusables = root => [...root.querySelectorAll(FOCUSABLE)].filter(visible);
 const abiertos = [];
+const alAbrir = [];
+export function onAbrirModal(fn) { alAbrir.push(fn); }
+export const hayModalAbierto = () => abiertos.length > 0;
+// Lo mismo que Esc sobre la ventana de más arriba (también lo usa «atrás» del navegador).
+export function cerrarModalSuperior() {
+  const top = abiertos[abiertos.length - 1];
+  if (!top) return;
+  const accion = top.bd.dataset.backdropClose;
+  if (accion) runAction(accion, []);
+  else document.getElementById('confirm-cancel')?.click();
+}
 
 function abrir(bd) {
   if (abiertos.some(o => o.bd === bd)) return;
@@ -24,6 +35,7 @@ function abrir(bd) {
   // data-foco-inicial="<id>": en lo destructivo el foco empieza en la salida segura («Cancelar»), no en un campo ni en confirmar.
   const inicial = bd.dataset.focoInicial ? items.find(el => el.id === bd.dataset.focoInicial) : null;
   (inicial || items.find(el => !el.closest('.modal-footer')) || items[0] || dlg).focus();
+  alAbrir.forEach(fn => fn());
 }
 
 // Si la vista se repintó mientras el modal estaba abierto (p. ej. tras montar un neumático), el botón que lo abrió ya no es el mismo
@@ -49,9 +61,7 @@ function alTeclear(e) {
   if (!top) return;
   if (e.key === 'Escape') {
     e.preventDefault(); // señal de «Esc ya atendido» para las vistas: no deben cerrar nada más con este mismo Esc
-    const accion = top.bd.dataset.backdropClose;
-    if (accion) runAction(accion, []);
-    else document.getElementById('confirm-cancel')?.click();
+    cerrarModalSuperior();
     return;
   }
   if (e.key !== 'Tab') return;

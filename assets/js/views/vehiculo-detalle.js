@@ -12,9 +12,7 @@ import { html, setHtml, joinHtml } from '../core/html.js';
 import { svgEl } from '../core/svg.js';
 import { showToast, userError } from '../core/ui.js';
 import { chip, estadoVacio, estadoCarga, estadoError } from '../core/componentes.js';
-import {
-  registerView, switchView, setTitulo, onSalirVista, onEntrarVista, vistaActiva, etiquetaVista,
-} from '../core/nav.js';
+import { registerView, switchView, setTitulo, vistaActiva, etiquetaVista, actualizarPantalla } from '../core/nav.js';
 import { ACTIONS, registerActions } from '../core/actions.js';
 import { esAdmin, esAdminEmpresa } from '../core/auth.js';
 import { contextoListo, filtrarFilas, nombreSucursal } from '../core/seccional.js';
@@ -63,7 +61,7 @@ const cacheMediciones = new Map();
 const URL_VEHICULO = 'vehiculo';
 const URL_POS = 'pos';
 
-// En iframes con srcdoc (smoke) history.replaceState rechaza una URL distinta a about:srcdoc.
+// En iframes con srcdoc (smoke) la URL es about:srcdoc y no lleva query.
 const urlSoportada = () => location.protocol !== 'about:';
 
 export function leerUrl() {
@@ -75,18 +73,28 @@ export function leerUrl() {
   };
 }
 
-function escribirUrl() {
-  if (!urlSoportada()) return;
-  const params = new URLSearchParams();
-  if (vehiculoId) params.set(URL_VEHICULO, vehiculoId);
-  if (!nulo(seleccion)) params.set(URL_POS, seleccion);
-  const query = params.toString();
-  const url = query ? `${location.pathname}?${query}` : location.pathname;
-  history.replaceState(null, '', url);
-}
+// Lo que el historial del navegador guarda del detalle (core/nav.js): con esto «atrás» y la recarga lo reconstruyen.
+const pantalla = {
+  estado: () => (nulo(vehiculoId) ? null : { id: vehiculoId, pos: seleccion ?? preseleccion, origen }),
+  query: e => {
+    if (!e) return '';
+    const params = new URLSearchParams({ [URL_VEHICULO]: e.id });
+    if (!nulo(e.pos)) params.set(URL_POS, e.pos);
+    return `?${params}`;
+  },
+  restaurar: e => {
+    prepararVehiculo(e.id, e.pos);
+    origen = e.origen;
+  },
+};
 
-function limpiarUrl() {
-  if (urlSoportada() && location.search) history.replaceState(null, '', location.pathname);
+function prepararVehiculo(id, pos) {
+  vehiculoId = id;
+  seleccion = null; filtro = null; tokenGrafico++;
+  preseleccion = nulo(pos) ? null : Number(pos);
+  entradaPorUrl = false;
+  cacheMediciones.clear();
+  $('vd-panel').classList.remove('abierto'); $('vd-backdrop').classList.remove('abierto');
 }
 
 // Quien puede operar sobre neumáticos (cambiar, rotar, retirar, montar): el cliente. El equipo Neumet solo mira (docs/17 PR 9).
@@ -104,12 +112,8 @@ export function abrirDetalle(id, pos = null, origenForzado = null, esUrl = false
   } else if (!activa) {
     origen = 'inicio';
   }
-  vehiculoId = id;
-  seleccion = null; filtro = null;
-  preseleccion = nulo(pos) ? null : Number(pos);
+  prepararVehiculo(id, pos);
   entradaPorUrl = esUrl;
-  cacheMediciones.clear();
-  escribirUrl();
   switchView('vehiculo-detalle'); // el menú resalta Vehículos (registerView con menu)
 }
 
@@ -593,7 +597,7 @@ function seleccionarRueda(pos) {
     if (on && !ultimoFoco) ultimoFoco = g;
   });
   renderPanel();
-  escribirUrl();
+  actualizarPantalla();
   $('vd-panel').classList.add('abierto'); $('vd-backdrop').classList.add('abierto');
   const tit = $('vd-panel-titulo');
   if (tit) tit.focus();
@@ -616,7 +620,7 @@ function cerrarPanel() {
   $('vd-panel').classList.remove('abierto'); $('vd-backdrop').classList.remove('abierto');
   document.querySelectorAll('#vd-diagrama .vd-rueda').forEach(g => { g.classList.remove('sel'); g.setAttribute('aria-pressed', 'false'); });
   renderPanel();
-  escribirUrl();
+  actualizarPantalla();
   // Si el diagrama se redibujó (p. ej. tras un cambio de neumático), se busca la rueda por posición.
   const destino = ultimoFoco && ultimoFoco.isConnected ? ultimoFoco : document.querySelector(`#vd-diagrama .vd-rueda[data-pos="${pos}"]`);
   if (destino) destino.focus();
@@ -630,7 +634,7 @@ export async function load() {
       vehiculoId = Number(vehiculo);
       preseleccion = nulo(pos) ? null : Number(pos);
       entradaPorUrl = true;
-    } else { switchView('inicio'); return; }
+    } else { switchView('inicio', { reemplazar: true }); return; }
   }
   const miCarga = ++tokenCarga;
   setHtml($('vd-cab'), estadoCarga('Cargando el vehículo…'));
@@ -657,7 +661,7 @@ export async function load() {
   if (miCarga !== tokenCarga) return;
   if (v.error || est.error || al.error) { showToast(userError(v.error || est.error || al.error), true); setHtml($('vd-cab'), estadoError('', 'recargarVehiculoDetalle')); return; }
   if (!v.data) {
-    if (entradaPorUrl) { limpiarUrl(); switchView('inicio'); return; }
+    if (entradaPorUrl) { switchView('inicio', { reemplazar: true }); return; }
     setHtml($('vd-cab'), estadoVacio('Vehículo no encontrado', 'Puede que ya no exista o que falte acceso.', { label: `Volver a ${etiquetaVista(origen)}`, action: 'irA', args: [origen], primaria: true }));
     return;
   }
@@ -711,11 +715,6 @@ registerActions({
 });
 
 export function init() {
-  // Al salir del detalle se limpia el query de posición para no arrastrarlo a otras vistas.
-  onSalirVista((anterior) => { if (anterior === 'vehiculo-detalle') limpiarUrl(); });
-  // Si el usuario llegó con ?vehiculo=ID pero navegó a otra vista sin pasar por el detalle,
-  // el query queda huérfano: se limpia al entrar a cualquier otra vista.
-  onEntrarVista((v) => { if (v !== 'vehiculo-detalle') limpiarUrl(); });
   // Tras rotar o cambiar, el detalle se recarga y el foco caería en <body>: se devuelve a la rueda de origen.
   document.addEventListener('neumet:neumatico-cambiado', e => {
     const d = e.detail || {};
@@ -755,4 +754,4 @@ export function init() {
   });
 }
 
-registerView('vehiculo-detalle', 'Vehículo', load, { menu: 'vehiculos' });
+registerView('vehiculo-detalle', 'Vehículo', load, { menu: 'vehiculos', pantalla });

@@ -1,17 +1,22 @@
 // Navegación entre vistas: cada vista se registra con registerView(nombre, etiqueta, load, { menu }).
 // `menu` = ítem del menú lateral que queda resaltado cuando la vista está abierta (por defecto, ella misma):
 // el detalle de vehículo cuelga de Vehículos y la ficha de cliente cuelga de Clientes.
-import { isClienteMode, panelHabilitado, esAdmin, esAdminEmpresa } from './auth.js';
+import { isClienteMode, panelHabilitado, esAdmin, esAdminEmpresa, onLogout } from './auth.js';
+import { cerrarModalSuperior, hayModalAbierto, onAbrirModal } from './modal-a11y.js';
+import { registrar, alMoverse, esEntradaDe } from '../domain/historial.js';
 const NAV_LABELS={};
 const LOADERS={};
 const MENU={};
-const SOLO_ADMIN=new Set(), SOLO_EMPRESA=new Set(), SIN_MIGAS=new Set(), VETOS={};
+const SOLO_ADMIN=new Set(), SOLO_EMPRESA=new Set(), SIN_MIGAS=new Set(), VETOS={}, PANTALLAS={};
 // `soloAdmin`: vista de administración (equipo Neumet); el rol cliente que la pida (menú, buscador o código) vuelve a Inicio.
 // `soloEmpresa`: vista del administrador de empresa; el equipo Neumet y el usuario de sucursal vuelven a Inicio.
 // `sinMigas`: la vista no muestra «Padre ›» en la barra (tiene su propio «Volver», que sabe a dónde regresar).
 // `vetoA`: {vista, cuando}: si `cuando()` es verdadero, pedir esta vista abre `vista` (p. ej. Recauchutado para el usuario de sucursal).
-export function registerView(name,label,load,{menu,soloAdmin,soloEmpresa,sinMigas,vetoA}={}){
+// `pantalla`: para vistas que muestran un elemento concreto (un vehículo, un cliente), qué se guarda en el historial
+// del navegador: { estado(): {id, …}|null, restaurar(estado), query(estado): '?…' }.
+export function registerView(name,label,load,{menu,soloAdmin,soloEmpresa,sinMigas,vetoA,pantalla}={}){
   if(vetoA) VETOS[name]=vetoA;
+  if(pantalla) PANTALLAS[name]=pantalla;
   // Defensa en profundidad: ningún loader consulta datos si la sesión no es admin/cliente (los de administración, solo admin;
   // los de empresa, solo el administrador de empresa).
   NAV_LABELS[name]=label; if(menu) MENU[name]=menu; if(soloAdmin) SOLO_ADMIN.add(name); if(soloEmpresa) SOLO_EMPRESA.add(name); if(sinMigas) SIN_MIGAS.add(name);
@@ -46,8 +51,55 @@ export function setTitulo(actual,padre=null){
   document.title=`${actual} · NEUMET`;
 }
 
-export function switchView(v){
+// ── Historial del navegador (domain/historial.js) ──
+// `usuario` null = todavía sin sesión: no se toca el historial. `actual` = entrada del panel que está en pantalla.
+let usuario=null, actual=null;
+// En iframes con srcdoc (smoke) el historial rechaza una URL distinta a about:srcdoc: ahí se guarda solo el estado.
+function escribirHistorial(modo,entrada){
+  actual=entrada;
+  const query=PANTALLAS[entrada.vista]?.query?.(entrada.estado)||'';
+  const url=location.protocol==='about:'?undefined:`${location.pathname}${query}`;
+  history[modo==='nueva'?'pushState':'replaceState'](entrada,'',url);
+}
+function anotar(vista,reemplazar){
+  if(usuario===null) return;
+  const guardada=esEntradaDe(history.state,usuario)?history.state.n:0;
+  const r=registrar(actual,usuario,vista,PANTALLAS[vista]?.estado(),{reemplazar,n:guardada});
+  escribirHistorial(r.modo,r.entrada);
+}
+// La vista activa cambió algo que se recuerda (la rueda elegida): se actualiza su entrada, sin agregar otra.
+export function actualizarPantalla(){ if(actual&&activa===actual.vista) anotar(activa,true); }
+function restaurar(entrada){
+  if(entrada.estado) PANTALLAS[entrada.vista]?.restaurar(entrada.estado);
+}
+// Al entrar al panel. Si la página se recargó, vuelve a la pantalla en la que estaba y devuelve true.
+export function iniciarHistorial(idUsuario){
+  usuario=idUsuario; actual=null;
+  const previa=history.state;
+  if(!esEntradaDe(previa,usuario)) return false;
+  restaurar(previa);
+  switchView(previa.vista);
+  return true;
+}
+function alCambiarHistorial(){
+  if(usuario===null||!actual||!panelHabilitado()) return;
+  const destino=history.state;
+  // Entrada ajena al panel (un ancla como «Saltar al contenido», o de otra sesión): pasa a repetir la pantalla actual.
+  if(!esEntradaDe(destino,usuario)){ escribirHistorial('reemplazar',{...actual,n:actual.n+1}); return; }
+  const paso=alMoverse(actual,destino,hayModalAbierto());
+  if(paso.accion==='modal'){ history.go(paso.delta); cerrarModalSuperior(); return; }
+  if(paso.accion==='saltar'){ actual=destino; history.go(paso.delta); return; }
+  if(paso.accion==='mostrar'){ actual=destino; closeSidebar(); restaurar(destino); switchView(destino.vista,{desdeHistorial:true}); }
+}
+// En la primera pantalla «atrás» saldría del panel con la ventana abierta: se agrega una entrada igual que lo ataja.
+function alAbrirModal(){
+  if(actual&&actual.n===0&&history.state?.n===0) escribirHistorial('nueva',{...actual,n:1});
+}
+
+// `reemplazar`: redirección (la pantalla pedida no se puede mostrar): no deja una entrada a la que volver.
+export function switchView(v,{reemplazar=false,desdeHistorial=false}={}){
   if(!panelHabilitado()) return;
+  const pedida=v;
   if((SOLO_ADMIN.has(v)&&isClienteMode())||(SOLO_EMPRESA.has(v)&&!esAdminEmpresa())) v='inicio';
   // Una vista que ya no existe (p. ej. un botón o enlace viejo a una vista retirada) vuelve a Inicio en lugar de dejar la pantalla en blanco.
   // Las islas registran su vista pero crean el `div#view-<nombre>` al montar, por eso se exige que no esté registrada ni en el DOM.
@@ -66,6 +118,8 @@ export function switchView(v){
   const main=document.getElementById('contenido');
   if(main) main.dataset.vista=v;
   setTitulo(NAV_LABELS[v]||v, MENU[v]&&MENU[v]!==v&&!SIN_MIGAS.has(v)?MENU[v]:null);
+  // Antes del loader: si este redirige, reemplaza esta entrada.
+  if(!desdeHistorial||v!==pedida) anotar(v,reemplazar||desdeHistorial);
   ENTRADA_HOOKS.forEach(fn=>fn(v));
   if(LOADERS[v]) LOADERS[v]();
 }
@@ -81,6 +135,13 @@ function setSidebar(open){
 function closeSidebar(){ setSidebar(false); }
 
 export function initNav(){
+  window.addEventListener('popstate',alCambiarHistorial);
+  onAbrirModal(alAbrirModal);
+  // Al cerrar sesión la próxima entrada empieza en Inicio y «atrás» no restaura pantallas de la sesión anterior.
+  onLogout(()=>{
+    usuario=null; actual=null;
+    history.replaceState(null,'',location.protocol==='about:'?undefined:location.pathname);
+  });
   menuToggle.addEventListener('click',()=>setSidebar(!sidebarEl.classList.contains('open')));
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sidebarEl.classList.contains('open')){ closeSidebar(); menuToggle.focus(); } });
   overlayEl.addEventListener('click', closeSidebar);

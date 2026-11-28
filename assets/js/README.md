@@ -21,13 +21,14 @@ core/
   conexion.js           eventos online/offline + acción «Reintentar» del aviso de conexión
   actions.js            ACTIONS + registerActions + listener delegado (data-action / data-change / data-backdrop-close)
   auth.js               checkAuth (el HTML arranca en «Cargando»; login, panel o «Sin acceso» se muestran solo al resolver la sesión), login/logout, rol de la sesión (currentRol: admin | cliente | sin_acceso; pantalla «Sin acceso»), modo cliente (currentClienteId, isClienteMode), hooks onLogin/onLogout
-  nav.js                registerView(nombre, etiqueta, load, {menu, sinMigas}), switchView, setTitulo (migas), onEntrarVista(fn) (gancho al cambiar de vista), sidebar móvil
+  nav.js                registerView(nombre, etiqueta, load, {menu, sinMigas}), switchView, setTitulo (migas), onEntrarVista(fn) (gancho al cambiar de vista), historial del navegador (iniciarHistorial, actualizarPantalla, opción `pantalla` de registerView para vistas con un elemento: estado, restaurar, query), sidebar móvil
   islas.js              registrarIsla(nombre, etiqueta): monta una pantalla Svelte de /panel/islas.js con el `ctx` versionado (API_ISLAS) y la desmonta al salir de la vista (docs/19 §5.2)
   buscador.js           buscador de vehículos por matrícula o número (barra superior, Inicio; atajo «/»)
   menu-mas.js           menuMas({etiqueta, items}) + initMenuMas(): menú «Más» de acciones secundarias de una fila (aria-expanded, Esc devuelve el foco, cierra al elegir o al hacer clic fuera)
   brand.js              BRAND (paleta para SVG generados por JS)
   svg.js                svgEl(tag, attrs)
 domain/
+  historial.js          PURO: cuándo una pantalla agrega o reemplaza una entrada del historial y qué hace «atrás» (cerrar ventana, saltar repetidas, mostrar)
   desgaste.js           PURO (sin DOM ni supabase): WEAR, wearStatus, avgMm, wearRate, daysUntil, analyzeTire, ...
   estado-desgaste.js    PURO: `wearStatus` por valor mostrado (bueno/poco/mayor/limite/sinDatos), rangos, conteo de chips, eje y bandas del gráfico (docs/21)
                         y ÚNICA fuente de los nombres de estado del panel (`ESTADOS`, `BANDERA`, `textoEstadoBase`, `BUENO_O_POCO`; docs/14 §3). Los módulos los importan y no repiten los nombres con mayúscula inicial ni en mayúsculas (la prosa en minúscula no se verifica)
