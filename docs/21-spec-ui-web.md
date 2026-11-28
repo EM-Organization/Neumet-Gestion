@@ -54,7 +54,7 @@ Ver `neumet-web-tokens.json`. Resumen:
 | `limite` | #F7E3E0 (`NeumetErrorTint`) | 2 #B3362A (`NeumetError`) | × #8E2419 (`NeumetErrorOnWhite`) | Desgaste límite |
 | `sinDatos` | #EBEBEB (`NeumetLightGrey`) con rayado de 45° (`NeumetTruckOutline`, 1 de grosor, 5 de separación) | 2 punteado #857F66 (`NeumetInputBorder`) | — | Sin datos |
 
-- Bandera «Desgaste acelerado»: círculo de 16, relleno `NeumetDeepOlive`, «!» blanco, aro blanco de 2.
+- Banderas «Desgaste acelerado» y «Desgaste irregular»: círculo de 16, relleno `NeumetDeepOlive`, «!» blanco, aro blanco de 2.
 - Selección del neumático: trazo de 3 `NeumetDeepOlive` (en lugar de los 2 del estado). Foco de teclado: contorno de 3 `NeumetGoldDeep` con separación de 2.
 - Contrastes (calculados): trazos y símbolos ≥ 3:1 sobre blanco; texto ≥ 4.5:1. Los rellenos se parecen en luminosidad entre sí: se distinguen por tono, trazo y símbolo, **nunca solo por relleno**.
 - Texto sobre rellenos de estado: `NeumetDeepOlive` (≥ 9.9:1) o `NeumetOliveDark` (≥ 5.5:1).
@@ -116,12 +116,12 @@ Principios:
 
 Con umbrales 8, 5 y 3: Coche 192 debe sumar 2 `mayor`, 5 `poco`, 2 `bueno` y 1 bandera. Coche 179 debe sumar 1 `mayor`, 5 `poco`, 3 `bueno` y 2 banderas. Las banderas son las que muestran las capturas y su regla no se cambia (4.4). Si hoy el cálculo da otro estado para algún caso de la tabla, aplica la regla 2 de la sección 0.
 
-### 4.4 Bandera «Desgaste acelerado»
+### 4.4 Banderas «Desgaste acelerado» y «Desgaste irregular»
 
 - Es una bandera **independiente** del estado: un neumático puede ser `poco` y tener bandera (P4 y P8 de Coche 179).
 - Se muestra como insignia en el neumático (5.2), como chip (5.1) y como etiqueta en el panel (5.3).
 - Regla de cálculo: la actual (`TODO-RATE-RULE`). No se cambia.
-- Nombre: «Desgaste acelerado» (`TODO-STATUS-NAMES`). Deja de existir el texto «desgaste mayor al normal».
+- Nombres (`TODO-STATUS-NAMES`): «Desgaste acelerado» solo cuando la causa es la velocidad de desgaste y «Desgaste irregular» cuando es la diferencia entre huellas. Si se cumplen las dos, se muestran ambas (chips y etiquetas por separado; una sola insignia «!»). Deja de existir el texto «desgaste mayor al normal».
 
 ### 4.5 Estado del vehículo
 
@@ -137,7 +137,7 @@ Orden y contenido:
 1. Retirado en la ola 5: el total de neumáticos (incluye el de auxilio) va en la ficha, en el dato `Neumáticos`. Para quitar el filtro se pulsa de nuevo el chip del estado activo.
 2. `chip-mayor`, `chip-poco`, `chip-bueno`: símbolo + conteo + nombre + rango, por ejemplo «◆ 2 Mayor desgaste · 3–5 mm». Solo se muestran los estados con conteo mayor que 0.
 3. `chip-sinDatos`: solo si hay neumáticos sin datos. Muestra el rayado en lugar del símbolo.
-4. `chip-acelerado`: «! {n} Desgaste acelerado». Solo si hay alguno. Va al final.
+4. `chip-acelerado` y `chip-irregular`: «! {n} Desgaste acelerado» y «! {n} Desgaste irregular». Cada uno solo si hay alguno. Van al final.
 
 Medidas y estilo:
 - Alto 32, radio 16, padding horizontal 12, gap interno 6, gap entre chips 8, con salto de línea.
@@ -160,7 +160,7 @@ Contenido, de arriba abajo: etiqueta de posición («P3», 11/700 `NeumetOliveDa
 - Foco de teclado: contorno `focusOutline`.
 - Atenuado por el filtro: opacidad `dimOpacity`.
 - **Insignia de bandera**: círculo de 16 con «!» (token `flagAcelerado`), centrado horizontalmente sobre el borde superior del neumático y metido 4 hacia adentro. Aro blanco de 2. Se dibuja sobre el neumático y sus vecinos. No cubre la etiqueta de posición. Es la misma en todos los neumáticos.
-- Información al pasar o enfocar (tooltip): «P3 · Eje 2 izquierda exterior · 4,7 mm · Mayor desgaste». Si tiene bandera, agrega «· Desgaste acelerado».
+- Información al pasar o enfocar (tooltip): «P3 · Eje 2 izquierda exterior · 4,7 mm · Mayor desgaste». Si tiene bandera, agrega su nombre («· Desgaste acelerado», «· Desgaste irregular» o ambos).
 - Tocar el neumático lo selecciona y abre su detalle en el panel.
 
 ### 5.3 StatusTag (`status-tag`)
@@ -168,7 +168,7 @@ Contenido, de arriba abajo: etiqueta de posición («P3», 11/700 `NeumetOliveDa
 Etiqueta de estado en el panel del neumático y junto al título del vehículo.
 - Alto 28, radio 14, padding horizontal 10, gap 6. Mismo relleno, borde 1.5 y símbolo que el chip, sin conteo ni rango.
 - Texto: nombre del estado (13/600 `NeumetDeepOlive`).
-- Si hay bandera, segunda etiqueta (`flag-tag`): fondo blanco, borde 1.5 `NeumetDeepOlive`, círculo de 16 con «!» y el texto «Desgaste acelerado».
+- Si hay bandera, segunda etiqueta (`flag-tag`): fondo blanco, borde 1.5 `NeumetDeepOlive`, círculo de 16 con «!» y el nombre de la bandera; una etiqueta por cada una.
 
 ### 5.4 WearChart (`wear-chart`)
 
@@ -233,7 +233,7 @@ Interacción y accesibilidad:
 - **Leyenda**: la fila de chips ocupa como máximo dos filas en 1280x720 (seis chips, 12 px).
 - **Cabecera**: nombre, estado y recuadro en línea; a la derecha, «Registrar alineación» y el menú «Más» (Distribución y servicio; Odómetro y ciclo de vida; Eliminar vehículo, solo para el administrador de empresa).
 - **Ver más** del panel va cerrado por defecto; el gráfico de mediciones se carga al abrirlo.
-- **Aviso del panel**: un solo aviso por neumático, por prioridad. «Retirar ya.» si está bajo el límite de retiro; si no, la razón del desgaste acelerado con la proyección como segunda línea; si no hay acelerado, la proyección a límite.
+- **Aviso del panel**: un solo aviso por neumático, por prioridad. «Retirar ya.» si está bajo el límite de retiro; si no, la razón de las banderas con la proyección como segunda línea; sin bandera, la proyección a límite.
 - Los anchos de las dos columnas no cambian.
 - Debajo de 1024 de ancho: una columna, el esquema arriba sin quedar fijo (`TODO-BREAKPOINTS`).
 - Con la tarjeta fija, el hueco que hoy queda bajo la leyenda deja de verse.
@@ -247,7 +247,7 @@ Interacción y accesibilidad:
 | Unidad | «mm» una sola vez por tabla o título; en chips, tooltips y rótulos de banda siempre con «mm» |
 | Fechas | «20/11/2026» en texto; «20 nov» en el eje del gráfico |
 | Estados | Nombres de la sección 4.2 |
-| Bandera | «Desgaste acelerado» |
+| Banderas | «Desgaste acelerado», «Desgaste irregular» |
 | Términos pendientes de unificar con la app | «distribución» (web) y «configuración» (app): `TODO-TERM-DISTRIBUCION`. Nombre de ejes: la web usa «Eje N» para todos; la app usa «Delantero», «Trasero» y «Eje N»: `TODO-AXLE-NAMES-WEB`. Género de lado: «izquierda» (web) frente a «izquierdo» (app): `TODO-SIDE-GENDER`. Separador decimal de la app: la especificación de la app usa punto: `TODO-DECIMAL-FORMAT` |
 
 ## 8. Catálogo de textos (es)
@@ -259,6 +259,7 @@ Interacción y accesibilidad:
 | status.mayor | Mayor desgaste |
 | status.sinDatos | Sin datos |
 | flag.acelerado | Desgaste acelerado |
+| flag.irregular | Desgaste irregular |
 | chips.total | {n} neumáticos |
 | chips.range.bueno | ≥ {buen} mm |
 | chips.range.rango | {a}–{b} mm |
@@ -293,7 +294,7 @@ Interacción y accesibilidad:
 
 - Un estado nunca se comunica solo con color: siempre símbolo y texto.
 - Chips: botones con `aria-pressed` y la etiqueta de `chips.aria`.
-- Neumático: botón. Etiqueta: «Posición {P#}, {nombre}, {x} milímetros, {estado}», más «, desgaste acelerado» si tiene bandera y «, seleccionado» si lo está.
+- Neumático: botón. Etiqueta: «Posición {P#}, {nombre}, {x} milímetros, {estado}», más «, desgaste acelerado» o «, desgaste irregular» según sus banderas y «, seleccionado» si lo está.
 - Contraste: texto ≥ 4.5:1; trazos y símbolos ≥ 3:1 (valores en `neumet-web-tokens.json › contrast_checked`).
 - Foco visible en todo lo interactivo. El diálogo atrapa el foco y devuelve el foco a «Eliminar vehículo» al cerrar.
 - Gráfico: texto alternativo y tabla de datos (5.4).
@@ -343,7 +344,7 @@ Formato: dado / cuando / entonces.
 4. **Chips como leyenda.** Hay un chip por cada estado con neumáticos, incluido «Buen estado», y la suma de sus conteos es igual al total. Cada chip muestra su rango calculado de los umbrales.
 5. **Umbrales vivos.** Si cambian los valores en Umbrales, los estados, los chips y las bandas se actualizan sin editar código.
 6. **Filtro.** Tocar un chip resalta sus neumáticos y atenúa el resto sin cambiar la selección. Tocar de nuevo limpia. Los atenuados siguen siendo tocables.
-7. **Nombres.** No aparece en ninguna parte el texto «Nuevo» como estado ni «desgaste mayor al normal». La bandera dice «Desgaste acelerado».
+7. **Nombres.** No aparece en ninguna parte el texto «Nuevo» como estado ni «desgaste mayor al normal». Cada bandera nombra su causa: «Desgaste acelerado» o «Desgaste irregular».
 8. **Insignia.** La insignia de bandera se dibuja igual en todos los neumáticos, no tapa la etiqueta de posición y no queda separada del neumático.
 9. **Bandas.** El gráfico muestra bandas con nombre y rango dentro del área. Ningún rótulo queda recortado entre 1024 y 1920 de ancho.
 10. **Coherencia del gráfico.** Para cualquier lectura, el nombre de la banda donde cae su punto es igual al nombre del estado de ese neumático.

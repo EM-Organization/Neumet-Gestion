@@ -2,7 +2,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  wearStatus, umbralesEstado, truncar1, fmtMedida, contarEstados, contarEstadosFilas, estadoVehiculo, estadoContable, banderaDeFila, rangoEstado, rangoLargo, ejeY, bandasGrafico, estadoDeBase, ESTADOS, etiquetaChip,
+  wearStatus, umbralesEstado, truncar1, fmtMedida, contarEstados, contarEstadosFilas, estadoVehiculo, estadoContable, banderaDeFila, banderasDe, rangoEstado, rangoLargo, ejeY, bandasGrafico, estadoDeBase, ESTADOS, etiquetaChip,
   etiquetaDireccion, leyendaDireccion,
 } from '../../assets/js/domain/estado-desgaste.js';
 import { datosGrafico, serieDesgaste, fechaEje, tooltipPunto } from '../../assets/js/domain/grafico-desgaste.js';
@@ -139,6 +139,14 @@ describe('auxilio y bandera (regla PR 140)', () => {
     assert.equal(banderaDeFila(f(3, 6, irregular), null).mayorAlNormal, true);
     assert.equal(banderaDeFila(f(99, 6, irregular), null).mayorAlNormal, false);
     assert.equal(banderaDeFila(f(99, 6, irregular), null).irregular, true, 'el detalle del indicador se conserva');
+  });
+  test('cada causa lleva su nombre: huellas distintas es «irregular», no «acelerado»', () => {
+    const nombres = ind => banderasDe(ind).map(b => b.texto);
+    const irregular = banderaDeFila(f(3, 6, { desgaste_irregular: true, diferencia_huellas_mm: 3 }), null);
+    assert.deepEqual(nombres(irregular), ['Desgaste irregular']);
+    assert.deepEqual(nombres({ mayorAlNormal: true, tasaAlta: true, irregular: false }), ['Desgaste acelerado']);
+    assert.deepEqual(nombres({ mayorAlNormal: true, tasaAlta: true, irregular: true }), ['Desgaste acelerado', 'Desgaste irregular']);
+    assert.deepEqual(nombres(banderaDeFila(f(99, 6, { desgaste_irregular: true }), null)), []);
   });
 });
 

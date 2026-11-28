@@ -34,7 +34,7 @@ import { referenciaTasas } from '../domain/desgaste-flota.js';
 import { huellaMinima } from '../domain/desgaste.js';
 import { serieDesgaste, datosGrafico, tooltipPunto } from '../domain/grafico-desgaste.js';
 import {
-  umbralesEstado, wearStatus, ESTADOS, BANDERA, ORDEN_ESTADOS, rangoEstado, etiquetaChip, contarEstadosFilas, estadoVehiculo, estadoContable, banderaDeFila as banderaDe, fmtMedida,
+  umbralesEstado, wearStatus, ESTADOS, BANDERAS, banderasDe, ORDEN_ESTADOS, rangoEstado, etiquetaChip, contarEstadosFilas, estadoVehiculo, estadoContable, banderaDeFila as banderaDe, fmtMedida,
 } from '../domain/estado-desgaste.js';
 import { TOKENS } from '../domain/tokens-detalle.js';
 import { etiquetaCoche } from '../domain/coche.js';
@@ -48,7 +48,7 @@ const MAX_FILAS = 20000;
 const SEL_VEHICULO = 'id,nombre,patente,numero,tipo_ruedas,distribucion,activo,cliente_id,sucursal_id,odometro_km,odometro_actualizado_at,clientes(nombre)';
 
 let vehiculoId = null;
-let filtro = null; // estado elegido en los chips ('limite'|'mayor'|'poco'|'bueno'|'sinDatos'|'acelerado'); solo atenúa, no cambia la selección
+let filtro = null; // estado elegido en los chips ('limite'|'mayor'|'poco'|'bueno'|'sinDatos'|'acelerado'|'irregular'); solo atenúa, no cambia la selección
 let datos = null; // { veh, filas, alertas, eventos, ref, layout, geo, u, th, porPos, obs, calPorPos }
 let calAbierto = false; // detalle de «mediciones con observaciones» desplegado (se conserva al recargar tras una acción)
 let masAbierto = false; // «Ver más» del panel desplegado (se conserva al recargar; se reinicia al abrir otro vehículo)
@@ -129,7 +129,9 @@ function tagEstado(id) {
   const e = ESTADOS[id];
   return html`<span class="vd-tag est-${e.estilo}">${id === 'sinDatos' ? html`<span class="vd-chip-rayas" aria-hidden="true"></span>` : html`<span class="vd-chip-sim" aria-hidden="true">${e.simbolo}</span>`}${e.texto}</span>`;
 }
-const tagBandera = () => html`<span class="vd-tag vd-tag-flag"><span class="vd-flag-dot" aria-hidden="true">${BANDERA.simbolo}</span>${BANDERA.texto}</span>`;
+const tagBandera = b => html`<span class="vd-tag vd-tag-flag"><span class="vd-flag-dot" aria-hidden="true">${b.simbolo}</span>${b.texto}</span>`;
+const esBandera = clave => BANDERAS.some(b => b.id === clave);
+const tieneBandera = (fila, id) => banderasDe(banderaDeFila(fila)).some(b => b.id === id);
 
 function cabecera() {
   const { veh, filas } = datos;
@@ -169,11 +171,10 @@ function resumen() {
   }
   // Los chips son la leyenda y el filtro a la vez: un chip por estado con neumáticos, de lo más urgente a lo mejor.
   // No hay chip del total (está en la cabecera); el filtro se quita volviendo a tocar el chip activo.
-  // El rango de umbrales va en el title (hover) y en el aria-label; en pantalla no ocupa lugar. La bandera no es un estado: se cuenta aparte.
+  // El rango de umbrales va en el title (hover) y en el aria-label; en pantalla no ocupa lugar. Las banderas no son estados: se cuentan aparte.
   const th = datos.th;
   const n = contarEstadosFilas(filas, th);
-  const acelerados = filas.filter(f => banderaDeFila(f).mayorAlNormal).length;
-  const chipFiltro = (clave, etiqueta, contenido, titulo = '') => html`<button type="button" class="vd-chip ${clave === 'acelerado' ? 'vd-chip-flag' : `est-${ESTADOS[clave].estilo}`}"
+  const chipFiltro = (clave, etiqueta, contenido, titulo = '') => html`<button type="button" class="vd-chip ${esBandera(clave) ? 'vd-chip-flag' : `est-${ESTADOS[clave].estilo}`}"
     data-action="detalleFiltro" data-args="${JSON.stringify([clave])}" data-filtro="${clave}" aria-pressed="${filtro === clave}" aria-label="${etiqueta}"${titulo ? html` title="${titulo}"` : ''}>${contenido}</button>`;
   const chipEst = id => {
     const e = ESTADOS[id];
@@ -182,8 +183,11 @@ function resumen() {
   };
   setHtml($('vd-resumen'), joinHtml([
     ...ORDEN_ESTADOS.filter(id => n[id] > 0).map(chipEst),
-    acelerados ? chipFiltro('acelerado', `${plural(acelerados, 'neumático', 'neumáticos')} con ${BANDERA.texto.toLowerCase()}`,
-      html`<span class="vd-flag-dot" aria-hidden="true">${BANDERA.simbolo}</span><span aria-hidden="true">${fmtNum(acelerados)} ${BANDERA.texto}</span>`) : '',
+    ...BANDERAS.map(b => {
+      const cuantos = filas.filter(f => tieneBandera(f, b.id)).length;
+      return cuantos ? chipFiltro(b.id, `${plural(cuantos, 'neumático', 'neumáticos')} con ${b.texto.toLowerCase()}`,
+        html`<span class="vd-flag-dot" aria-hidden="true">${b.simbolo}</span><span aria-hidden="true">${fmtNum(cuantos)} ${b.texto}</span>`) : '';
+    }),
     puedeOperar() && posicionesVacias().length ? html`<button type="button" class="btn ghost vd-montar-mas" data-action="neumatico-montar" data-vehiculo-id="${vehiculoId}">Montar neumático</button>` : '',
   ]));
 }
@@ -191,7 +195,7 @@ function resumen() {
 // El filtro atenúa sin tocar la selección ni el panel; las ruedas atenuadas siguen siendo tocables.
 function coincideFiltro(fila) {
   if (filtro === null) return true;
-  if (filtro === 'acelerado') return banderaDeFila(fila).mayorAlNormal;
+  if (esBandera(filtro)) return tieneBandera(fila, filtro);
   return estadoContable(fila, datos.th) === filtro; // el mismo estado contable que cuentan los chips
 }
 function aplicarFiltro() {
@@ -204,16 +208,16 @@ function aplicarFiltro() {
 
 const dondeDe = r => (r.auxilio ? 'Auxilio' : `P${r.posicion} · ${nombrePos(r.posicion, tipoLayout(datos.veh))}`);
 
-// Texto del tooltip: «P3 · Eje 2 izquierda exterior · 4,7 mm · Mayor desgaste[ · Desgaste acelerado]».
+// Texto del tooltip: «P3 · Eje 2 izquierda exterior · 4,7 mm · Mayor desgaste[ · Desgaste irregular]».
 function etiquetaTooltip(r, e, ind) {
-  return [dondeDe(r), nulo(e.mm) ? e.texto : `${fmtMedida(e.mm)} mm · ${e.texto}`, ind && ind.mayorAlNormal ? BANDERA.texto : null].filter(Boolean).join(' · ');
+  return [dondeDe(r), nulo(e.mm) ? e.texto : `${fmtMedida(e.mm)} mm · ${e.texto}`, ...banderasDe(ind).map(b => b.texto)].filter(Boolean).join(' · ');
 }
 
-// Texto para lectores: «Posición P3, Eje 2 izquierda exterior, 4,7 milímetros, mayor desgaste[, desgaste acelerado][, seleccionado]».
+// Texto para lectores: «Posición P3, Eje 2 izquierda exterior, 4,7 milímetros, mayor desgaste[, desgaste irregular][, seleccionado]».
 function etiquetaAria(r, e, ind, sel) {
   const lugar = r.auxilio ? 'Auxilio' : `Posición P${r.posicion}, ${nombrePos(r.posicion, tipoLayout(datos.veh))}`;
   const medida = nulo(e.mm) ? 'sin datos' : `${fmtMedida(e.mm)} milímetros, ${e.texto.toLowerCase()}`;
-  return `${lugar}, ${medida}${ind && ind.mayorAlNormal ? `, ${BANDERA.texto.toLowerCase()}` : ''}${sel ? ', seleccionado' : ''}`;
+  return `${lugar}, ${medida}${banderasDe(ind).map(b => `, ${b.texto.toLowerCase()}`).join('')}${sel ? ', seleccionado' : ''}`;
 }
 
 // Posición sin neumático: contorno punteado, sin color de desgaste. Selecciona la rueda y el panel ofrece montarlo.
@@ -261,13 +265,13 @@ function dibujarRueda(svg, r, banderas) {
   if (ind.mayorAlNormal) banderas.push({ r, fila });
 }
 
-// Insignia de «Desgaste acelerado»: círculo r=8 con aro blanco, centrado a 4 px por encima del borde (metido 4 dentro).
+// Insignia de bandera (una sola por rueda, aunque tenga las dos): círculo r=8 con aro blanco, centrado a 4 px por encima del borde (metido 4 dentro).
 function dibujarBandera(svg, { r, fila }) {
   const b = TOKENS.flag;
   const g = svgEl('g', { class: `vd-bandera${coincideFiltro(fila) ? '' : ' dim'}`, 'data-pos': String(r.posicion), 'aria-hidden': 'true' });
   const cx = r.x + r.ancho / 2, cy = r.y + b.overlapIntoTirePx - b.badgeDiameterPx / 2;
   g.appendChild(svgEl('circle', { cx, cy, r: b.badgeDiameterPx / 2 - b.ringPx / 2 }));
-  const s = svgEl('text', { x: cx, y: cy + 3.6 }); s.textContent = BANDERA.simbolo; g.appendChild(s);
+  const s = svgEl('text', { x: cx, y: cy + 3.6 }); s.textContent = BANDERAS[0].simbolo; g.appendChild(s);
   svg.appendChild(g);
 }
 
@@ -464,7 +468,7 @@ function renderPanel() {
     return;
   }
   const bajoRetiro = estadoDeFila(fila).id === 'limite';
-  const aviso = avisoPanel({ bajoRetiro, razonAcelerado: ind && ind.mayorAlNormal ? ind.razon : null, semanasRetiro: semanasHasta(huellaMinima(fila), u.retiro, fila.tasa_mm_semana) });
+  const aviso = avisoPanel({ bajoRetiro, razonBandera: ind && ind.mayorAlNormal ? ind.razon : null, semanasRetiro: semanasHasta(huellaMinima(fila), u.retiro, fila.tasa_mm_semana) });
   setHtml(body, html`
     <div class="vd-p-head">
       <div><h3 id="vd-panel-titulo" tabindex="-1">${nombrePos(pos, tipoLayout(datos.veh))}</h3>
@@ -472,7 +476,7 @@ function renderPanel() {
       <button type="button" class="vd-cerrar" data-action="detalleCerrarPanel" aria-label="Cerrar detalle del neumático"><span aria-hidden="true">&times;</span></button>
     </div>
     <div class="vd-p-scroll">
-    <div class="vd-p-estado">${tagEstado(estadoDeFila(fila).id)}${ind && ind.mayorAlNormal ? tagBandera() : ''}</div>
+    <div class="vd-p-estado">${tagEstado(estadoDeFila(fila).id)}${banderasDe(ind).map(tagBandera)}</div>
     ${seccionAviso(aviso)}
     <h4>Última medición (mm)</h4>${seccionMedicion(fila)}
     ${seccionAlertas(pos)}
@@ -480,7 +484,7 @@ function renderPanel() {
     <details class="vd-mas"${masAbierto ? ' open' : ''}><summary>Ver más</summary>
       <h4>Neumático</h4>${seccionNeumatico(fila)}
       <h4>Evolución del desgaste</h4><div id="vd-chart-wrap"><p class="vd-p-nota">Cargando mediciones…</p></div>
-      <h4>Velocidad de desgaste</h4>${seccionTasa(fila, u, ind && ind.mayorAlNormal)}
+      <h4>Velocidad de desgaste</h4>${seccionTasa(fila, u, ind && ind.mayorAlNormal && ind.tasaAlta)}
       <h4>Historial reciente</h4>${seccionEventos(pos, fila)}
     </details>
     </div>

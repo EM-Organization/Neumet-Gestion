@@ -5,27 +5,27 @@ import { avisoPanel, textoKmPrevios, itemsMasCabecera, textoSemanas, semanasHast
 
 describe('avisoPanel: un solo aviso por rueda, por prioridad', () => {
   test('bajo el límite de retiro: «Retirar ya.» sin RN-08 ni proyección', () => {
-    const a = avisoPanel({ bajoRetiro: true, razonAcelerado: 'x', semanasRetiro: 2 });
+    const a = avisoPanel({ bajoRetiro: true, razonBandera: 'x', semanasRetiro: 2 });
     assert.equal(a.titulo, 'Retirar ya.');
     assert.equal(a.texto, 'Bajo el límite de retiro no se rota a otro eje.');
     assert.equal(a.proyeccion, null);
     assert.doesNotMatch(JSON.stringify(a), /RN-/);
   });
   test('desgaste acelerado: la razón es el aviso y la proyección va como segunda línea', () => {
-    const a = avisoPanel({ bajoRetiro: false, razonAcelerado: 'Se gasta 1,20 mm por semana…', semanasRetiro: 1 });
+    const a = avisoPanel({ bajoRetiro: false, razonBandera: 'Se gasta 1,20 mm por semana…', semanasRetiro: 1 });
     assert.equal(a.titulo, null);
     assert.equal(a.texto, 'Se gasta 1,20 mm por semana…');
     assert.equal(a.proyeccion, 'Llega a desgaste límite en 1 semana');
   });
   test('sin desgaste acelerado, la proyección a límite es el aviso', () => {
-    assert.deepEqual(avisoPanel({ bajoRetiro: false, razonAcelerado: null, semanasRetiro: 12.345 }),
+    assert.deepEqual(avisoPanel({ bajoRetiro: false, razonBandera: null, semanasRetiro: 12.345 }),
       { titulo: null, texto: 'Llega a desgaste límite en unas 12,3 semanas', proyeccion: null });
   });
   test('sin nada que decir (sin proyección ni acelerado), null', () => {
-    assert.equal(avisoPanel({ bajoRetiro: false, razonAcelerado: null, semanasRetiro: null }), null);
+    assert.equal(avisoPanel({ bajoRetiro: false, razonBandera: null, semanasRetiro: null }), null);
   });
   test('acelerado sin semanas: solo la razón', () => {
-    assert.deepEqual(avisoPanel({ bajoRetiro: false, razonAcelerado: 'Razón', semanasRetiro: undefined }),
+    assert.deepEqual(avisoPanel({ bajoRetiro: false, razonBandera: 'Razón', semanasRetiro: undefined }),
       { titulo: null, texto: 'Razón', proyeccion: null });
   });
 });
