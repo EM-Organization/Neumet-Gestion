@@ -15,6 +15,8 @@ import { fmtMm } from '../domain/formato.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { ESTADOS } from '../domain/estado-desgaste.js';
 import * as asistente from './asistente-reportes.js';
+import * as memoria from './asistente-memoria.js';
+import * as precio from './precio-referencia.js';
 
 const $ = id => document.getElementById(id);
 const COLOR = {
@@ -55,14 +57,18 @@ export async function load() {
     const { data, error } = await db.from('clientes').select('id,nombre').order('nombre');
     if (error) { showToast(userError(error), true); return; }
     nombresClientes = new Map((data || []).map(c => [String(c.id), c.nombre]));
+    // El cliente elegido se conserva al volver (p. ej. desde un enlace del informe), y con él la conversación.
+    const elegido = $('rep-cliente').value;
     fillSelect($('rep-cliente'), 'Todos los clientes', (data || []).map(c => ({ id: c.id, label: c.nombre })));
-    asistente.reiniciar(); // el selector acaba de volver a «Todos los clientes»: la conversación de antes ya no corresponde
+    if (elegido && nombresClientes.has(elegido)) $('rep-cliente').value = elegido;
+    if ($('rep-cliente').value === elegido) asistente.refrescar();
+    else asistente.reiniciar();
   } else {
     asistente.refrescar();
   }
   await loadVehiculos();
   $('rep-ver-vehiculo').hidden = true;
-  await cargarCpk();
+  await Promise.all([cargarCpk(), precio.cargar()]);
 }
 
 // ---- Costo por km (cpk_por_grupo): solo administrador y perfil global; el perfil de sucursal no ve costos ----------
@@ -252,4 +258,6 @@ ACTIONS.repVehiculoChange = v => { $('rep-ver-vehiculo').hidden = !v; };
 ACTIONS.repVerVehiculo = () => { const v = $('rep-vehiculo').value; if (v) ACTIONS.verVehiculo(v); };
 registerView('reportes', 'Reportes', load);
 
-export function init() { asistente.init(); /* el resto va por data-action / data-change */ }
+export function init() { asistente.init();
+  memoria.init();
+  precio.init(); /* el resto va por data-action / data-change */ }

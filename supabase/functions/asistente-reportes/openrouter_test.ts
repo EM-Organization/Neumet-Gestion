@@ -69,7 +69,7 @@ Deno.test('200 normal: usa el principal y lee modelo y usage', async () => {
   assertEquals(e.cuerpo.temperature, 0.2);
   assertEquals(e.cuerpo.tool_choice, 'auto');
   assertEquals(e.cuerpo.usage, { include: true });
-  assertEquals(e.cuerpo.max_tokens, 1500);
+  assertEquals(e.cuerpo.max_tokens, 4000);
 });
 
 Deno.test('429 del principal: respaldo con aviso principal_429; la vuelta siguiente va directo al respaldo', async () => {

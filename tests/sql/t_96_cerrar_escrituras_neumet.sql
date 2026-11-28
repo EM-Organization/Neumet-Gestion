@@ -73,7 +73,7 @@ insert into _grp96 values
   ('recorta', 'costo_registrar'), ('recorta', 'costo_eliminar'), ('recorta', 'medicion_invalidar'), ('recorta', 'medicion_revalidar'), ('recorta', 'medicion_corregir'), ('recorta', 'cliente_fijar_moneda'),
   -- plataforma que se conserva (2)
   ('plataforma', 'asignar_dispositivo_a_cliente'), ('plataforma', 'cliente_eliminar_suave'),
-  -- lectura con rama de admin que se conserva (8)
+  -- lectura con rama de admin que se conserva (9)
   ('lectura', 'neumaticos_precios'), ('lectura', 'eventos_costos'), ('lectura', 'costo_cubierta_items'), ('lectura', 'costo_vida_items'),
   ('lectura', 'precios_visibles'), ('lectura', 'km_tramos_cubierta'), ('lectura', 'cuentas_api_listar'), ('lectura', 'get_unregistered_devices'),
   -- predicados de identidad (3)
@@ -84,6 +84,11 @@ insert into _grp96 values
   -- RPC del asistente de reportes (20261126090000): nacen con su propio control de perfil (admin, cliente, sin perfil, api);
   -- no son de plataforma porque los clientes las usan, y solo escriben su registro de uso, no datos del cliente
   ('asistente', 'asistente_reservar'), ('asistente', 'asistente_cerrar'),
+  -- Memoria del asistente (20261126110000, issue #169): el equipo Neumet también la edita y borra, por decisión del issue
+  ('asistente', 'asistente_memoria_guardar'), ('asistente', 'asistente_memoria_borrar'), ('asistente', 'asistente_memoria_restaurar'),
+  ('asistente', 'asistente_memoria_usar'),
+  -- Reportes de período (20261126110000): lectura de costos para admin y global, y precio de referencia solo del global
+  ('lectura', 'reporte_periodo'), ('plan', 'precio_referencia_fijar'),
   -- RPC de plataforma de solo equipo Neumet (precio mensual y uso, C1 y uso mensual)
   ('plataforma', 'cliente_precios_mensuales'), ('plataforma', 'cliente_precio_mensual_fijar'), ('plataforma', 'uso_clientes_listar');
 
