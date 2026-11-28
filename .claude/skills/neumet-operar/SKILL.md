@@ -1,6 +1,6 @@
 ---
 name: neumet-operar
-description: Tareas operativas de NEUMET sobre producción y el entorno local: desplegar Edge Functions, regenerar el demo, ver el estado de migraciones, poner al día con main las ramas de los PR abiertos (`ramas`: push sin force, nunca a main) y limpiar worktrees y ramas ya fusionados. Lo usa el director sin pedir confirmación cuando la compuerta de calidad está cumplida; afecta producción o borra ramas locales. Apto para un subagente haiku.
+description: Tareas operativas de NEUMET sobre producción y el entorno local: desplegar Edge Functions, regenerar el demo, ver el estado de migraciones, poner al día con main las ramas de los PR abiertos (`ramas`: push sin force, nunca a main) y limpiar worktrees y ramas ya fusionados. Se ejecuta sin pedir confirmación cuando la compuerta de calidad está cumplida; afecta producción o borra ramas locales.
 ---
 
 # Operación
@@ -33,13 +33,13 @@ Funciones: `api-proveedor`, `crear-cliente`, `crear-cuenta-api`, `crear-usuario-
 3. Verificar en el panel que Inicio, Alertas y Stock muestran datos con fechas actuales (recarga forzada).
 
 ## `ramas`: poner al día los PR abiertos tras una fusión
-Empuja a ramas de PR ajenas (sin `--force`, nunca a `main`). El PM indica las ramas con un agente activo: esas se saltan. Con el flujo de oleadas casi siempre hay un solo PR abierto (`dev → main`), así que este paso suele no hacer falta.
+Empuja a ramas de PR ajenas (sin `--force`, nunca a `main`). Lo habitual es un solo PR abierto (`dev → main`), así que este paso suele no hacer falta.
 1. `gh pr list --state open --json number,headRefName,baseRefName,isCrossRepository`. Saltar y reportar: `headRefName == main`, PR de forks (`isCrossRepository`), PR apilados (`baseRefName` distinto de `main`),
-   las ramas que el PM indicó con agente activo y las que tengan un worktree `agent-*` o `corregir-*` de esa rama (`git worktree list`): riesgo de pisar un push en curso.
+   y las que tengan un worktree abierto (`git worktree list`): riesgo de pisar un push en curso.
 2. Por cada rama restante: `git fetch origin`, worktree propio (`git worktree add .claude/worktrees/ramas-<n> origin/<rama>`; queda en HEAD desacoplado), `git merge --no-edit origin/main` y,
    si queda limpio, `git push origin HEAD:<rama>` (un `git push` a secas falla con «not currently on a branch»; nunca `--force`). Quitar el worktree.
 3. Si el push es rechazado (alguien empujó en medio): reportar y no reintentar ni forzar.
-4. Si hay conflicto: `git merge --abort`, no tocar la rama y reportar al PM PR y archivos en conflicto; los resuelve un developer o el TL.
+4. Si hay conflicto: `git merge --abort`, no tocar la rama y informar PR y archivos en conflicto.
 5. Informar tabla: PR, al día / conflicto / saltado (motivo) / sin cambios. Aviso: tras el merge el SHA cambia, así que el CI debe volver a pasar antes de fusionar un PR ya aprobado.
 
 ## `limpiar`: worktrees y ramas fusionados

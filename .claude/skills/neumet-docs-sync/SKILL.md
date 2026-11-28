@@ -5,7 +5,7 @@ description: Detectar y corregir desfases entre la documentación de NEUMET (REA
 
 # Sincronizar documentación con el código
 
-La documentación vigente es parte del producto (el revisor la lee). Los desfases más comunes son números copiados a mano en varios lugares.
+La documentación vigente es parte del producto (se revisa en cada PR). Los desfases más comunes son números copiados a mano en varios lugares.
 
 ## 1. Hechos reales (fuente de verdad: el código)
 ```
@@ -40,4 +40,4 @@ Comparar cada número y cada «aplicadas hasta» con lo del paso 1. Revisar tamb
 - Editar solo lo que está desfasado; no reescribir documentos que están bien. Respetar `docs/14-guia-de-textos.md` (infinitivo, sin segunda persona, sin emojis).
 - Un hecho que cambia seguido (conteos, «hasta X») se menciona en el menor número de lugares posible; en los demás, enlazar.
 - Las fechas de «Actualizado» se ponen con la fecha real del cambio.
-- Terminar con `git diff --stat` y un resumen de qué número cambió de cuánto a cuánto, para que el revisor lo verifique rápido.
+- Terminar con `git diff --stat` y un resumen de qué número cambió de cuánto a cuánto, para verificarlo rápido.
