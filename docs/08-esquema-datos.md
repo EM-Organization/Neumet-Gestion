@@ -1698,7 +1698,7 @@ Implementa la compra por lote de stock (RN-29 y RN-30 de docs/23), la vida de la
 
 # Apéndice AI · Asistente de reportes: consultas, informes y memoria (`20261126110000_asistente_ampliacion.sql`)
 
-Implementa en la base la ampliación del asistente (issue #169, docs/24): consultas sobre un catálogo cerrado, faltantes, plan de trabajo, proyección de retiros, reportes de período (RN-22, RN-23, RN-24, RN-27) y memoria por empresa. Depende de `20261126090000` (apéndice AH) y `20261126100000` (apéndice AE). No modifica datos existentes. **Pendiente de aplicar:** se aplica con el CLI (`neumet-aplicar-migracion`), no con el MCP `apply_migration`.
+Implementa en la base la ampliación del asistente (issue #169, docs/24): consultas sobre un catálogo cerrado, faltantes, plan de trabajo, proyección de retiros, reportes de período (RN-22, RN-23, RN-24, RN-27) y memoria por empresa. Depende de `20261126090000` (apéndice AH) y `20261126100000` (apéndice AE). No modifica datos existentes. Aplicada a producción con el CLI el 2026-11-28.
 
 ## AI.1 Cuota
 - `asistente_reservar` admite 60 preguntas por usuario y día (antes 30; reemplaza lo dicho en AH).
