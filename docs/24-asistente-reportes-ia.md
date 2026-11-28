@@ -1,6 +1,6 @@
 # 24 · Asistente de reportes con IA
 
-> **Estado (2026-11-28).** El asistente está en producción desde la migración `20261126090000_asistente_uso`. La ampliación del [issue #169](https://github.com/EM-Organization/Neumet-Gestion/issues/169) (informes con gráficos, faltantes, reportes de período y memoria por empresa) está en el repo, **sin aplicar ni desplegar**: migración `20261126110000_asistente_ampliacion` ([08](08-esquema-datos.md), apéndice AI) y versión nueva de la función. Orden de salida en [11](11-runbook-operacion.md) §9.
+> **Estado (2026-11-28).** El asistente está en producción desde la migración `20261126090000_asistente_uso`. La ampliación del [issue #169](https://github.com/EM-Organization/Neumet-Gestion/issues/169) (informes con gráficos, faltantes, reportes de período y memoria por empresa) está en producción desde el 2026-11-28: migración `20261126110000_asistente_ampliacion` ([08](08-esquema-datos.md), apéndice AI) y función versión 3. Pendiente: la evaluación con los dos modelos y la prueba en vivo con sesión iniciada.
 
 ## 1. Propósito
 
