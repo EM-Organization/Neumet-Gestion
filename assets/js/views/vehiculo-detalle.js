@@ -1,5 +1,5 @@
 // Detalle de un vehículo: cabecera, diagrama SVG de ruedas coloreado por desgaste y panel del neumático seleccionado.
-// Datos: vehiculos, neumaticos (n.º de quema y km previos), v_estado_neumaticos, v_alertas, v_mediciones_neumatico (mediciones del neumático montado) y eventos_neumatico (la RLS filtra por cliente/seccional).
+// Datos: vehiculos, neumaticos (n.º de quema y km previos), v_estado_neumaticos, v_mediciones_neumatico (mediciones del neumático montado) y eventos_neumatico (la RLS filtra por cliente/seccional).
 // Posiciones sin neumático: ruedas punteadas «vacías» con la acción «Montar neumático» (views/montar-neumatico.js); un coche
 // sin neumáticos muestra un estado vacío con «Cargar neumáticos». «Retirar neumático» deja la posición libre.
 // Contrato con el flujo de taller: los botones del panel llevan data-action="neumatico-cambiar" / "neumatico-rotar-pos"
@@ -12,15 +12,12 @@ import { html, setHtml, joinHtml } from '../core/html.js';
 import { svgEl } from '../core/svg.js';
 import { showToast, userError } from '../core/ui.js';
 import { chip, estadoVacio, estadoCarga, estadoError } from '../core/componentes.js';
-import {
-  registerView, switchView, setTitulo, onSalirVista, onEntrarVista, vistaActiva, etiquetaVista,
-} from '../core/nav.js';
+import { registerView, switchView, setTitulo, vistaActiva, etiquetaVista, actualizarPantalla } from '../core/nav.js';
 import { ACTIONS, registerActions } from '../core/actions.js';
 import { esAdmin, esAdminEmpresa } from '../core/auth.js';
 import { contextoListo, filtrarFilas, nombreSucursal } from '../core/seccional.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
 import { fmtNum, fmtFecha, plural } from '../domain/formato.js';
-import { presentacionAlerta, detalleAlerta } from '../domain/alertas.js';
 import { avisoPanel, textoKmPrevios, itemsMasCabecera, textoSemanas, semanasHasta } from '../domain/panel-rueda.js';
 import { TIPO_LABEL } from '../domain/ciclo-vida.js';
 import { etiquetaMotivo } from '../domain/motivos.js';
@@ -63,7 +60,7 @@ const cacheMediciones = new Map();
 const URL_VEHICULO = 'vehiculo';
 const URL_POS = 'pos';
 
-// En iframes con srcdoc (smoke) history.replaceState rechaza una URL distinta a about:srcdoc.
+// En iframes con srcdoc (smoke) la URL es about:srcdoc y no lleva query.
 const urlSoportada = () => location.protocol !== 'about:';
 
 export function leerUrl() {
@@ -75,18 +72,28 @@ export function leerUrl() {
   };
 }
 
-function escribirUrl() {
-  if (!urlSoportada()) return;
-  const params = new URLSearchParams();
-  if (vehiculoId) params.set(URL_VEHICULO, vehiculoId);
-  if (!nulo(seleccion)) params.set(URL_POS, seleccion);
-  const query = params.toString();
-  const url = query ? `${location.pathname}?${query}` : location.pathname;
-  history.replaceState(null, '', url);
-}
+// Lo que el historial del navegador guarda del detalle (core/nav.js): con esto «atrás» y la recarga lo reconstruyen.
+const pantalla = {
+  estado: () => (nulo(vehiculoId) ? null : { id: vehiculoId, pos: seleccion ?? preseleccion, origen }),
+  query: e => {
+    if (!e) return '';
+    const params = new URLSearchParams({ [URL_VEHICULO]: e.id });
+    if (!nulo(e.pos)) params.set(URL_POS, e.pos);
+    return `?${params}`;
+  },
+  restaurar: e => {
+    prepararVehiculo(e.id, e.pos);
+    origen = e.origen;
+  },
+};
 
-function limpiarUrl() {
-  if (urlSoportada() && location.search) history.replaceState(null, '', location.pathname);
+function prepararVehiculo(id, pos) {
+  vehiculoId = id;
+  seleccion = null; filtro = null; tokenGrafico++;
+  preseleccion = nulo(pos) ? null : Number(pos);
+  entradaPorUrl = false;
+  cacheMediciones.clear();
+  $('vd-panel').classList.remove('abierto'); $('vd-backdrop').classList.remove('abierto');
 }
 
 // Quien puede operar sobre neumáticos (cambiar, rotar, retirar, montar): el cliente. El equipo Neumet solo mira (docs/17 PR 9).
@@ -104,12 +111,8 @@ export function abrirDetalle(id, pos = null, origenForzado = null, esUrl = false
   } else if (!activa) {
     origen = 'inicio';
   }
-  vehiculoId = id;
-  seleccion = null; filtro = null;
-  preseleccion = nulo(pos) ? null : Number(pos);
+  prepararVehiculo(id, pos);
   entradaPorUrl = esUrl;
-  cacheMediciones.clear();
-  escribirUrl();
   switchView('vehiculo-detalle'); // el menú resalta Vehículos (registerView con menu)
 }
 
@@ -127,7 +130,6 @@ function tagEstado(id) {
   const e = ESTADOS[id];
   return html`<span class="vd-tag est-${e.estilo}">${id === 'sinDatos' ? html`<span class="vd-chip-rayas" aria-hidden="true"></span>` : html`<span class="vd-chip-sim" aria-hidden="true">${e.simbolo}</span>`}${e.texto}</span>`;
 }
-const tagBandera = b => html`<span class="vd-tag vd-tag-flag"><span class="vd-flag-dot" aria-hidden="true">${b.simbolo}</span>${b.texto}</span>`;
 const esBandera = clave => BANDERAS.some(b => b.id === clave);
 const tieneBandera = (fila, id) => banderasDe(banderaDeFila(fila)).some(b => b.id === id);
 
@@ -304,31 +306,27 @@ function dibujarDiagrama() {
 
 // ── Panel del neumático ──
 function frase(nombre, semanas, yaPaso) {
-  if (yaPaso) return html`<li>${nombre}: ya se alcanzó.</li>`;
-  if (nulo(semanas)) return '';
+  if (yaPaso || nulo(semanas)) return ''; // un umbral ya cruzado lo dicen las etiquetas de arriba del diagrama
   return html`<li>${nombre}: ${textoSemanas(semanas)}.</li>`;
 }
 
-// Medición actual: a la izquierda el MÍNIMO (lo que decide el estado) con su zona y el umbral del estado; a la derecha un bloque
-// por zona, de alto proporcional a la huella mayor de las tres. El nombre del estado y su símbolo van en la cabecera del panel;
-// aquí cada zona lo repite para lectores de pantalla. Los altos usan clases h0..h10 (CSP sin estilos en línea).
+// Medición actual: a la izquierda el MÍNIMO (lo que decide el estado) con su zona; a la derecha un bloque por zona, de alto
+// proporcional a la huella mayor de las tres. El estado lo dicen las etiquetas de arriba del diagrama; aquí cada zona lo
+// repite para lectores de pantalla. Los altos usan clases h0..h10 (CSP sin estilos en línea).
 const ZONAS = [['mm1', 'Interna'], ['mm2', 'Centro'], ['mm3', 'Externa']];
 function seccionMedicion(fila) {
   const titulo = html`<h4>Medición actual</h4>`;
   if (!fila || nulo(huellaMinima(fila))) return html`${titulo}<p class="vd-p-nota">Este neumático todavía no tiene mediciones completas (faltan huellas).</p>`;
   const minimo = Number(huellaMinima(fila));
-  const e = estadoDeFila(fila);
   const zonas = ZONAS.map(([k, nombre]) => ({ nombre, valor: fila[k], id: wearStatus(fila[k], datos.th) }));
   const zonaMin = zonas.find(z => Number(z.valor) === minimo);
   const mayor = Math.max(0, ...zonas.map(z => Number(z.valor) || 0));
-  const rango = rangoEstado(e.id, datos.th);
-  const detalle = [zonaMin ? `Zona ${zonaMin.nombre.toLowerCase()}` : '', rango ? `umbral ${rango}` : ''].filter(Boolean).join(' · ');
   return html`<div class="vd-med-cab">${titulo}<span class="vd-med-fecha">Medido el ${fmtFecha(fila.ultima_medicion_at)}${!nulo(fila.odometro_km) ? html` · ${fmtNum(fila.odometro_km)} km` : ''}</span></div>
   <div class="vd-medicion">
-    <div class="vd-med-min" data-estado="${ESTADOS[e.id].estilo}">
+    <div class="vd-med-min">
       <span class="vd-med-etq">Profundidad mínima</span>
       <span class="vd-med-num">${fmtMedida(minimo)}<small> mm</small></span>
-      <span class="vd-med-zona">${detalle}</span>
+      <span class="vd-med-zona">${zonaMin ? `Zona ${zonaMin.nombre.toLowerCase()}` : ''}</span>
     </div>
     <ul class="vd-zonas" aria-label="Huella por zona, en milímetros">${zonas.map(z => html`<li class="vd-zona est-${ESTADOS[z.id].estilo}">
       <span class="vd-zona-pista"><span class="vd-zona-barra h${mayor && !nulo(z.valor) ? Math.max(1, Math.round(Number(z.valor) / mayor * 10)) : 0}"></span></span>
@@ -342,7 +340,7 @@ function seccionTasa(fila, u, razonMostrada) {
   const tasa = fila.tasa_mm_semana;
   if (nulo(tasa)) return html`<p class="vd-p-nota">Mediciones insuficientes para calcular la velocidad de desgaste (se necesitan dos fechas distintas en los últimos 90 días).</p>`;
   if (Number(tasa) <= 0) return html`<p class="vd-p-texto">El desgaste no avanza en las últimas mediciones (${fmtNum(tasa, 2)} mm por semana).</p>`;
-  // El «ya se alcanzó» sale del mismo estado que el resto de la pantalla (wearStatus por huella mínima), no de otra comparación.
+  // Qué umbral ya se cruzó sale del mismo estado que el resto de la pantalla (wearStatus por huella mínima), no de otra comparación.
   const est = wearStatus(huellaMinima(fila), datos.th);
   const yaCritico = est === 'mayor' || est === 'limite', yaRetiro = est === 'limite';
   return html`${razonMostrada ? '' : html`<p class="vd-p-texto">Se gasta ${fmtNum(tasa, 2)} mm por semana.</p>`}
@@ -398,16 +396,6 @@ function seccionAviso(aviso) {
   return html`<p class="vd-p-razon">${aviso.titulo ? html`<strong>${aviso.titulo}</strong> ` : ''}${aviso.texto}${aviso.proyeccion ? html`<span class="vd-p-linea">${aviso.proyeccion}</span>` : ''}</p>`;
 }
 
-// Alertas abiertas de la posición. Tipo y símbolo salen de presentacionAlerta; el texto, de detalleAlerta. Sin alertas, no aparece.
-function seccionAlertas(pos) {
-  const al = datos.alertas.filter(a => Number(a.posicion) === pos).sort((a, b) => Number(b.severidad) - Number(a.severidad));
-  if (!al.length) return '';
-  return html`<section class="vd-card"><h4>Alertas</h4><ul class="vd-alertas">${al.map(a => {
-    const p = presentacionAlerta(a);
-    return html`<li>${chip(p.color, p.etiqueta, p.simbolo)} ${detalleAlerta(a)}</li>`;
-  })}</ul></section>`;
-}
-
 // Mediciones con observaciones del neumático montado ahí (sospechosas e invalidadas) y acciones para resolverlas.
 function seccionCalidad(pos) {
   const rows = datos.calPorPos.get(pos) || [];
@@ -443,7 +431,7 @@ function seccionEventos(pos, fila) {
 
 // RN-08: bajo el límite de retiro (menos de 3 mm en una huella) la cubierta se retira ya y NO se rota a otro eje.
 // Por eso no se ofrece «Rotar» ni se muestra el destino; el retiro sigue en un clic, como antes.
-// El aviso («Retirar ya», la proyección) va arriba, en el estado; el pie solo tiene botones. Bajo retiro, «Retirar» es el primario.
+// El pie solo tiene botones. Bajo retiro, «Retirar» es el primario.
 function acciones(pos, bajoRetiro = false) {
   if (!puedeOperar()) return '';
   const args = JSON.stringify([vehiculoId, pos]);
@@ -497,16 +485,14 @@ function renderPanel() {
           <div class="vd-p-sub">${etiquetasPanel(fila, r)}</div></div>
         <button type="button" class="vd-cerrar" data-action="detalleCerrarPanel" aria-label="Cerrar detalle del neumático"><span aria-hidden="true">&times;</span></button>
       </div>
-      <div class="vd-p-estado">${tagEstado(estadoDeFila(fila).id)}${banderasDe(ind).map(tagBandera)}</div>
       ${seccionAviso(aviso)}
     </section>
     <div class="vd-p-scroll">
     <section class="vd-card">${seccionMedicion(fila)}</section>
     <section class="vd-card"><h4>Evolución del desgaste</h4><div id="vd-chart-wrap"><p class="vd-p-nota">Cargando mediciones…</p></div></section>
-    ${seccionAlertas(pos)}
     ${seccionCalidad(pos)}
     ${seccionNeumatico(fila)}
-    <section class="vd-card"><h4>Velocidad de desgaste</h4>${seccionTasa(fila, u, ind && ind.mayorAlNormal && ind.tasaAlta)}</section>
+    <section class="vd-card"><h4>Velocidad de desgaste</h4>${seccionTasa(fila, u, !bajoRetiro && ind && ind.mayorAlNormal && ind.tasaAlta)}</section>
     <section class="vd-card"><h4>Historial reciente</h4>${seccionEventos(pos, fila)}</section>
     </div>
     ${acciones(pos, bajoRetiro)}`);
@@ -547,9 +533,9 @@ async function cargarGrafico(pos) {
 const ULTIMAS = 5;
 function tablaDatos(d) {
   const todas = [...d.puntos].reverse();
-  const filas = todas.slice(0, ULTIMAS).map(p => html`<tr><td>${fmtFecha(p.fecha)}</td><td>${fmtMedida(p.mm1)}</td><td>${fmtMedida(p.mm2)}</td><td>${fmtMedida(p.mm3)}</td><td>${fmtMedida(p.valor)}</td><td>${tagEstado(p.estado)}</td></tr>`);
+  const filas = todas.slice(0, ULTIMAS).map(p => html`<tr><td>${fmtFecha(p.fecha)}</td><td>${fmtMedida(p.mm1)}</td><td>${fmtMedida(p.mm2)}</td><td>${fmtMedida(p.mm3)}</td><td>${fmtMedida(p.valor)}</td></tr>`);
   return html`<div class="vd-datos-scroll"><table class="vd-datos-tabla"><caption class="sr-only">Últimas mediciones del neumático, en milímetros</caption>
-    <thead><tr><th scope="col">Fecha</th><th scope="col">Interna</th><th scope="col">Centro</th><th scope="col">Externa</th><th scope="col">Promedio</th><th scope="col">Estado</th></tr></thead>
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Interna</th><th scope="col">Centro</th><th scope="col">Externa</th><th scope="col">Promedio</th></tr></thead>
     <tbody>${filas}</tbody></table></div>${todas.length > ULTIMAS ? html`<p class="vd-p-nota">Últimas ${ULTIMAS} de ${todas.length} mediciones.</p>` : ''}`;
 }
 
@@ -593,7 +579,7 @@ function seleccionarRueda(pos) {
     if (on && !ultimoFoco) ultimoFoco = g;
   });
   renderPanel();
-  escribirUrl();
+  actualizarPantalla();
   $('vd-panel').classList.add('abierto'); $('vd-backdrop').classList.add('abierto');
   const tit = $('vd-panel-titulo');
   if (tit) tit.focus();
@@ -616,7 +602,7 @@ function cerrarPanel() {
   $('vd-panel').classList.remove('abierto'); $('vd-backdrop').classList.remove('abierto');
   document.querySelectorAll('#vd-diagrama .vd-rueda').forEach(g => { g.classList.remove('sel'); g.setAttribute('aria-pressed', 'false'); });
   renderPanel();
-  escribirUrl();
+  actualizarPantalla();
   // Si el diagrama se redibujó (p. ej. tras un cambio de neumático), se busca la rueda por posición.
   const destino = ultimoFoco && ultimoFoco.isConnected ? ultimoFoco : document.querySelector(`#vd-diagrama .vd-rueda[data-pos="${pos}"]`);
   if (destino) destino.focus();
@@ -630,7 +616,7 @@ export async function load() {
       vehiculoId = Number(vehiculo);
       preseleccion = nulo(pos) ? null : Number(pos);
       entradaPorUrl = true;
-    } else { switchView('inicio'); return; }
+    } else { switchView('inicio', { reemplazar: true }); return; }
   }
   const miCarga = ++tokenCarga;
   setHtml($('vd-cab'), estadoCarga('Cargando el vehículo…'));
@@ -639,10 +625,9 @@ export async function load() {
   // Miga al origen mientras cargan los datos; cabecera() la actualizará con el nombre real.
   setTitulo('Vehículo', origen);
   cacheMediciones.clear();   // tras cambiar o rotar, cada posición tiene otro neumático
-  const [v, est, al, ev, nm, kc, cc, cal] = await Promise.all([
+  const [v, est, ev, nm, kc, cc, cal] = await Promise.all([
     db.from('vehiculos').select(SEL_VEHICULO).eq('id', vehiculoId).maybeSingle(),
     fetchAll((from, to) => db.from('v_estado_neumaticos').select('*').order('vehiculo_id').order('posicion').range(from, to), { pageSize: PAGE_SIZE, max: MAX_FILAS }),
-    db.from('v_alertas').select('*').eq('vehiculo_id', vehiculoId).order('severidad', { ascending: false }),
     db.from('eventos_neumatico').select('id,neumatico_id,idneumatico,tipo,posicion_origen,posicion_destino,odometro_km,notas,created_at,motivo_codigo,motivo_texto')
       .eq('vehiculo_id', vehiculoId).order('created_at', { ascending: false }).limit(100),
     db.from('neumaticos').select('id,posicion,estado,numero_quema,km_previos').eq('vehiculo_id', vehiculoId),
@@ -655,9 +640,9 @@ export async function load() {
       .order('created_at', { ascending: false }).limit(200),
   ]);
   if (miCarga !== tokenCarga) return;
-  if (v.error || est.error || al.error) { showToast(userError(v.error || est.error || al.error), true); setHtml($('vd-cab'), estadoError('', 'recargarVehiculoDetalle')); return; }
+  if (v.error || est.error) { showToast(userError(v.error || est.error), true); setHtml($('vd-cab'), estadoError('', 'recargarVehiculoDetalle')); return; }
   if (!v.data) {
-    if (entradaPorUrl) { limpiarUrl(); switchView('inicio'); return; }
+    if (entradaPorUrl) { switchView('inicio', { reemplazar: true }); return; }
     setHtml($('vd-cab'), estadoVacio('Vehículo no encontrado', 'Puede que ya no exista o que falte acceso.', { label: `Volver a ${etiquetaVista(origen)}`, action: 'irA', args: [origen], primaria: true }));
     return;
   }
@@ -672,7 +657,7 @@ export async function load() {
   const u = umbralesDe(filas[0]); // los umbrales son del cliente (umbral_bajo / critico / retiro_mm), nunca números fijos
   datos = {
     obs, calPorPos: agruparPorNeumatico(obs, filas).porPosicion, tipos: new Map([[v.data.id, tipoLayout(v.data)]]),
-    veh: v.data, filas, alertas: al.data || [], eventos: ev.error ? [] : (ev.data || []), ref, catalogoMotivos: motivos ? motivos.catalogo : [],
+    veh: v.data, filas, eventos: ev.error ? [] : (ev.data || []), ref, catalogoMotivos: motivos ? motivos.catalogo : [],
     neumPorId: new Map((nm.error ? [] : (nm.data || [])).map(n => [n.id, n])),
     km: indexarKm(kc.error ? [] : kc.data),
     costo: indexarCostos(cc.error ? [] : cc.data),
@@ -711,11 +696,6 @@ registerActions({
 });
 
 export function init() {
-  // Al salir del detalle se limpia el query de posición para no arrastrarlo a otras vistas.
-  onSalirVista((anterior) => { if (anterior === 'vehiculo-detalle') limpiarUrl(); });
-  // Si el usuario llegó con ?vehiculo=ID pero navegó a otra vista sin pasar por el detalle,
-  // el query queda huérfano: se limpia al entrar a cualquier otra vista.
-  onEntrarVista((v) => { if (v !== 'vehiculo-detalle') limpiarUrl(); });
   // Tras rotar o cambiar, el detalle se recarga y el foco caería en <body>: se devuelve a la rueda de origen.
   document.addEventListener('neumet:neumatico-cambiado', e => {
     const d = e.detail || {};
@@ -755,4 +735,4 @@ export function init() {
   });
 }
 
-registerView('vehiculo-detalle', 'Vehículo', load, { menu: 'vehiculos' });
+registerView('vehiculo-detalle', 'Vehículo', load, { menu: 'vehiculos', pantalla });

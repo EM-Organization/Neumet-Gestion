@@ -107,7 +107,7 @@ ACTIONS['vehiculo-eliminar-confirmar'] = async function () {
     if (res === TARDE) {
       if (ctx === mio) ACTIONS['vehiculo-eliminar-cerrar']();
       showToast(`No se pudo confirmar la eliminación${coche ? ' de ' + coche : ''}. Revisar la lista de vehículos antes de reintentar`, true);
-      switchView('vehiculos');
+      switchView('vehiculos', { reemplazar: true });
       return;
     }
     if (res.error) throw res.error;
@@ -115,7 +115,7 @@ ACTIONS['vehiculo-eliminar-confirmar'] = async function () {
     showToast(`${coche || 'Vehículo'} eliminado. ${r.resumen}`);
     // Siempre: aun con destino «baja» los neumáticos dejan el catálogo de la búsqueda global (los montados del vehículo).
     document.dispatchEvent(new CustomEvent('neumet:stock-cambiado'));
-    switchView('vehiculos');
+    switchView('vehiculos', { reemplazar: true });
   } catch (e) {
     console.error(e);
     const msg = traducirErrorEliminar(e);
@@ -123,7 +123,7 @@ ACTIONS['vehiculo-eliminar-confirmar'] = async function () {
     if (e && e.code === 'P0002') {
       if (ctx === mio) ACTIONS['vehiculo-eliminar-cerrar']();
       showToast(msg, true);
-      switchView('vehiculos');
+      switchView('vehiculos', { reemplazar: true });
       return;
     }
     if (ctx === mio) $('veh-elim-error').textContent = msg;

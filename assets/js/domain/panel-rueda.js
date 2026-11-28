@@ -21,11 +21,11 @@ export function semanasHasta(minimo, umbral, tasa) {
   return Math.max(Number(minimo) - Number(umbral), 0) / Number(tasa);
 }
 
-// Un solo aviso por rueda, por prioridad: bajo el límite de retiro manda retirar (no se rota); si no, el desgaste acelerado o irregular
-// (la razón es el aviso y la proyección va debajo); si no, la proyección a límite. Sin nada que decir, null.
-// La etiqueta de la bandera ya la pone el panel, así que el aviso no la repite.
+// Un solo aviso por rueda, por prioridad: el desgaste acelerado o irregular (la razón es el aviso y la proyección va debajo);
+// si no, la proyección a límite. Sin nada que decir, null. Bajo el límite de retiro no hay aviso: ya lo dicen las etiquetas
+// de arriba del diagrama, y la falta del botón «Rotar» cumple RN-08.
 export function avisoPanel({ bajoRetiro, razonBandera, semanasRetiro }) {
-  if (bajoRetiro) return { titulo: 'Retirar ya.', texto: 'Bajo el límite de retiro no se rota a otro eje.', proyeccion: null };
+  if (bajoRetiro) return null;
   const proyeccion = nulo(semanasRetiro) ? null : `Llega a desgaste límite ${textoSemanas(semanasRetiro)}`;
   if (razonBandera) return { titulo: null, texto: razonBandera, proyeccion };
   return proyeccion ? { titulo: null, texto: proyeccion, proyeccion: null } : null;

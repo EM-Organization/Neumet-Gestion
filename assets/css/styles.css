@@ -591,7 +591,6 @@
 .vd-tag.est-poco { background: var(--est-poco-fill); border-color: var(--est-poco-stroke); }
 .vd-tag.est-mayor { background: var(--est-mayor-fill); border-color: var(--est-mayor-stroke); } .vd-tag.est-limite { background: var(--est-limite-fill); border-color: var(--est-limite-stroke); }
 .vd-tag.est-sinDatos { background: var(--est-sinDatos-fill); border-color: var(--est-sinDatos-stroke); border-style: dashed; }
-.vd-tag.vd-tag-flag { border-color: var(--n-oscuro); background: var(--surface); }
 .vd-tag .vd-chip-sim { font-weight: 700; }
 .vd-p-estado { align-items: center; }
 .vd-diagrama { display: flex; justify-content: center; }
@@ -646,10 +645,6 @@
 .vd-med-num { font-weight: 700; font-size: var(--t-titulo); line-height: 1; font-variant-numeric: tabular-nums; color: var(--n-oscuro); }
 .vd-med-num small { font-size: var(--t-titulo); font-weight: 700; }
 .vd-med-zona { font-size: var(--t-nota); font-weight: 700; color: var(--n-oscuro); }
-.vd-med-min[data-estado="bueno"] :is(.vd-med-num, .vd-med-zona) { color: var(--est-bueno-sym); }
-.vd-med-min[data-estado="poco"] :is(.vd-med-num, .vd-med-zona) { color: var(--est-poco-sym); }
-.vd-med-min[data-estado="mayor"] :is(.vd-med-num, .vd-med-zona) { color: var(--est-mayor-sym); }
-.vd-med-min[data-estado="limite"] :is(.vd-med-num, .vd-med-zona) { color: var(--est-limite-sym); }
 .vd-zonas { list-style: none; margin: 0; padding: 0; flex: 1 1 260px; display: flex; gap: 8px; }
 /* background y border en cero: la clase global .est-* pinta el elemento que la lleva y aquí el color es solo del bloque. */
 .vd-zona { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 0; }
@@ -695,7 +690,7 @@
 .vd-datos-tabla td, .vd-datos-tabla th { vertical-align: middle; }
 .vd-datos-tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .vd-datos-tabla th, .vd-datos-tabla td { padding: 4px 6px; text-align: right; }
-.vd-datos-tabla th:first-child, .vd-datos-tabla td:first-child, .vd-datos-tabla th:last-child, .vd-datos-tabla td:last-child { text-align: left; }
+.vd-datos-tabla th:first-child, .vd-datos-tabla td:first-child { text-align: left; }
 .vd-p-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
 .vd-pie { flex: none; background: var(--surface); margin: 12px -20px -20px; padding: 12px 20px 16px; border-top: 1px solid var(--border); }
 .vd-panel-backdrop { display: none; }

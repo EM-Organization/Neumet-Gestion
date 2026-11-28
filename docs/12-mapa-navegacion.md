@@ -87,6 +87,7 @@ Una visita es el conjunto de mediciones de un vehículo en el mismo día (hora d
 | Reportes | «Ver vehículo» (con un vehículo elegido) | Detalle de vehículo | Vehículos |
 | Detalle | Miga «Origen › Coche NNN» | Pantalla desde la que se abrió (Inicio, Vehículos, Alertas, Estado de la flota, Reportes…) | La de esa pantalla |
 | Detalle | URL `?vehiculo=ID&pos=N` | Enlace directo o recarga; se limpia al salir del detalle | Vehículos |
+| Cualquiera | «Atrás» y «adelante» del navegador | Pantalla anterior o siguiente del panel; con una ventana abierta, la cierra sin cambiar de pantalla; en la primera pantalla, sale del panel | La de esa pantalla |
 | Detalle | Rueda | Panel de la rueda (cambiar, rotar) | Vehículos |
 | Sucursales | Alta, nombre, «Eliminar», selector de sucursal de cada vehículo. «Agregar vehículo» vive ahora en Vehículos | La misma pantalla (aviso y recarga) | Sucursales |
 
@@ -193,6 +194,7 @@ La prueba `tests/smoke/inicio.flow.js` recorre todos los ítems visibles de cada
 
 1. Todo vehículo que aparece en una pantalla enlaza a su detalle.
 2. El detalle muestra miga dinámica al origen («Origen › Coche NNN»); la miga regresa a esa pantalla en un clic. La posición elegida se refleja en la URL (`?vehiculo=ID&pos=N`) y se restaura al iniciar la app o recargar el detalle; si el vehículo no existe o no es visible, la app cae a Inicio. El query se limpia al salir del detalle o al navegar a otra vista.
+   Cada pantalla es una entrada del historial del navegador (`domain/historial.js`, `core/nav.js`): «atrás» y «adelante» las recorren y la recarga deja en la misma pantalla (vehículo y rueda, o ficha de cliente, incluidos). Elegir una rueda no agrega una entrada. Las redirecciones y la eliminación de un vehículo reemplazan la entrada actual. Con una ventana abierta, «atrás» equivale a Esc. Al cerrar sesión no se restauran pantallas anteriores.
 3. Una vista que cuelga de otra (detalle, ficha) resalta el ítem de su padre y muestra «Padre › Actual» en la barra superior.
 4. El rojo se reserva a neumáticos en desgaste límite y siempre acompaña a un texto.
 5. Un elemento de administración nunca se muestra al cliente (`data-admin-only`; la base lo impide igual por RLS). Las vistas de administración se registran con `soloAdmin` y el router las rechaza aunque se fuerce el cambio de vista.

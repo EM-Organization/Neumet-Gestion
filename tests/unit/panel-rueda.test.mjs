@@ -4,12 +4,8 @@ import assert from 'node:assert/strict';
 import { avisoPanel, textoKmPrevios, itemsMasCabecera, textoSemanas, semanasHasta } from '../../assets/js/domain/panel-rueda.js';
 
 describe('avisoPanel: un solo aviso por rueda, por prioridad', () => {
-  test('bajo el límite de retiro: «Retirar ya.» sin RN-08 ni proyección', () => {
-    const a = avisoPanel({ bajoRetiro: true, razonBandera: 'x', semanasRetiro: 2 });
-    assert.equal(a.titulo, 'Retirar ya.');
-    assert.equal(a.texto, 'Bajo el límite de retiro no se rota a otro eje.');
-    assert.equal(a.proyeccion, null);
-    assert.doesNotMatch(JSON.stringify(a), /RN-/);
+  test('bajo el límite de retiro no hay aviso: ya lo dicen las etiquetas de arriba del diagrama', () => {
+    assert.equal(avisoPanel({ bajoRetiro: true, razonBandera: 'x', semanasRetiro: 2 }), null);
   });
   test('desgaste acelerado: la razón es el aviso y la proyección va como segunda línea', () => {
     const a = avisoPanel({ bajoRetiro: false, razonBandera: 'Se gasta 1,20 mm por semana…', semanasRetiro: 1 });

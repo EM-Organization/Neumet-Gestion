@@ -112,7 +112,7 @@ export function registrar(env) {
       // RN-08: bajo el límite de retiro la interfaz no ofrece rotar a otro eje; ofrece el retiro (un clic).
       assert.ok(await p.eval(`!!document.querySelector('#vd-panel [data-action="neumatico-cambiar"]') && !!document.querySelector('#vd-panel [data-action="neumatico-retirar"]')`));
       assert.ok(await p.eval(`!document.querySelector('#vd-panel [data-action="neumatico-rotar-pos"]') && !document.querySelector('#vd-rotar-destino')`), 'bajo retiro no hay rotación');
-      assert.match(panel, /Retirar ya/);
+      assert.doesNotMatch(panel, /Retirar ya|ya se alcanzó/, 'el panel no repite lo que dicen las etiquetas de arriba');
     });
   });
 
