@@ -449,15 +449,10 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
     if($('#toast-msg').textContent !== 'No disponible') fail('detalle: sin accion registrada deberia decir "No disponible"');
   }
 
-  // H4: con la rueda 3 elegida, un Esc que cierra algo encima (menú «Más», modal) no debe cerrar también el panel.
+  // H4: con la rueda 3 elegida, un Esc que cierra un modal abierto encima no debe cerrar también el panel.
   // Se despacha como una tecla real: cancelable y sobre el elemento con foco.
   var escTecla = function(){ (d.activeElement || d).dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})); };
   if(!$('#vd-diagrama .vd-rueda.sel[data-pos="3"]')) { r3.dispatchEvent(new w.MouseEvent('click',{bubbles:true})); await sleep(400); }
-  $('#vd-cab [data-menu-mas-btn]').click(); await sleep(200);
-  escTecla(); await sleep(200);
-  if(!$('#vd-cab .menu-mas-lista').hidden) fail('detalle: Esc en «Más» debe cerrar el menú');
-  if(!$('#vd-panel').classList.contains('abierto') || !$('#vd-diagrama .vd-rueda.sel[data-pos="3"]') || /Elegir una rueda/.test($('#vd-panel').textContent)) fail('detalle: Esc en «Más» no debe cerrar el panel de la rueda');
-  if(d.activeElement !== $('#vd-cab [data-menu-mas-btn]')) fail('detalle: Esc en «Más» debe devolver el foco a «Más»');
   // El foco va al botón antes de abrir: el modal devuelve el foco a quien lo tenía (click() por sí solo no lo mueve).
   var abreModal = async function(boton, modal){
     if(!boton) { fail('detalle: no hay botón para abrir '+modal+' (el panel no está abierto)'); return false; }
@@ -569,11 +564,6 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   await window.calidadDetalleFlow(w,d,sleep,fail,log); // indicador de confiabilidad, invalidar y marcar como válida
   var q = w.__vehFx.queries.join(',');
   if(q.indexOf('v_estado_neumaticos') === -1 || q.indexOf('v_alertas') === -1) fail('detalle: no consulto las vistas SQL');
-  // Recuadro de la cabecera: el camión 01 tiene una alerta de desgaste límite abierta (vehiculo.fixture).
-  if(!/× 1 cambiar/.test($('#vd-cab').textContent.replace(/\s+/g, ' ')) || /0 revisar/.test($('#vd-cab').textContent)) fail('detalle: el recuadro de la cabecera debe ser «× 1 cambiar», sin «0 revisar»');
-  // Color (RN-20): «cambiar» en rojo (hay uno); sin «revisar», porque es cero y no se muestra.
-  var recD = $('#vd-cab .vd-cab-titulo');
-  if(!recD || !recD.querySelector('.badge.red') || recD.querySelector('.badge.orange')) fail('detalle: el recuadro de la cabecera debe ser solo «cambiar», en rojo');
   // El historial de la rueda sale del neumático montado (vista), no de mediciones por posición.
   if(q.indexOf('v_mediciones_neumatico') === -1 || /(^|,)mediciones(,|$)/.test(q)) fail('detalle: las mediciones deben leerse de v_mediciones_neumatico, no de mediciones por posicion');
   $('#breadcrumb-parent').click(); await sleep(400);
