@@ -4,6 +4,7 @@
 
 export const MARCA_CARGA = 'Carga inicial Excel';
 export const MOTIVO_DESCARTE = 'Descarte (carga inicial)';
+export const MARCA_SYNC = 'Sincronización Emenube'; // prefijo de las notas de los eventos que deja --sincronizar
 export const POSICION_AUXILIO = 99; // misma convención que neumatico_montar y api_guardar_montaje (no 98)
 
 export const COLUMNAS_OBLIGATORIAS = [

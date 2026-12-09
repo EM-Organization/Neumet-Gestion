@@ -22,6 +22,9 @@ const AYUDA = `Uso: importar-carga-inicial.mjs --archivo <listado.xlsx> --client
   --nombre-cliente TXT    nombre exacto que debe tener el cliente (obligatorio, es la salvaguarda); si no coincide no se escribe
   --fecha-carga AAAA-MM-DD  fecha de baja de los descartes y de las notas (por defecto hoy en Montevideo)
   --descarte baja|omitir  baja: los DESCARTE entran con estado baja (necesita que la base lo admita); omitir: no se cargan
+  --sincronizar           además de cargar lo que falta, lleva a lo que dice el listado lo ya cargado (monta, retira, da de baja;
+                          el listado manda). Sin --ejecutar, con conexión, simula en una transacción que se revierte y muestra el efecto
+  --simular               con --emitir-sql: el SQL termina en ROLLBACK
   --ejecutar              escribe en la base (sin esto es un dry-run)
   --emitir-sql ARCHIVO    escribe el SQL de la carga en ARCHIVO y termina (no se conecta)
   --detalle               lista todas las advertencias (por defecto, solo conteos por tipo)`;
@@ -37,6 +40,8 @@ function leerArgs(argv) {
     else if (a === '--nombre-cliente') o.nombreCliente = val();
     else if (a === '--fecha-carga') o.fechaCarga = val();
     else if (a === '--descarte') o.descarte = val();
+    else if (a === '--sincronizar') o.sincronizar = true;
+    else if (a === '--simular') o.simular = true;
     else if (a === '--ejecutar') o.ejecutar = true;
     else if (a === '--dry-run') o.ejecutar = false;
     else if (a === '--emitir-sql') o.emitirSql = val();
@@ -117,7 +122,14 @@ function principal() {
     console.log(`SQL escrito en ${o.emitirSql} (contiene datos del cliente: no versionar).`);
     return 0;
   }
-  if (!o.ejecutar) { console.log('Dry-run: no se escribió nada. Para cargar, repetir con --ejecutar.'); return 0; }
+  if (!o.ejecutar) {
+    if (o.sincronizar && entorno) {
+      const r = psql(entorno, sqlCarga(plan, { ...o, simular: true }));
+      console.log(`Simulación de la sincronización (revertida). Resultado: ${r.stdout.trim().split('\n').slice(-3).join(' | ')}`);
+    }
+    console.log('Dry-run: no se escribió nada. Para cargar, repetir con --ejecutar.');
+    return 0;
+  }
 
   if (!entorno) { console.error('Falta la conexión en el entorno (NEUMET_DB_URL o variables PG*) para --ejecutar.'); return 1; }
   if (pre && o.descarte === 'baja' && plan.resumen.bajas > 0 && !pre.baja_sin_vehiculo) {

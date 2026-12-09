@@ -162,6 +162,21 @@ test('sql: una transacción, idempotente por idneumatico, comillas escapadas, si
   assert.doesNotMatch(s, /auth\.uid|neumatico_montar\(/);
 });
 
+test('sql: --sincronizar agrega la reconciliación (retira antes de montar); sin la opción no mueve nada; simular termina en rollback', () => {
+  const o = { ...OPC, nombreCliente: 'Cliente A' };
+  const base = sqlCarga(plan(listadoSintetico()), o);
+  assert.doesNotMatch(base, /_ci_mov/);
+  const s = sqlCarga(plan(listadoSintetico()), { ...o, sincronizar: true });
+  assert.match(s, /commit;\n$/);
+  assert.match(s, /Sincronización Emenube 2026-11-20/);
+  assert.ok(s.indexOf("est_ant = 'montado'") < s.indexOf("set vehiculo_id = m.veh_nuevo"), 'primero se libera la posición y después se monta');
+  assert.match(s, /condicion = case when x\.condicion = 'nuevo' then 'usado'/);
+  assert.doesNotMatch(s, /auth\.uid/);
+  const sim = sqlCarga(plan(listadoSintetico()), { ...o, sincronizar: true, simular: true });
+  assert.match(sim, /rollback;\n$/);
+  assert.doesNotMatch(sim, /commit;/);
+});
+
 // ---- Correcciones del PR (un test por cada una) ----
 const CLI = new URL('../../supabase/seed/importar-carga-inicial.mjs', import.meta.url).pathname;
 const ARGS_CLI = ['--cliente-id', '1', '--sucursal-id', '1', '--nombre-cliente', 'Cliente A'];

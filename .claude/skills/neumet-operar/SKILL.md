@@ -17,7 +17,7 @@ git worktree list && git branch -vv
 ```
 
 ## `funcion <nombre>`: desplegar una Edge Function
-Funciones: `api-proveedor`, `crear-cliente`, `crear-cuenta-api`, `crear-usuario-seccional`, `contacto`.
+Funciones: las carpetas de `supabase/functions/` (`ls supabase/functions`; la lista cambia).
 1. La migración de la que depende (si la hay) ya está aplicada y verificada. Si no, parar.
 2. `deno task --config supabase/functions/deno.json check` y `... test` (o `deno test --config supabase/functions/deno.json supabase/functions/<nombre>`).
 3. `supabase functions deploy <nombre>` (proyecto enlazado). El `verify_jwt = false` sale de `supabase/config.toml`; si hiciera falta forzarlo, `--no-verify-jwt`.

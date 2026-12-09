@@ -1,7 +1,7 @@
 // Genera el script SQL de la carga a partir del plan. Una sola transacción: todo o nada. Se escribe directo en las
 // tablas (no por RPC) porque las RPC autorizan con auth.uid() y la carga corre sin sesión de usuario; por eso este
 // archivo replica lo que hacen neumatico_montar, stock_cubierta_agregar y neumatico_cambiar (docs/20, «Qué replica»).
-import { MARCA_CARGA } from './carga-inicial.mjs';
+import { MARCA_CARGA, MARCA_SYNC, MOTIVO_DESCARTE } from './carga-inicial.mjs';
 
 const q = (v) => (v === null || v === undefined ? 'null' : `'${String(v).replace(/\0/g, '').replace(/'/g, "''")}'`);
 const n = (v) => (v === null || v === undefined ? 'null' : String(Number(v)));
@@ -23,8 +23,77 @@ export function sqlPreflight({ clienteId, sucursalId, nombreCliente }) {
 )::text;`;
 }
 
-/** Script de escritura (BEGIN..COMMIT). Idempotente: reejecutarlo no duplica vehículos, neumáticos ni eventos. */
-export function sqlCarga(plan, { clienteId, sucursalId, nombreCliente, fechaCarga }) {
+/**
+ * Sincronización: lleva a lo que dice el listado a los neumáticos que YA existían (la carga solo inserta los que faltan).
+ * El listado manda (es lo que muestra Emenube hoy). Solo mueve montados y almacenados; no revive bajas ni toca reparación.
+ * Mismo efecto que neumatico_desmontar / neumatico_cambiar / neumatico_montar, sin sesión de usuario ni número de quema.
+ * Orden: primero todo lo que sale de un vehículo (libera posiciones), después las bajas desde stock, al final los montajes.
+ * Una posición ocupada por un neumático ajeno al listado aborta la transacción entera (nada queda a medias).
+ */
+function sqlSincronizar({ cli, suc, fechaCarga }) {
+  return { antes: sqlSincronizarSalidas({ cli, suc, fechaCarga }), despues: sqlSincronizarMontajes({ cli, suc, fechaCarga }) };
+}
+
+function sqlSincronizarSalidas({ cli, suc, fechaCarga }) {
+  const sync = q(`${MARCA_SYNC} ${fechaCarga}`);
+  const dest = `case when m.est_nuevo = 'baja' then 'baja' else 'almacenado' end`;
+  return `-- Sincronización: el listado manda sobre lo ya cargado.
+create temp table _ci_mov on commit drop as
+select x.id, x.idneumatico, x.vehiculo_id as veh_ant, x.posicion as pos_ant, x.estado as est_ant,
+       t.estado as est_nuevo, v.id as veh_nuevo, t.posicion as pos_nueva, t.auxilio as aux_nuevo, t.fecha_baja, t.motivo_baja
+  from _ci_neu t
+  join public.neumaticos x on x.idneumatico = t.idneumatico and x.cliente_id = ${cli}
+  left join public.vehiculos v on v.cliente_id = ${cli} and v.numero = t.veh_numero and v.notas like ${q(MARCA_CARGA)} || '%'
+                              and (to_jsonb(v) ->> 'deleted_at') is null
+ where x.estado in ('montado', 'almacenado')
+   and (x.estado, x.vehiculo_id, x.posicion) is distinct from (t.estado, v.id, t.posicion)
+   and (t.veh_numero is null or v.id is not null);
+
+insert into public.eventos_neumatico (cliente_id, vehiculo_id, neumatico_id, idneumatico, tipo, posicion_origen, sucursal_destino_id, notas)
+select ${cli}, m.veh_ant, m.id, m.idneumatico, case when m.est_nuevo = 'baja' then 'baja' else 'desmontaje' end, m.pos_ant,
+       case when m.est_nuevo = 'almacenado' then ${suc} end,
+       ${sync} || case m.est_nuevo when 'baja' then ': baja por descarte' when 'almacenado' then ': pasa a stock' else ': se mueve a otro lugar' end
+  from _ci_mov m where m.est_ant = 'montado';
+
+update public.neumaticos x
+   set vehiculo_id = null, posicion = null, auxilio = false, estado = ${dest},
+       sucursal_id = case when m.est_nuevo = 'baja' then null else ${suc} end,
+       fecha_baja = case when m.est_nuevo = 'baja' then m.fecha_baja else x.fecha_baja end,
+       motivo_baja = case when m.est_nuevo = 'baja' then m.motivo_baja else x.motivo_baja end
+  from _ci_mov m where m.id = x.id and m.est_ant = 'montado';
+
+insert into public.eventos_neumatico (cliente_id, neumatico_id, idneumatico, tipo, notas)
+select ${cli}, m.id, m.idneumatico, 'baja', ${sync} || ': baja por descarte'
+  from _ci_mov m where m.est_ant = 'almacenado' and m.est_nuevo = 'baja';
+
+update public.neumaticos x
+   set estado = 'baja', sucursal_id = null, fecha_baja = m.fecha_baja, motivo_baja = coalesce(m.motivo_baja, ${q(MOTIVO_DESCARTE)})
+  from _ci_mov m where m.id = x.id and m.est_ant = 'almacenado' and m.est_nuevo = 'baja';`;
+}
+
+function sqlSincronizarMontajes({ cli, fechaCarga }) {
+  const sync = q(`${MARCA_SYNC} ${fechaCarga}`);
+  return `insert into public.eventos_neumatico (cliente_id, vehiculo_id, neumatico_id, idneumatico, tipo, posicion_destino, notas)
+select ${cli}, m.veh_nuevo, m.id, m.idneumatico, 'montaje', m.pos_nueva, ${sync} || ': montaje'
+  from _ci_mov m where m.est_nuevo = 'montado';
+
+update public.neumaticos x
+   set vehiculo_id = m.veh_nuevo, posicion = m.pos_nueva, auxilio = m.aux_nuevo, estado = 'montado', sucursal_id = null,
+       condicion = case when x.condicion = 'nuevo' then 'usado' else x.condicion end
+  from _ci_mov m where m.id = x.id and m.est_nuevo = 'montado';
+
+select 'sincronizados' as paso,
+       count(*) filter (where est_ant = 'montado') as retirados,
+       count(*) filter (where est_nuevo = 'montado') as montados,
+       count(*) filter (where est_nuevo = 'baja') as bajas
+  from _ci_mov;`;
+}
+
+/**
+ * Script de escritura (BEGIN..COMMIT). Idempotente: reejecutarlo no duplica vehículos, neumáticos ni eventos.
+ * `sincronizar` agrega la reconciliación de lo ya cargado; `simular` termina en ROLLBACK (muestra el efecto sin escribir).
+ */
+export function sqlCarga(plan, { clienteId, sucursalId, nombreCliente, fechaCarga, sincronizar = false, simular = false }) {
   const cli = n(clienteId); const suc = n(sucursalId);
   const marca = q(MARCA_CARGA);
   const salida = [];
@@ -68,6 +137,10 @@ select ${cli}, t.nombre, t.patente, t.numero, t.tipo_ruedas, ${suc}, t.notas
   end if;
 end $chk$;`);
 
+  // Sincronización: los retiros van ANTES de insertar los neumáticos nuevos, que pueden ocupar posiciones que recién se liberan.
+  const sinc = sincronizar ? sqlSincronizar({ cli, suc, fechaCarga }) : null;
+  if (sincronizar) p(sinc.antes);
+
   // Neumáticos: la clave estable es idneumatico (único). Las columnas son las que escriben neumatico_montar (montado),
   // stock_cubierta_agregar (almacenado) y neumatico_cambiar (baja); el trigger de condición ya recibe «usado» al montar.
   p(`insert into public.neumaticos (vehiculo_id, cliente_id, posicion, marca, modelo, idneumatico, codigo, auxilio, vida,
@@ -101,12 +174,13 @@ select ${cli}, x.vehiculo_id,  x.id, x.idneumatico,
   join public.neumaticos x on x.idneumatico = t.idneumatico and x.cliente_id = ${cli}
  where not exists (select 1 from public.eventos_neumatico e where e.neumatico_id = x.id and e.notas like ${marca} || '%');`);
 
+  if (sincronizar) p(sinc.despues);
   p(`select 'cargados' as paso,
        (select count(*) from _ci_veh) as vehiculos,
        (select count(*) from _ci_neu where estado = 'montado') as montados,
        (select count(*) from _ci_neu where estado = 'almacenado') as stock,
        (select count(*) from _ci_neu where estado = 'baja') as bajas;`);
   p(`-- fecha de la carga: ${fechaCarga}`);
-  p('commit;');
+  p(simular ? 'rollback;' : 'commit;');
   return `${salida.join('\n')}\n`;
 }
