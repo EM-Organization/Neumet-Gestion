@@ -16,7 +16,7 @@ ic_igual() { [ "$(ic_cuenta "$2")" = "$3" ] || ic_falla "$1: esperaba $3 y hubo 
 
 ic_limpiar() {
   IC_PSQL <<'SQL' >/dev/null 2>&1 || true
-delete from public.eventos_neumatico where cliente_id = 1 and notas like 'Carga inicial Excel%';
+delete from public.eventos_neumatico where cliente_id = 1 and (notas like 'Carga inicial Excel%' or notas like 'Sincronización Emenube%');
 delete from public.neumaticos where cliente_id = 1 and idneumatico like 'CI-1-%';
 delete from public.vehiculos where cliente_id = 1 and notas like 'Carga inicial Excel%';
 delete from public.perfiles where user_id in ('a0000000-0000-0000-0000-0000000000d1', 'a0000000-0000-0000-0000-0000000000d2');
@@ -99,8 +99,41 @@ IC_CLI --ejecutar >/dev/null 2>&1 || ic_falla "la reejecución con bajas falló"
 ic_igual "reejecutar con bajas: sin duplicados" "select count(*) from public.neumaticos where idneumatico like 'CI-1-%'" 27
 ic_igual "reejecutar con bajas: eventos" "select count(*) from public.eventos_neumatico where cliente_id = 1 and notas like 'Carga inicial Excel%'" 27
 
+# 8. Sincronización (--sincronizar): el listado nuevo manda sobre lo ya cargado. Cambios: ver generar-listado-sync.mjs.
+node "$ROOT/tests/unit/helpers/generar-listado-sync.mjs" "$WORK/listado2.xlsx"
+IC_SYNC() { IC_CLI --archivo "$WORK/listado2.xlsx" --sincronizar "$@"; }
+IC_SYNC >"$WORK/ic_sim.txt" 2>&1 || { cat "$WORK/ic_sim.txt"; ic_falla "la simulación de la sincronización falló"; }
+grep -q 'Simulación de la sincronización (revertida)' "$WORK/ic_sim.txt" || { cat "$WORK/ic_sim.txt"; ic_falla "el dry-run no simuló la sincronización"; }
+ic_igual "simular no escribe: sigue habiendo 21 montados" "select count(*) from public.neumaticos where idneumatico like 'CI-1-%' and estado = 'montado'" 21
+ic_igual "simular no escribe eventos de sincronización" "select count(*) from public.eventos_neumatico where cliente_id = 1 and notas like 'Sincronización Emenube%'" 0
+# Sin --sincronizar, la carga NO mueve nada de lo ya cargado (comportamiento anterior intacto).
+# (el listado nuevo pone un neumático en una posición aún ocupada: la carga común aborta entera y no mueve nada)
+if IC_CLI --archivo "$WORK/listado2.xlsx" --ejecutar >/dev/null 2>&1; then ic_falla "sin --sincronizar debía abortar por la posición ocupada"; fi
+ic_igual "sin --sincronizar nada se mueve" "select count(*) from public.neumaticos where idneumatico like 'CI-1-%' and estado = 'montado'" 21
+IC_SYNC --ejecutar >"$WORK/ic_sync.txt" 2>&1 || { cat "$WORK/ic_sync.txt"; ic_falla "la sincronización falló"; }
+ic_igual "sincronizados: montados" "select count(*) from public.neumaticos where idneumatico like 'CI-1-%' and estado = 'montado'" 19
+ic_igual "sincronizados: stock" "select count(*) from public.neumaticos where idneumatico like 'CI-1-%' and estado = 'almacenado' and sucursal_id = 9981 and vehiculo_id is null" 6
+ic_igual "sincronizados: bajas con motivo y fecha" "select count(*) from public.neumaticos where idneumatico like 'CI-1-%' and estado = 'baja' and vehiculo_id is null and fecha_baja is not null and motivo_baja is not null" 4
+ic_igual "los neumáticos nuevos del listado entraron" "select count(*) from public.neumaticos where idneumatico in ('CI-1-1030', 'CI-1-1031')" 2
+ic_igual "el nuevo ocupó la posición 7 que se liberó en la misma sincronización" "select count(*) from public.neumaticos n join public.vehiculos v on v.id = n.vehiculo_id where n.idneumatico = 'CI-1-1031' and v.numero = '22' and n.posicion = 7 and n.estado = 'montado'" 1
+ic_igual "el de stock quedó montado en ZZB posición 8 y sin condición nuevo" "select count(*) from public.neumaticos n join public.vehiculos v on v.id = n.vehiculo_id where n.idneumatico = 'CI-1-1021' and v.numero = '22' and n.posicion = 8 and n.estado = 'montado' and n.condicion <> 'nuevo' and n.sucursal_id is null" 1
+ic_igual "el que cambió de vehículo es el auxilio de ZZA" "select count(*) from public.neumaticos n join public.vehiculos v on v.id = n.vehiculo_id where n.idneumatico = 'CI-1-1018' and v.numero = '11' and n.posicion = 99 and n.auxilio" 1
+ic_igual "auxilios: uno por vehículo, ninguno repetido" "select count(*) from public.neumaticos where idneumatico like 'CI-1-%' and auxilio and posicion = 99" 2
+ic_igual "eventos de sincronización" "select count(*) from public.eventos_neumatico where cliente_id = 1 and notas like 'Sincronización Emenube%'" 8
+ic_igual "el retiro de un montado deja su posición de origen" "select count(*) from public.eventos_neumatico where idneumatico = 'CI-1-1016' and tipo = 'desmontaje' and posicion_origen = 8 and notas like 'Sincronización Emenube%: pasa a stock'" 1
+# Idempotente: repetirla no mueve ni duplica nada.
+IC_SYNC --ejecutar >/dev/null 2>&1 || ic_falla "la segunda sincronización falló"
+ic_igual "reejecutar la sincronización: eventos" "select count(*) from public.eventos_neumatico where cliente_id = 1 and notas like 'Sincronización Emenube%'" 8
+ic_igual "reejecutar la sincronización: montados" "select count(*) from public.neumaticos where idneumatico like 'CI-1-%' and estado = 'montado'" 19
+# Una posición ocupada por un neumático ajeno al listado aborta todo y no deja nada a medias.
+IC_PSQL -c "update public.neumaticos set vehiculo_id = null, posicion = null, auxilio = false, estado = 'almacenado', sucursal_id = 9981 where idneumatico = 'CI-1-1021'"
+IC_PSQL -c "insert into public.neumaticos (vehiculo_id, cliente_id, posicion, marca, idneumatico, estado, condicion, vida) select id, 1, 8, 'AJENO', 'AJENO-SYNC', 'montado', 'usado', 0 from public.vehiculos where cliente_id = 1 and numero = '22'"
+if IC_SYNC --ejecutar >"$WORK/ic_choque.txt" 2>&1; then ic_falla "debía abortar: la posición 8 de ZZB la ocupa un neumático ajeno al listado"; fi
+ic_igual "choque: nada quedó a medias" "select count(*) from public.neumaticos where idneumatico = 'CI-1-1021' and estado = 'almacenado'" 1
+IC_PSQL -c "delete from public.neumaticos where idneumatico = 'AJENO-SYNC'"
+
 # Restablece la restricción original y limpia.
-IC_PSQL -c "delete from public.eventos_neumatico where cliente_id = 1 and notas like 'Carga inicial Excel%'; delete from public.neumaticos where idneumatico like 'CI-1-%' and estado = 'baja'"
+IC_PSQL -c "delete from public.eventos_neumatico where cliente_id = 1 and (notas like 'Carga inicial Excel%' or notas like 'Sincronización Emenube%'); delete from public.neumaticos where idneumatico like 'CI-1-%' and estado = 'baja'"
 IC_PSQL -c "alter table public.neumaticos drop constraint neumaticos_stock_ck; alter table public.neumaticos add constraint neumaticos_stock_ck $CK_ORIG"
 ic_limpiar
 ic_igual "limpieza: sin neumáticos de la carga" "select count(*) from public.neumaticos where idneumatico like 'CI-1-%'" 0

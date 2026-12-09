@@ -5,7 +5,7 @@ description: Correr localmente las comprobaciones que ejecutaría el CI de NEUME
 
 # Verificar la rama como lo haría el CI
 
-Elegir el nivel según el diff, no correr todo siempre (e2e y SQL son lentas).
+Objetivo: saber si el CI pasaría, gastando lo mínimo. Elegir el nivel según el diff (e2e y SQL son lentas); ante la duda sobre qué toca el diff, subir un nivel.
 
 ## 1. Qué cambió
 ```
@@ -22,7 +22,7 @@ El smoke ya no requiere python3 (usa `scripts/servir-estatico.mjs` en un puerto 
 | Siempre | `npm run lint && npm run check && npm test` |
 | `supabase/migrations/**`, `tests/sql/**`, `supabase/seed/**` | `tests/sql/run.sh` |
 | `supabase/functions/**` | `deno task --config supabase/functions/deno.json check`, `deno lint --config supabase/functions/deno.json supabase/functions`, `deno task --config supabase/functions/deno.json test` |
-| `assets/**`, `adminpanel/**` | `tests/smoke/run.sh` para cada modo relevante, o `scripts/smoke-modos.sh [modo ...]`: `admin cliente secuser detalle detalle-admin flota alertas-cliente sinperfil api montar montar-sucursal empresa empresa-sucursal empresa-admin reportes arranque*` (si hay duda, todos: el CI corre los 23) |
+| `assets/**`, `adminpanel/**` | `scripts/smoke-modos.sh [modo ...]` (la lista de modos vive en el propio script; sin argumentos corre todos, que es lo que hace el CI). Si hay duda, todos |
 | Migración, vista, RPC, o cualquier flujo que lea/escriba la base | `npm run e2e` (el smoke simulado no alcanza) |
 | Interfaz visible | `tests/visual/run.sh <escenas>` y mirar los PNG de `tests/visual/out/` en escritorio y móvil |
 | `vercel.json`, `.gitleaks.toml` | `python3 -m json.tool vercel.json >/dev/null` y `npm test` (incluye `despliegue.test.mjs`) |
