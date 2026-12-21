@@ -1747,7 +1747,7 @@ Definiciones:
 - **Orden.** Migración aplicada y verificada, después la fusión del front y después la función `asistente-reportes` (docs/11 §9).
 - **Intervalo.** El panel nuevo contra la función anterior no muestra informes: desplegar la función junto con la fusión.
 
-## AJ.1 Inspecciones, vehículos inspeccionados y búsqueda por número (`20261221000000`, `20261221010000`; sin aplicar)
+## AJ.1 Inspecciones, vehículos inspeccionados y búsqueda por número (`20261221000000`, `20261221010000`; aplicadas el 2026-12-21)
 
 - **Tabla `revisiones_medicion`** (`cliente_id`, `vehiculo_id`, `fecha`, `revisada_por`, `revisada_at`; única por vehículo y fecha). RLS: el equipo Neumet y la empresa leen (la sucursal, solo sus vehículos); sin escritura directa.
 - **`inspecciones_dia(cliente, fecha, sucursal)`** (`SECURITY INVOKER`): por vehículo medido ese día, cada posición por huella mínima contra la medición anterior de la misma cubierta, y km por odómetro. Sin fecha, el último día anterior a hoy con mediciones. Una marca anterior a la última medición del día no cuenta.
