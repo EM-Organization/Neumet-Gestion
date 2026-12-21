@@ -144,7 +144,7 @@
   window.supabase={createClient:function(){
     return {
       from:Q,
-      rpc:function(name,args){ if(name==='medicion_corregir' || name==='cliente_fijar_moneda') return escritura(name,args); if(name==='cpk_por_grupo') return Promise.resolve({data:cpkg,error:null}); return Promise.resolve({data: name==='get_unregistered_devices'?[{device_id:'DE:AD:BE:EF:00:01',last_seen:D(1),n:3,total_meds:3,last_seen:D(1)}]:null,error:null}); },
+      rpc:function(name,args){ if(name==='medicion_corregir' || name==='cliente_fijar_moneda') return escritura(name,args); if(name==='plan_de_trabajo') return Promise.resolve({data:{totales:{vehiculos_con_acciones:0,acciones:0},hay_mas:false,vehiculos:[]},error:null}); if(name==='inspecciones_dia') return Promise.resolve({data:{fecha:'2026-06-14',vehiculos:[]},error:null}); if(name==='cpk_por_grupo') return Promise.resolve({data:cpkg,error:null}); return Promise.resolve({data: name==='get_unregistered_devices'?[{device_id:'DE:AD:BE:EF:00:01',last_seen:D(1),n:3,total_meds:3,last_seen:D(1)}]:null,error:null}); },
       auth:{
         getSession:function(){
           var q=window.parent.location.search;

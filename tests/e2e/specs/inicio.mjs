@@ -18,7 +18,7 @@ export const LEER_INICIO = `(() => {
   const alertas = c.querySelector('[data-action="alertasVerAbiertas"]');
   // Hay dos líneas con esa clase: el recuadro de alertas (en «Requieren atención») y la de dispositivos. Se separan por el texto.
   const lineas = [...c.querySelectorAll('.inicio-linea')].map(e => e.textContent.replace(/\\s+/g, ' ').trim());
-  const recuadro = lineas.find(t => /cambiar|revisar/.test(t)) || '';
+  const recuadro = (lineas.find(t => /cambiar|revisar/.test(t)) || '').replace(/^Alertas: /, '');
   const linea = lineas.find(t => !/cambiar|revisar/.test(t)) || '';
   const atencion = [...c.querySelectorAll('#inicio-h-atencion ~ ul .inicio-fila')].map(f => ({
     patente: (f.querySelector('.dash-fleet-pat') || {}).textContent || '', limite: !!f.querySelector('.inicio-punto.limite'), mini: !!f.querySelector('.mini-veh .mv-dest'), ver: (f.querySelector('.inicio-ver') || {}).textContent || '' }));
@@ -76,14 +76,14 @@ export function textoPeorEsperado(filas) {
   const dif = peor.antes === null ? null : redondeo(peor.ahora, peor.antes);
   const cambio = dif === null ? 'Sin medición previa' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${f1(Math.abs(dif))} mm`;
   const partes = [nombrePosicion(peor.posicion), ESTADOS[CLAVE_BASE[peor.estado ?? 'desconocido']].texto, cambio];
-  // Desgaste alto: más de 1 mm perdido entre visitas. Se marca aunque no sea la rueda del peor cambio (no se oculta).
+  // Caída alta: más de 1 mm perdido entre visitas. Se marca aunque no sea la rueda del peor cambio (no se oculta).
   const altos = filas.filter(f => f.antes !== null && -redondeo(f.ahora, f.antes) > 1)
     .sort((a, b) => redondeo(a.ahora, a.antes) - redondeo(b.ahora, b.antes) || a.posicion - b.posicion);
   if (altos.length) {
     const a = altos[0], otras = altos.length - 1, mas = n => `${n} ${n === 1 ? 'rueda' : 'ruedas'} más`;
     partes.push(a.posicion === peor.posicion
-      ? `Desgaste alto${otras ? `, también en ${mas(otras)}` : ''}`
-      : `Desgaste alto en ${nombrePosicion(a.posicion)} (−${f1(-redondeo(a.ahora, a.antes))} mm)${otras ? ` y ${mas(otras)}` : ''}`);
+      ? `Caída alta${otras ? `, también en ${mas(otras)}` : ''}`
+      : `Caída alta en ${nombrePosicion(a.posicion)} (−${f1(-redondeo(a.ahora, a.antes))} mm)${otras ? ` y ${mas(otras)}` : ''}`);
   }
   return partes.join(' · ');
 }
@@ -133,8 +133,8 @@ export function registrar(env) {
         assert.equal(Number(l.alertas.replace(/\D/g, '')), abiertas, 'enlace «Ver alertas abiertas (N)»');
         // Recuadro de RN-20: «cambiar» es el desgaste límite (color rojo de la base) y «revisar» el resto; las silenciadas no cuentan.
         const r = json(env, `select count(*) filter (where x.color = 'rojo')::int as cambiar, count(*) filter (where x.color <> 'rojo')::int as revisar from public.v_alertas x join public.vehiculos v on v.id = x.vehiculo_id where ${ALCANCE[rol].veh} and (x.silenciada_hasta is null or x.silenciada_hasta <= now())`)[0];
-        // Sin ceros: «× 2 cambiar» si no hay nada por revisar (RN-20).
-        const esperadoRecuadro = [r.cambiar && `× ${r.cambiar} cambiar`, r.revisar && `◎ ${r.revisar} revisar`].filter(Boolean).join(' · ');
+        // Sin ceros: «× 2 para cambiar» si no hay nada por revisar (RN-20).
+        const esperadoRecuadro = [r.cambiar && `× ${r.cambiar} para cambiar`, r.revisar && `◎ ${r.revisar} para revisar`].filter(Boolean).join(' · ');
         assert.equal(l.recuadro, esperadoRecuadro, `recuadro de alertas (${rol}): ${l.recuadro}`);
         assert.equal(l.linea.startsWith(`Dispositivos: ${e.dispActivos} de ${e.dispTotal} activos`), true, `línea de dispositivos: ${l.linea}`);
         if (e.dispTotal > e.dispActivos) assert.match(l.linea, new RegExp(`${e.dispTotal - e.dispActivos} sin actividad`));

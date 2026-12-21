@@ -107,8 +107,7 @@ describe('selector de sucursal de la barra: solo en las vistas que filtran', () 
     for (const f of readdirSync(dir).filter(n => n.endsWith('.js'))) {
       const src = readFileSync(new URL(f, dir), 'utf8');
       const usa = /import\s*\{[^}]*\b(filtrarConsulta|filtrarFilas|hayFiltroSeccional)\b[^}]*\}\s*from\s*'\.\.\/core\/seccional\.js'/.test(src);
-      const m = src.match(/registerView\(\s*'([^']+)'/);
-      if (usa && m) filtran.add(m[1]);
+      if (usa) for (const m of src.matchAll(/registerView\(\s*'([^']+)'/g)) filtran.add(m[1]);
     }
     // El detalle importa filtrarFilas solo para la referencia de tasas; es de un único vehículo, no lleva selector y
     // fuera de las vistas con selector la selección se ignora (seleccionAplica), así que la referencia no la usa.

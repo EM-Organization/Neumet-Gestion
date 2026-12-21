@@ -1746,3 +1746,13 @@ Definiciones:
 ## AI.6 Riesgos de despliegue
 - **Orden.** Migración aplicada y verificada, después la fusión del front y después la función `asistente-reportes` (docs/11 §9).
 - **Intervalo.** El panel nuevo contra la función anterior no muestra informes: desplegar la función junto con la fusión.
+
+## AJ.1 Inspecciones, vehículos inspeccionados y búsqueda por número (`20261221000000`, `20261221010000`; sin aplicar)
+
+- **Tabla `revisiones_medicion`** (`cliente_id`, `vehiculo_id`, `fecha`, `revisada_por`, `revisada_at`; única por vehículo y fecha). RLS: el equipo Neumet y la empresa leen (la sucursal, solo sus vehículos); sin escritura directa.
+- **`inspecciones_dia(cliente, fecha, sucursal)`** (`SECURITY INVOKER`): por vehículo medido ese día, cada posición por huella mínima contra la medición anterior de la misma cubierta, y km por odómetro. Sin fecha, el último día anterior a hoy con mediciones. Una marca anterior a la última medición del día no cuenta.
+- **`inspeccion_revisar(vehiculo, fecha, revisada)`** (`SECURITY DEFINER`, `neumatico_autorizar_vehiculo`): administrador de empresa y sucursal; el resto, 42501.
+- **`vehiculos_inspeccionados(cliente, mes, pagina, por_pagina, sucursal)`** (`SECURITY INVOKER`; `authenticated` y `service_role`): un vehículo por fila; lo usan el panel y la API.
+- **`api_vehiculo_por_identificador(cliente, texto)`** (solo `service_role`): matrícula y, si no hay, número de coche. La usan `api_guardar_montaje` y `api_obtener_montaje` (que además devuelve `tipo_ruedas`).
+- **Pruebas:** `tests/sql/t_123_inspecciones.sql`, `tests/e2e/specs/trabajos.mjs`.
+- **Límites:** hora de Montevideo para todas las empresas; una inspección es un día, no una sesión de medición.

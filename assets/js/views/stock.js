@@ -10,7 +10,7 @@ import { etiquetaCoche } from '../domain/coche.js';
 import { fetchAll, PAGE_SIZE, MAX_ROWS, safeFilename } from '../domain/reportes.js';
 import { COLUMNAS_KM } from '../domain/km-cubierta.js';
 import { COLUMNAS_COSTO } from '../domain/costos.js';
-import { rendimientoFila, cubiertasCsv } from '../domain/rendimiento-cubierta.js';
+import { rendimientoFila, cubiertasCsv, SIN_DATO } from '../domain/rendimiento-cubierta.js';
 import { puedeVerCostos } from './costos.js';
 import { traerPrecios, conValor } from '../core/precios.js';
 import { fmtFecha, fmtPesos, fmtNum, plural } from '../domain/formato.js';
@@ -129,12 +129,14 @@ function renderCubiertas(){
         <span class="stk-cond"><span class="badge ${claseCondicion(c.condicion)}">${etiquetaCondicion(c.condicion)}</span></span>
         <span class="stk-loc${c.sucursal_id===null&&!reca?' stk-sin':''}">${loc}</span>
         <span class="stk-compra">${c.fecha_compra?fmtFecha(new Date(c.fecha_compra+'T00:00:00')):'—'}${c.precio_unidad!==null?html`<span class="stk-sub">${fmtPesos(c.precio_unidad)}</span>`:''}${pm!==null?html`<span class="stk-sub">$ ${fmtNum(pm,2)} por mm</span>`:''}</span>
-        <span class="stk-rend" title="${rd.kmNota||''}">${rd.kmTexto}${rd.cpkTexto!==null?html`<span class="stk-sub">${rd.cpkTexto}</span>`:''}</span>
+        <span class="stk-rend" title="${rd.kmNota||''}">${rd.kmTexto}${rd.cpkTexto!==null&&rd.cpkTexto!==SIN_DATO?html`<span class="stk-sub">${rd.cpkTexto}</span>`:''}</span>
         <span class="stk-acc">${alta?html`
-          ${reca||!puedeReca?'':html`<button type="button" class="btn stk-btn stk-primaria" data-action="recaEnviar" data-args="[${c.id}]" aria-label="Enviar a recauchutar la cubierta ${etq}">Enviar a recauchutar</button>`}
+          ${reca||!puedeReca||c.condicion==='nuevo'?'':html`<button type="button" class="btn stk-btn stk-primaria" data-action="recaEnviar" data-args="[${c.id}]" aria-label="Enviar a recauchutar la cubierta ${etq}">Enviar a recauchutar</button>`}
           ${menuMas({ etiqueta: `Más acciones de la cubierta ${etq}`, items: [
             { label: 'Editar', action: 'cubiertaEditar', args: [c.id], aria: `Editar la cubierta ${etq}` },
             ...(reca ? [] : [{ label: 'Cambiar sucursal', action: 'cubiertaMover', args: [c.id], aria: `Cambiar de sucursal la cubierta ${etq}` }]),
+            // En una cubierta nueva es la excepción: queda a mano, pero no como la acción principal de la fila.
+            ...(!reca && puedeReca && c.condicion === 'nuevo' ? [{ label: 'Enviar a recauchutar', action: 'recaEnviar', args: [c.id], aria: `Enviar a recauchutar la cubierta ${etq}` }] : []),
             // No se ofrece Eliminar cuando la base no lo permitiría: cubierta montada, dada de baja o en un proceso de recauchutado abierto.
             ...((c.estado || 'almacenado') !== 'almacenado' || reca ? [] : [{ label: 'Eliminar', action: 'cubiertaEliminar', args: [c.id], aria: `Eliminar la cubierta ${etq}`, peligro: true }]),
           ] })}`:''}</span>

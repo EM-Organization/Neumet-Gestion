@@ -133,7 +133,7 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   var botonesCab = Array.prototype.map.call(all('#vd-cab .vd-cab-acciones .btn'), function(b){ return b.textContent.trim(); });
   if(botonesCab[botonesCab.length - 1] !== 'Eliminar vehículo' || !$('#vd-cab .vd-cab-acciones .vd-cab-peligro')) fail('detalle: «Eliminar vehículo» debe ser el último botón de la cabecera y llevar la marca de peligro: ' + botonesCab.join('|'));
   // El estado no se repite: en la cabecera solo está la etiqueta del vehículo, sin el recuadro «cambiar / revisar» (ese desglose vive en los chips del diagrama).
-  if(/× \d+ cambiar|\d+ revisar/.test($('#vd-cab').textContent)) fail('detalle: la cabecera no debe repetir el recuadro de alertas «cambiar / revisar»: ' + $('#vd-cab').textContent.replace(/\s+/g,' ').slice(0,200));
+  if(/\d+ para (cambiar|revisar)/.test($('#vd-cab').textContent)) fail('detalle: la cabecera no debe repetir el recuadro de alertas «cambiar / revisar»: ' + $('#vd-cab').textContent.replace(/\s+/g,' ').slice(0,200));
   if(!$('#vd-cab .vd-tag.est-limite')) fail('detalle: el estado del vehículo (peor neumático) debe ser una etiqueta con estilo de desgaste límite');
 
   // Diagrama: 10 ruedas con una clase por estado, mm y símbolo (el color nunca va solo)

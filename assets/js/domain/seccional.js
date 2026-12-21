@@ -53,7 +53,7 @@ export function mostrarSelector({ esSeccional, sucursales }) {
 // Fuera de ellas el selector no hace nada, así que no se muestra: Stock tiene su propio filtro de ubicación; Recauchutado,
 // Sucursales y Empresa no filtran; el detalle de un vehículo es de un solo vehículo. `calidad` cuelga de Inicio. Flota,
 // Mediciones y Dispositivos también filtran, pero son de administración y el selector solo existe para clientes.
-export const VISTAS_CON_SELECTOR = ['inicio', 'vehiculos', 'alertas', 'reportes', 'calidad', 'flota', 'mediciones', 'dispositivos'];
+export const VISTAS_CON_SELECTOR = ['inicio', 'vehiculos', 'alertas', 'reportes', 'calidad', 'flota', 'mediciones', 'dispositivos', 'trabajos', 'inspecciones', 'inspeccionados'];
 export const selectorEnVista = vista => VISTAS_CON_SELECTOR.includes(vista);
 // La sucursal elegida solo filtra donde el selector se ve. Fuera de esas vistas (detalle de un vehículo, Stock, la búsqueda
 // de la barra desde ellas) un filtro invisible dejaría sin resultados a una búsqueda sin dar ninguna pista del motivo.

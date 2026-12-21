@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { flujo, irA, dormir, texto } from '../lib/flujo.mjs';
 import { json, ALCANCE } from '../lib/verdad.mjs';
 
-const CLIENTE = ['inicio', 'vehiculos', 'stock', 'alertas', 'reportes'];
+const CLIENTE = ['inicio', 'trabajos', 'vehiculos', 'stock', 'alertas', 'reportes'];
 // Neumáticos (Stock | Recauchutado) es una sola entrada de menú; la pestaña Recauchutado la ven admin y perfil global.
 const GLOBAL = CLIENTE;  // Dispositivos es solo de administración
 // Empresa (F10 PR 4): solo el administrador de empresa (cliente sin sucursal); el equipo Neumet no la ve.

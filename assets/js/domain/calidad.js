@@ -53,7 +53,9 @@ export function textoAvisoInicio(n) {
 
 // «9,5 · 9,0 · 8,8 mm» (interno · centro · externo). Un valor ausente se muestra «—», nunca 0.
 export function valoresTexto(r) {
-  const v = [r.mm1, r.mm2, r.mm3].map(x => (nulo(x) ? '—' : fmtNum(x, 1)));
+  // Con el nombre de la zona: tres números sueltos no dicen cuál es el borde que hay que mirar.
+  const zonas = ['Interna', 'Centro', 'Externa'];
+  const v = [r.mm1, r.mm2, r.mm3].map((x, i) => `${zonas[i]} ${nulo(x) ? '—' : fmtNum(x, 1)}`);
   return `${v.join(' · ')} mm`;
 }
 

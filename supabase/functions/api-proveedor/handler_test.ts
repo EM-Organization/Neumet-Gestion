@@ -5,6 +5,7 @@ import {
   post,
   pruebaSinErrores,
   R_GUA,
+  R_INS,
   R_LOGIN,
   R_OBT,
   U_ADMIN,
@@ -150,10 +151,13 @@ Deno.test('obtener por matrícula (normalizada): última medición, auxilio, sin
     matricula: 'ABCD12',
     numero: '123',
     distribucion: '', // campo aditivo (20261122000000): vacío si el vehículo no tiene distribución definida
+    configuracion: { codigo: null, ejes: null },
     data: [
-      { idneumatico: 'N1', codigo: 'C1', posicion: 1, auxilio: 'no', mm1: 5, mm2: 4, mm3: 4, mm4: 3 },
-      { idneumatico: 'N2', codigo: 'C2', posicion: 2, auxilio: 'no', mm1: null, mm2: null, mm3: null, mm4: null },
-      { idneumatico: 'N99', codigo: 'C99', posicion: 99, auxilio: 'si', mm1: null, mm2: null, mm3: null, mm4: null },
+      { idneumatico: 'N1', codigo: 'C1', posicion: 1, auxilio: 'no', eje: 1, lado: 'izquierdo', ubicacion: null, mm1: 5, mm2: 4, mm3: 4, mm4: 3 },
+      { idneumatico: 'N2', codigo: 'C2', posicion: 2, auxilio: 'no', eje: 1, lado: 'derecho', ubicacion: null,
+        mm1: null, mm2: null, mm3: null, mm4: null },
+      { idneumatico: 'N99', codigo: 'C99', posicion: 99, auxilio: 'si', eje: null, lado: null, ubicacion: null,
+        mm1: null, mm2: null, mm3: null, mm4: null },
     ],
   });
 });
@@ -556,7 +560,7 @@ Deno.test('obtener en coche sin neumáticos: contrato intacto (code 200, data []
   const e = crearEntorno();
   const r = await e.handler(post(R_OBT, { matricula: 'SINN01', numero: '' }, { token: T }));
   assertEquals(r.status, 200);
-  assertEquals(await j(r), { code: 200, matricula: 'SINN01', numero: '888', distribucion: '', data: [] });
+  assertEquals(await j(r), { code: 200, matricula: 'SINN01', numero: '888', distribucion: '', configuracion: { codigo: null, ejes: null }, data: [] });
   assertEquals(e.logs.at(-1)!.motivo, 'sin_neumaticos');
   // Coche con neumáticos: sin motivo
   await e.handler(post(R_OBT, { matricula: 'ABCD12', numero: '' }, { token: T }));
@@ -1012,4 +1016,71 @@ Deno.test('odómetro: un 22023 de otra causa no es el odómetro: sigue siendo fa
   } finally {
     console.error = original;
   }
+});
+
+pruebaSinErrores('vehiculos_inspeccionados: empresa del token, valores por defecto y filtro de mes', async () => {
+  const e = crearEntorno();
+  const r = await e.handler(post(R_INS, { cliente_id: 2 }, { token: T }));
+  assertEquals(r.status, 200);
+  assertEquals(await j(r), {
+    code: 200,
+    data: { mes: '2026-12', total_vehiculos: 0, pagina: 1, por_pagina: 50, vehiculos: [] },
+  });
+  await e.handler(post(R_INS, { mes: '2026-11', pagina: 2, por_pagina: 200 }, { token: T }));
+  assertEquals(e.argsInspeccionados, [
+    { clienteId: 1, mes: null, pagina: 1, porPagina: 50 },
+    { clienteId: 1, mes: '2026-11', pagina: 2, porPagina: 200 },
+  ]);
+  assertEquals(e.logs.map((l) => [l.endpoint, l.status]), [
+    ['vehiculos_inspeccionados', 'ok'],
+    ['vehiculos_inspeccionados', 'ok'],
+  ]);
+});
+
+pruebaSinErrores('vehiculos_inspeccionados: sin token 401; mes o paginado mal formados 400', async () => {
+  const e = crearEntorno();
+  assertEquals((await e.handler(post(R_INS, {}))).status, 401);
+  for (const cuerpo of [{ mes: '2026-13' }, { mes: '12-2026' }, { mes: 202612 }, { pagina: 0 }, { por_pagina: 201 }]) {
+    assertEquals((await e.handler(post(R_INS, cuerpo, { token: T }))).status, 400, JSON.stringify(cuerpo));
+  }
+  assertEquals(e.argsInspeccionados, []);
+});
+
+pruebaSinErrores('guardar: un número de coche escrito como patente no crea un duplicado', async () => {
+  const e = crearEntorno();
+  const antes = e.vehiculos.length;
+  const r = await e.handler(post(R_GUA, montaje([{ posicion: 1, mm1: 5, mm2: 5, mm3: 5, mm4: 5 }], '777'), { token: T }));
+  assertEquals(r.status, 200);
+  assertEquals(e.vehiculos.length, antes);
+});
+
+pruebaSinErrores('guardar: configuracion como texto o con ejes llega como distribución', async () => {
+  const casos: [unknown, string | null][] = [
+    ['6x2', '6x2'],
+    [{ codigo: '6x2', ejes: ['simple', 'doble', 'simple'] }, '6x2'],
+    [{ codigo: 'otra', ejes: ['simple', 'doble', 'doble'] }, '6x4'],
+    [{ ejes: ['simple', 'simple'] }, null],
+  ];
+  for (const [configuracion, esperado] of casos) {
+    const e = crearEntorno();
+    const cuerpo = { ...montaje([{ posicion: 1, mm1: 5, mm2: 5, mm3: 5, mm4: 5 }], 'NUEVA1'), configuracion };
+    assertEquals((await e.handler(post(R_GUA, cuerpo, { token: T }))).status, 200, JSON.stringify(configuracion));
+    assertEquals(e.argsGuardar[0].distribucion, esperado, JSON.stringify(configuracion));
+  }
+});
+
+pruebaSinErrores('guardar: configuracion contradictoria o mal formada -> 400', async () => {
+  const e = crearEntorno();
+  const base = montaje([{ posicion: 1, mm1: 5, mm2: 5, mm3: 5, mm4: 5 }]);
+  for (
+    const extra of [
+      { configuracion: { codigo: '6x4', ejes: ['simple', 'doble', 'simple'] } },
+      { configuracion: { ejes: ['triple'] } },
+      { configuracion: 3 },
+      { configuracion: '6x2', distribucion: '6x4' },
+    ]
+  ) {
+    assertEquals((await e.handler(post(R_GUA, { ...base, ...extra }, { token: T }))).status, 400, JSON.stringify(extra));
+  }
+  assertEquals(e.argsGuardar, []);
 });

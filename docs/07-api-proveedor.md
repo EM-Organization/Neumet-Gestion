@@ -266,3 +266,18 @@ El motivo `odometro` no viaja en la respuesta; queda en `ingesta_log` con `statu
 ## Costos y CPK
 
 La cuenta `api` no tiene acceso a `costos_neumatico`, `v_costo_cubierta` ni `cpk_por_grupo` (devuelven vacío o `42501`), y desde los privilegios por columna (docs/08 apéndice K) tampoco lee `neumaticos.precio_unidad` ni `eventos_neumatico.costo`. La API de proveedor no expone costos.
+
+## Apéndice D · Vehículos inspeccionados, ubicación de cada rueda y búsqueda por número (2026-12-21)
+
+**Nuevo endpoint** `POST /emenube/neumaticos/vehiculos_inspeccionados` (Bearer). Pedido `{ "mes": "2026-12", "pagina": 1, "por_pagina": 50 }`, todo opcional; respuesta `{ code: 200, data: { mes, total_vehiculos, pagina, por_pagina, vehiculos: [...] } }` con un vehículo por fila (`id` texto, `numero_coche`, `matricula`, `configuracion` texto, `sucursal`, `ultima_inspeccion` con zona, `cantidad_inspecciones`, `mm_minimo`). La empresa sale del perfil de la cuenta. Mes en hora de Montevideo. Inspección = día con mediciones no invalidadas; `mm_minimo` es el de la última.
+
+**Matrícula o número de coche.** La app escribe en `patente` lo que tipea el operario. `obtener_montaje` y `guardar_montaje_mm` buscan por matrícula y, si no hay, por número de coche, así un coche cargado en la web solo con número no se duplica.
+
+**`obtener_montaje` (campos aditivos).** `configuracion: { codigo, ejes }` (ejes de adelante hacia atrás, `simple` o `doble`; ambos `null` sin distribución del catálogo) y en cada neumático `eje` (1 = delantero), `lado` (`izquierdo`/`derecho`) y `ubicacion` (`exterior`/`interior`, `null` en eje simple). El auxilio lleva los tres en `null`. `distribucion` (texto) se conserva.
+
+**Numeración de posiciones** (la misma en la app y en el panel): ejes de adelante hacia atrás; eje simple izquierda, derecha; eje doble izquierda exterior, izquierda interior, derecha interior, derecha exterior; auxilio 99.
+
+**`guardar_montaje_mm`.** Acepta además `configuracion`: el código como texto (`"6x2"`) o `{ codigo, ejes }`. Es equivalente a `distribucion`; si vienen ambos deben coincidir (400). Con `codigo` ausente u `"otra"`, los ejes definen el código solo si coinciden con uno del catálogo (4x2, 6x2, 6x4, 8x2, 8x4); si no, el vehículo queda sin distribución: **el panel todavía no guarda distribuciones fuera del catálogo**.
+
+**Despliegue:** migraciones `20261221000000` y `20261221010000`, después la función `api-proveedor`, después el front.
+

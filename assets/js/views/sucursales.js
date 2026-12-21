@@ -29,6 +29,12 @@ function opciones(seleccion, primera) {
     ...sucursales.map(s => html`<option value="${s.id}" ${String(seleccion) === String(s.id) ? 'selected' : ''}>${s.nombre}</option>`)];
 }
 
+// «Guardar nombre» aparece solo cuando hay algo que guardar: en reposo cada fila tiene una sola acción.
+function mostrarGuardar(inp) {
+  const btn = inp.closest('tr')?.querySelector('[data-guardar-nombre]');
+  if (btn) btn.hidden = inp.value === inp.defaultValue;
+}
+
 function renderSucursales() {
   // La recarga de otra operación no debe pisar un nombre escrito y aún sin guardar en otra fila.
   const sinGuardar = new Map();
@@ -43,11 +49,11 @@ function renderSucursales() {
         <td><input type="text" id="suc-n-${s.id}" value="${s.nombre}" maxlength="100" aria-label="Nombre de la sucursal"/></td>
         <td data-label="Vehículos">${cuentas.get(String(s.id)) || 0}</td>
         <td class="sec-acciones">
-          <button type="button" class="btn ghost" data-action="sucursalRenombrar" data-args="[${s.id}]">Guardar nombre</button>
+          <button type="button" class="btn ghost" data-action="sucursalRenombrar" data-args="[${s.id}]" data-guardar-nombre hidden>Guardar nombre</button>
           <button type="button" class="btn ghost" data-action="sucursalEliminar" data-args="[${s.id}]">Eliminar</button>
         </td></tr>`)}</tbody></table>`
     : html`<div class="salud-muted">Sin sucursales. Usar «Agregar sucursal» para crear la primera.</div>`);
-  for (const [id, valor] of sinGuardar) { const inp = $(`suc-n-${id}`); if (inp) inp.value = valor; }
+  for (const [id, valor] of sinGuardar) { const inp = $(`suc-n-${id}`); if (inp) { inp.value = valor; mostrarGuardar(inp); } }
 }
 
 function renderVehiculos() {
@@ -190,6 +196,7 @@ onLogout(() => { sucursales = []; vehiculos = []; enCurso.clear(); moviendo.clea
 
 export function init() {
   $('suc-buscar').addEventListener('input', renderVehiculos);
+  $('suc-lista').addEventListener('input', e => { if (e.target instanceof HTMLInputElement) mostrarGuardar(e.target); });
   // Enter en «Agregar sucursal» crea la sucursal; Enter en el nombre de una fila guarda el nombre.
   $('suc-form').addEventListener('submit', e => { e.preventDefault(); ACCIONES.sucursalCrear(); });
   $('suc-lista').addEventListener('keydown', e => {

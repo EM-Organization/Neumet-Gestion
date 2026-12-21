@@ -54,7 +54,7 @@ export function listaCalidad(rows, { conVehiculo = false, tipos = null } = {}) {
       <div class="cal-valores${inval ? ' tachado' : ''}">${valoresTexto(r)}<span class="cal-fecha"> · ${fmtFechaHora(r.created_at)}</span></div>
       ${r.calidad_motivo ? html`<div class="cal-motivo">${inval ? 'Motivo: ' : ''}${r.calidad_motivo}</div>` : ''}
       ${esAdmin() ? '' : html`<div class="cal-acciones">
-        ${inval ? '' : html`<button type="button" class="btn" data-action="calidad-corregir" data-args="${JSON.stringify([r.id])}">Corregir</button>`}
+        ${inval ? '' : html`<button type="button" class="btn primary" data-action="calidad-corregir" data-args="${JSON.stringify([r.id])}">Corregir</button>`}
         ${inval ? '' : html`<button type="button" class="btn" data-action="calidad-invalidar" data-args="${JSON.stringify([r.id])}">Invalidar</button>`}
         <button type="button" class="btn ghost" data-action="calidad-revalidar" data-args="${JSON.stringify([r.id])}">Marcar como válida</button>
       </div>`}</li>`;

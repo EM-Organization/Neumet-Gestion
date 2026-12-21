@@ -181,9 +181,10 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   // cuatro botones se apilaban y desbordaban la tarjeta).
   var fila31 = d.querySelector('[data-cubierta="31"]');
   var visibles = function(f){ return Array.prototype.filter.call(f.querySelectorAll('.stk-acc button'), visible).map(function(b){ return b.textContent.trim(); }).join('|'); };
-  if(visibles(fila31) !== 'Enviar a recauchutar|Más') fail('stock: acciones visibles de la fila: ' + visibles(fila31));
+  if(visibles(fila31) !== 'Más') fail('stock: en una cubierta nueva «Enviar a recauchutar» va en el menú: ' + visibles(fila31));
+  if(visibles(d.querySelector('[data-cubierta="32"]')) !== 'Enviar a recauchutar|Más') fail('stock: acciones visibles de una cubierta usada');
   var itemsMenu = function(f){ return Array.prototype.map.call(f.querySelectorAll('.menu-mas-item'), function(b){ return b.textContent.trim(); }).join('|'); };
-  if(itemsMenu(fila31) !== 'Editar|Cambiar sucursal|Eliminar') fail('stock: ítems del menú Más: ' + itemsMenu(fila31));
+  if(itemsMenu(fila31) !== 'Editar|Cambiar sucursal|Enviar a recauchutar|Eliminar') fail('stock: ítems del menú Más: ' + itemsMenu(fila31));
   var mas31 = fila31.querySelector('[data-menu-mas-btn]'), lista31 = fila31.querySelector('.menu-mas-lista');
   if(mas31.getAttribute('aria-expanded') !== 'false' || visible(lista31)) fail('stock: el menú Más debe empezar cerrado');
   // Teclado y lector de pantalla: abre con aria-expanded y foco al primer ítem; Esc cierra y devuelve el foco al botón.

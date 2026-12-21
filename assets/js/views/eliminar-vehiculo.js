@@ -133,6 +133,12 @@ ACTIONS['vehiculo-eliminar-confirmar'] = async function () {
 };
 
 export function init() {
+  // Una opción deshabilitada no responde al clic (issue #134): el aviso repite el motivo, que ya está escrito al lado.
+  // El CSS le quita los eventos de puntero al radio para que el clic llegue a la etiqueta.
+  $('veh-elim-destinos').addEventListener('click', e => {
+    const op = e.target.closest('label');
+    if (ctx && op && op.querySelector('input:disabled')) showToast(ctx.opciones.avisoStock, true);
+  });
   // «Enter» envía (docs/14 §5 r.3); el clic en «Eliminar vehículo» llega también como submit.
   $('veh-elim-form').addEventListener('submit', e => { e.preventDefault(); ACTIONS['vehiculo-eliminar-confirmar'](); });
   // Enter mantenido (autorepetición): solo cuenta la primera pulsación.

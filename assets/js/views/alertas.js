@@ -114,7 +114,8 @@ export function render() {
   setHtml($('alert-chips'), joinHtml(['', 'abierta', 'reconocida', 'silenciada'].map(e => {
     const on = e === f.estado;
     const n = e ? c[e] : base.length;
-    return html`<button type="button" class="alert-chip ${on ? 'active' : ''}" aria-pressed="${String(on)}" data-action="alertasEstado" data-args="${JSON.stringify([e])}">${ETIQUETA_FILTRO[e]} ${fmtNum(n)}</button>`;
+    // Un cero no informa nada: el filtro queda disponible sin la cifra.
+    return html`<button type="button" class="alert-chip ${on ? 'active' : ''}" aria-pressed="${String(on)}" data-action="alertasEstado" data-args="${JSON.stringify([e])}">${ETIQUETA_FILTRO[e]}${n ? ` ${fmtNum(n)}` : ''}</button>`;
   })));
   const lista = ordenarAlertas(filtrarPorEstadoAlerta(base, f.estado));
   $('alert-count').textContent = plural(lista.length, 'alerta');

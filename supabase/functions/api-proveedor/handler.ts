@@ -1,9 +1,10 @@
 // Handler de la API de proveedor. Sin efectos de módulo ni acceso a red directo:
 // todo lo externo entra por `Deps` (ver types.ts) para poder probarlo con dobles.
-import { leerDistribucion } from './distribuciones.ts';
+import { leerConfiguracion, leerDistribucion } from './distribuciones.ts';
 import { aColumnasBd, aLecturaApi, CAMPOS_API, type LecturaApi } from './mapping.ts';
 import { leerOdometro } from './odometro.ts';
 import { type Deps, ErrorRpc, type GuardarArgs, type ItemRpc, type LogEntrada } from './types.ts';
+import { configuracionDe, ubicacionDe } from './ubicacion.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
 export const MAX_LOGIN_BYTES = 4 * 1024;
@@ -24,6 +25,9 @@ const MOTIVOS_POSICION = new Set([
   'duplicado_distinto',
   'error',
 ]);
+const MES_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+export const POR_PAGINA_DEFECTO = 50;
+export const POR_PAGINA_MAX = 200;
 const IDEM_KEY_RE = /^[\x21-\x7E]{1,128}$/;
 
 class HttpError extends Error {
@@ -148,7 +152,7 @@ export function createHandler(deps: Deps, opciones: { newId?: () => string; ahor
     try {
       const path = ruta(req);
       const conocida = path === '/auth/login' || path === '/emenube/neumaticos/obtener_montaje' ||
-        path === '/emenube/neumaticos/guardar_montaje_mm';
+        path === '/emenube/neumaticos/guardar_montaje_mm' || path === '/emenube/neumaticos/vehiculos_inspeccionados';
       if (!conocida) return respuesta({ code: 404, message: 'No encontrado' }, 404, ctx.requestId);
       if (req.method !== 'POST') {
         return respuesta({ code: 405, message: 'Método no permitido' }, 405, ctx.requestId, { Allow: 'POST' });
@@ -224,7 +228,10 @@ export function createHandler(deps: Deps, opciones: { newId?: () => string; ahor
     }
     const cuenta = user.id;
     const clienteId = perfil.cliente_id;
-    const endpoint = path.endsWith('obtener_montaje') ? 'obtener_montaje' : 'guardar_montaje_mm';
+    const endpoint = path.slice(path.lastIndexOf('/') + 1) as
+      | 'obtener_montaje'
+      | 'guardar_montaje_mm'
+      | 'vehiculos_inspeccionados';
 
     const log: Omit<LogEntrada, 'status' | 'http_code' | 'duracion_ms'> & Partial<LogEntrada> = {
       request_id: c.requestId,
@@ -269,6 +276,8 @@ export function createHandler(deps: Deps, opciones: { newId?: () => string; ahor
       const body = await leerCuerpo(req, MAX_BODY_BYTES) as Record<string, unknown>;
       const res = endpoint === 'obtener_montaje'
         ? await obtener(body, c, clienteId, log)
+        : endpoint === 'vehiculos_inspeccionados'
+        ? await inspeccionados(body, c, clienteId, log)
         : await guardar(body, req, c, clienteId, cuenta, perfil.odometro_obligatorio_api === true, log);
       return await cerrar(res.response, res.motivo);
     } catch (e) {
@@ -313,18 +322,48 @@ export function createHandler(deps: Deps, opciones: { newId?: () => string; ahor
         codigo: n.codigo ?? '',
         posicion: n.posicion,
         auxilio: n.auxilio ? 'si' : 'no',
+        ...ubicacionDe(n.posicion, r.distribucion || null, r.tipo_ruedas ?? null),
         ...aLecturaApi(n),
       }));
     return {
       response: respuesta(
         // `distribucion` ('' si el vehículo no la tiene definida) es aditiva: quien no la conoce la ignora.
-        { code: 200, matricula: r.matricula ?? '', numero: r.numero ?? '', distribucion: r.distribucion ?? '', data },
+        {
+          code: 200,
+          matricula: r.matricula ?? '',
+          numero: r.numero ?? '',
+          distribucion: r.distribucion ?? '',
+          configuracion: configuracionDe(r.distribucion || null),
+          data,
+        },
         200,
         c.requestId,
       ),
       // Respuesta idéntica al contrato (code 200, data []); el motivo solo queda en ingesta_log.
       motivo: data.length === 0 ? 'sin_neumaticos' : null,
     };
+  }
+
+  // ------------------------------------------ vehiculos_inspeccionados
+  async function inspeccionados(
+    b: Record<string, unknown>,
+    c: Contexto,
+    clienteId: number,
+    log: { payload_resumen: Record<string, unknown> },
+  ): Promise<{ response: Response; motivo: string | null }> {
+    const mes = b.mes ?? null;
+    if (mes !== null && (typeof mes !== 'string' || !MES_RE.test(mes))) throw new HttpError(400, 'mes');
+    const entero = (v: unknown, defecto: number, max: number, motivo: string): number => {
+      if (v === undefined || v === null) return defecto;
+      if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > max) throw new HttpError(400, motivo);
+      return v;
+    };
+    const pagina = entero(b.pagina, 1, 100_000, 'pagina');
+    const porPagina = entero(b.por_pagina, POR_PAGINA_DEFECTO, POR_PAGINA_MAX, 'por_pagina');
+    log.payload_resumen = { ...(mes !== null ? { mes } : {}), pagina };
+    // La empresa sale del perfil de la cuenta: el pedido no puede elegirla.
+    const data = await c.deps.db.inspeccionados(clienteId, mes, pagina, porPagina);
+    return { response: respuesta({ code: 200, data }, 200, c.requestId), motivo: null };
   }
 
   // ------------------------------------------------------- guardar_mm
@@ -352,9 +391,12 @@ export function createHandler(deps: Deps, opciones: { newId?: () => string; ahor
     if (idem !== null && !IDEM_KEY_RE.test(idem)) throw new HttpError(400, 'idempotency_key');
     // Opcional: qué distribución de ejes tiene el vehículo (define qué neumático es cada posición). Un valor que no
     // es del catálogo es un error del cliente (400), no algo que se ignore: la numeración de las posiciones dependería de él.
+    // `configuracion` es el mismo dato con los ejes; si vienen los dos, no pueden contradecirse.
     const dist = leerDistribucion(b.distribucion);
-    if (!dist.ok) throw new HttpError(400, 'distribucion');
-    const distribucion = dist.valor;
+    const conf = leerConfiguracion(b.configuracion);
+    if (!dist.ok || !conf.ok) throw new HttpError(400, 'distribucion');
+    if (dist.valor !== null && conf.valor !== null && dist.valor !== conf.valor) throw new HttpError(400, 'distribucion');
+    const distribucion = dist.valor ?? conf.valor;
     // RN-12: un valor inválido es error del cliente (400) siempre. Ausente solo se rechaza si el cliente exige el
     // odómetro (422, sin llamar a la RPC). La RPC lo defiende también (22023): ver la llamada más abajo.
     // Un odómetro menor que el del vehículo no es error aquí: la base lo guarda como sospechoso.

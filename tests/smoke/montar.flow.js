@@ -338,6 +338,13 @@ window.montarFlow = async function(w, d, sleep, fail, log){
   var radioStock = $('input[name="veh-elim-destino"][value="stock"]');
   if(!radioStock.disabled || d.querySelector('input[name="veh-elim-destino"]:checked')) fail('eliminar: con un neumático sin quema el stock se deshabilita y no se elige nada');
   if(!/1 neumático no tiene número de quema/.test(txt('#veh-elim-aviso'))) fail('eliminar: falta el aviso de la quema: ' + txt('#veh-elim-aviso'));
+  // Issue #134: el clic en la opción deshabilitada muestra el motivo en un aviso (antes no pasaba nada).
+  var opStock = radioStock.closest('label');
+  if(w.getComputedStyle(radioStock).pointerEvents !== 'none') fail('eliminar: el radio deshabilitado debe dejar pasar el clic a la etiqueta');
+  $('#toast-msg').textContent = '';
+  opStock.click(); await sleep(100);
+  if(!/no tiene número de quema/.test(txt('#toast-msg'))) fail('eliminar: el clic en la opción deshabilitada no mostró el motivo: ' + txt('#toast-msg'));
+  if(rpcs('vehiculo_eliminar').length) fail('eliminar: el clic en la opción deshabilitada no debe eliminar');
   $('#veh-elim-form').requestSubmit(); await sleep(200);
   if(rpcs('vehiculo_eliminar').length || !/Elegir qué hacer con los neumáticos/.test(txt('#veh-elim-error'))) fail('eliminar: sin elegir destino no debe llegar a la RPC: ' + txt('#veh-elim-error'));
   $('#veh-elim-cancelar').click(); await sleep(100);

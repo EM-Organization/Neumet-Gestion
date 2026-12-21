@@ -80,7 +80,7 @@ export function detalleAlerta(a) {
   return prefijo ? mensaje.slice(prefijo.length).trim() : mensaje;
 }
 
-// Recuadro de Inicio y del detalle: «× N cambiar · ◎ N revisar». Sin silenciadas (tienen plazo y no piden nada hasta vencer).
+// Recuadro de Inicio y del detalle: «× N para cambiar · ◎ N para revisar». Sin silenciadas (tienen plazo y no piden nada hasta vencer).
 // «Cambiar» es el neumático en desgaste límite (tipo `limite` o color rojo de la base); el resto, «revisar».
 export function conteoRecuadro(alertas, ahora = Date.now()) {
   const c = { cambiar: 0, revisar: 0 };
@@ -92,15 +92,15 @@ export function conteoRecuadro(alertas, ahora = Date.now()) {
   return c;
 }
 
-// Partes del recuadro «× N cambiar · ◎ N revisar», cada una con su color y su símbolo: el texto dice lo mismo que el color
-// (RN-20). «Amarillo» es la clase orange, la de PRESENTACION_ALERTA. Una cifra en cero no se muestra: «× 2 cambiar» sin
-// «0 revisar», y el rojo queda para lo que hay que cambiar. Vacío si no hay nada que contar, así el recuadro no aparece.
+// Partes del recuadro «× N para cambiar · ◎ N para revisar», cada una con su color y su símbolo: el texto dice lo mismo que el color
+// (RN-20). «Amarillo» es la clase orange, la de PRESENTACION_ALERTA. Una cifra en cero no se muestra: «× 2 para cambiar» sin
+// «0 para revisar», y el rojo queda para lo que hay que cambiar. Vacío si no hay nada que contar, así el recuadro no aparece.
 export function partesRecuadro(alertas, ahora = Date.now()) {
   const { cambiar, revisar } = conteoRecuadro(alertas, ahora);
   const { simbolo, accion, color } = presentacionAlerta({ tipo: 'limite' });
   const partes = [];
-  if (cambiar) partes.push({ color, simbolo, texto: `${cambiar} ${accion.toLowerCase()}` });
-  if (revisar) partes.push({ color: 'orange', simbolo: SIMBOLO_REVISAR, texto: `${revisar} revisar` });
+  if (cambiar) partes.push({ color, simbolo, texto: `${cambiar} para ${accion.toLowerCase()}` });
+  if (revisar) partes.push({ color: 'orange', simbolo: SIMBOLO_REVISAR, texto: `${revisar} para revisar` });
   return partes;
 }
 

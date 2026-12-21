@@ -139,7 +139,7 @@ function pintar() {
   setHtml($('cambio-destinos'), joinHtml(DESTINOS.map((d, i) => radio('cambio-destino', d.id, d.label, i === 0, 'neumatico-cambiar-resumen'))));
   setHtml($('cambio-origenes'), joinHtml([
     hayCubiertas ? radio('cambio-origen', 'cubierta', 'Cubierta del stock', true, 'neumatico-cambiar-resumen') : '',
-    hayStock ? radio('cambio-origen', 'stock', 'Lote del stock', !hayCubiertas, 'neumatico-cambiar-resumen') : '',
+    hayStock ? radio('cambio-origen', 'stock', 'Stock por cantidad', !hayCubiertas, 'neumatico-cambiar-resumen') : '',
     radio('cambio-origen', 'nuevo', 'Ingresar uno nuevo', !hayStock && !hayCubiertas, 'neumatico-cambiar-resumen')
   ]));
   // Nada viene elegido: ni la cubierta ni el lote. Solo el origen por defecto queda fijado (arriba).

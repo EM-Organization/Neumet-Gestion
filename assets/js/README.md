@@ -53,6 +53,7 @@ views/
   mediciones.js (+ mediciones-camion.js, mediciones-dispositivo.js, mediciones-state.js, report.js)
   stock.js  reportes.js (+ asistente-reportes.js: el campo de preguntas, los reportes listos y la conversación de la misma vista; `reportes.js` lo inicia en `init()`, lo refresca en `load()` y le avisa el cambio de cliente. asistente-bloques.js: plantillas de los bloques de un informe, gráficos SVG incluidos; asistente-informe.js: el informe como archivo HTML o impresión; asistente-memoria.js: modal «Memoria del asistente»; precio-referencia.js: precio de un neumático nuevo, solo perfil global)  neumaticos.js (pestañas Stock | Recauchutado del ítem «Neumáticos»; cada pestaña sigue siendo la vista `stock` / `recauchutado`)
   flota.js (flota con prioridades)  alertas.js (centro de alertas)
+  trabajos.js (trabajos de la semana, inspecciones y coches inspeccionados del mes; textos en domain/trabajos.js)
   empresa-usuarios.js  empresa-umbrales.js (menú Empresa, solo `esAdminEmpresa()`; se registran con `soloEmpresa: true`)
   uso.js (Uso mensual por cliente, solo administración: registra la isla Svelte `uso`; sin vista vieja, con la bandera apagada muestra un aviso estático)
 ```
@@ -142,7 +143,7 @@ tests/smoke/run.sh admin    # arnés headless con supabase simulado (admin y cli
   de carga o al perder la red (`setStatus(false)` / evento `offline`). Nunca «Conectando…».
 - **Copy**: si un texto no ayuda a decidir o actuar, se elimina. Títulos cortos, sin subtítulos de relleno; los vacíos dicen
   qué pasa y, si existe, ofrecen la acción concreta.
-- **Menú del cliente**: Inicio, Vehículos, Neumáticos (pestañas Stock y Recauchutado; el usuario de sucursal solo ve Stock), Alertas, Reportes. Dispositivos es solo de administración (sin ítem para el cliente y rechazada por el router). Se quitan «Mi panel» (duplicaba Inicio),
+- **Menú del cliente**: Inicio, Trabajos (pestañas Esta semana, Inspecciones y Del mes), Vehículos, Neumáticos (pestañas Stock y Recauchutado; el usuario de sucursal solo ve Stock), Alertas, Reportes. Dispositivos es solo de administración (sin ítem para el cliente y rechazada por el router). Se quitan «Mi panel» (duplicaba Inicio),
   «Mi resumen» (la ficha es de administración), «Mediciones» (el detalle por vehículo y el export viven en Vehículos y Reportes)
   y «Estado de la flota» (Inicio y Vehículos cubren la prioridad). El administrador conserva Estado de la flota, Mediciones,
   Clientes (la ficha se abre desde la lista) y Balance bajo «Administración». Mapa completo: `docs/12-mapa-navegacion.md`.

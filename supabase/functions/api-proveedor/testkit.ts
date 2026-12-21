@@ -90,6 +90,7 @@ export function crearEntorno() {
   const llamadas = { guardar: 0, obtener: 0, login: 0 };
   /** Argumentos que recibió cada llamada a `guardar` (para comprobar lo que el handler le pasa a la RPC). */
   const argsGuardar: GuardarArgs[] = [];
+  const argsInspeccionados: { clienteId: number; mes: string | null; pagina: number; porPagina: number }[] = [];
   const estado = { limite: 1_000_000, fallaLog: false, fallaGuardar: false, contadores: new Map<string, number>() };
 
   const deps: Deps = {
@@ -118,9 +119,11 @@ export function crearEntorno() {
       obtener: (clienteId, matricula, numero): Promise<ObtenerRpc> => {
         llamadas.obtener++;
         const mat = matricula.replace(/\s+/g, '').toUpperCase();
-        const v = vehiculos.find((x) =>
-          x.cliente_id === clienteId && ((mat !== '' && x.patente_norm === mat) || (mat === '' && x.numero === numero))
-        );
+        // Con matrícula se busca por matrícula y, si no hay, por número de coche (api_vehiculo_por_identificador).
+        const propios = vehiculos.filter((x) => x.cliente_id === clienteId);
+        const v = mat !== ''
+          ? propios.find((x) => x.patente_norm === mat) ?? propios.find((x) => x.numero === mat)
+          : propios.find((x) => x.numero === numero);
         if (!v) return Promise.resolve({ encontrado: false, matricula: '', numero: '', data: [] });
         const data = neumaticos.filter((n) => n.vehiculo_id === v.id && n.idneumatico !== null)
           .sort((a, b) => a.posicion - b.posicion).map((n) => {
@@ -133,6 +136,7 @@ export function crearEntorno() {
           matricula: v.patente_norm ?? '',
           numero: v.numero ?? '',
           distribucion: v.distribucion ?? '',
+          tipo_ruedas: 10,
           data,
         });
       },
@@ -148,7 +152,8 @@ export function crearEntorno() {
               : { ...prev.resp, replay: true },
           );
         }
-        let v = vehiculos.find((x) => x.cliente_id === a.cliente_id && x.patente_norm === a.patente);
+        let v = vehiculos.find((x) => x.cliente_id === a.cliente_id && x.patente_norm === a.patente) ??
+          vehiculos.find((x) => x.cliente_id === a.cliente_id && x.numero === a.patente);
         // Alta (20261121000000): patente inexistente del cliente + al menos una posición válida
         // (1..16 o 99, sin rechazo y con las tres lecturas) crea el vehículo y los neumáticos.
         const valida = (m: GuardarArgs['montajes'][number]) =>
@@ -259,6 +264,10 @@ export function crearEntorno() {
         idem.set(a.cuenta + '|' + a.clave, { hash: a.hash, resp: out });
         return Promise.resolve(out);
       },
+      inspeccionados: (clienteId, mes, pagina, porPagina) => {
+        argsInspeccionados.push({ clienteId, mes, pagina, porPagina });
+        return Promise.resolve({ mes: mes ?? '2026-12', total_vehiculos: 0, pagina, por_pagina: porPagina, vehiculos: [] });
+      },
       log: (e) => {
         if (estado.fallaLog) return Promise.reject(new Error('log'));
         logs.push(e);
@@ -267,7 +276,7 @@ export function crearEntorno() {
     },
   };
   const handler = createHandler(deps);
-  return { deps, handler, perfilDe: perfiles, vehiculos, neumaticos, mediciones, logs, llamadas, argsGuardar, estado };
+  return { deps, handler, perfilDe: perfiles, vehiculos, neumaticos, mediciones, logs, llamadas, argsGuardar, argsInspeccionados, estado };
 }
 
 const BASE = 'https://x.supabase.co/functions/v1/api-proveedor';
@@ -287,3 +296,4 @@ export function post(
 export const R_LOGIN = '/auth/login';
 export const R_OBT = '/emenube/neumaticos/obtener_montaje';
 export const R_GUA = '/emenube/neumaticos/guardar_montaje_mm';
+export const R_INS = '/emenube/neumaticos/vehiculos_inspeccionados';

@@ -91,8 +91,8 @@ select test.eq('obtener sin neumáticos: encontrado true',
 select test.eq('obtener sin neumáticos: data vacío',
   public.api_obtener_montaje(1, 'TT5800', null)->'data', '[]'::jsonb);
 -- Único campo agregado al contrato: distribucion (20261122000000), vacío si el vehículo no la tiene.
-select test.eq('obtener sin neumáticos: solo el campo distribucion es nuevo',
+select test.eq('obtener sin neumáticos: campos nuevos: distribucion y tipo_ruedas',
   (select string_agg(k, ',' order by k) from jsonb_object_keys(public.api_obtener_montaje(1, 'TT5800', null)) k),
-  'data,distribucion,encontrado,matricula,numero,vehiculo_id');
+  'data,distribucion,encontrado,matricula,numero,tipo_ruedas,vehiculo_id');
 
 rollback;

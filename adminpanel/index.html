@@ -73,6 +73,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
         Inicio
       </button>
+      <button type="button" class="nav-item" data-view="trabajos" data-cliente-only style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/></svg>
+        Trabajos
+      </button>
       <button type="button" class="nav-item" data-view="vehiculos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
         Vehículos
@@ -625,6 +629,7 @@
         <div class="page-header" style="align-items:center">
           <div>
             <div class="page-title">Mediciones</div>
+            <div class="page-subtitle">Se toman en el taller con la aplicación móvil.</div>
           </div>
           <div class="med-tabs">
             <button class="med-tab active" data-mode="vehiculo">Por vehículo</button>
@@ -813,6 +818,61 @@
         <div class="dash-fleet-grid" id="flota-grid"></div>
       </div>
 
+      <!-- TRABAJOS · pestaña Esta semana (roles de la empresa) -->
+      <div class="view" id="view-trabajos">
+        <div class="tabs" role="tablist" aria-label="Trabajos" data-trab-tabs>
+          <button type="button" class="tab" role="tab" id="trab-a-trabajos" data-trab-tab="trabajos" aria-controls="panel-trabajos" aria-selected="true" tabindex="0">Esta semana</button>
+          <button type="button" class="tab" role="tab" id="trab-a-inspecciones" data-trab-tab="inspecciones" aria-controls="panel-trabajos" aria-selected="false" tabindex="-1">Inspecciones</button>
+          <button type="button" class="tab" role="tab" id="trab-a-mes" data-trab-tab="inspeccionados" aria-controls="panel-trabajos" aria-selected="false" tabindex="-1">Del mes</button>
+        </div>
+        <div role="tabpanel" id="panel-trabajos" aria-labelledby="trab-a-trabajos">
+          <div class="page-header">
+            <div><div class="page-title">Trabajos de la semana</div><div class="ficha-sub" id="trab-semana"></div></div>
+          </div>
+          <div class="flota-meta" id="trab-total" role="status"></div>
+          <div id="trab-lista"></div>
+        </div>
+      </div>
+
+      <!-- TRABAJOS · pestaña Inspecciones -->
+      <div class="view" id="view-inspecciones">
+        <div class="tabs" role="tablist" aria-label="Trabajos" data-trab-tabs>
+          <button type="button" class="tab" role="tab" id="trab-b-trabajos" data-trab-tab="trabajos" aria-controls="panel-inspecciones" aria-selected="false" tabindex="-1">Esta semana</button>
+          <button type="button" class="tab" role="tab" id="trab-b-inspecciones" data-trab-tab="inspecciones" aria-controls="panel-inspecciones" aria-selected="true" tabindex="0">Inspecciones</button>
+          <button type="button" class="tab" role="tab" id="trab-b-mes" data-trab-tab="inspeccionados" aria-controls="panel-inspecciones" aria-selected="false" tabindex="-1">Del mes</button>
+        </div>
+        <div role="tabpanel" id="panel-inspecciones" aria-labelledby="trab-b-inspecciones">
+          <div class="page-header">
+            <div><div class="page-title">Inspecciones</div></div>
+            <label class="trab-fecha">Fecha <input type="date" id="insp-fecha"/></label>
+          </div>
+          <div class="flota-meta" id="insp-total" role="status"></div>
+          <div id="insp-lista"></div>
+        </div>
+      </div>
+
+      <!-- TRABAJOS · pestaña Del mes: coches inspeccionados -->
+      <div class="view" id="view-inspeccionados">
+        <div class="tabs" role="tablist" aria-label="Trabajos" data-trab-tabs>
+          <button type="button" class="tab" role="tab" id="trab-c-trabajos" data-trab-tab="trabajos" aria-controls="panel-inspeccionados" aria-selected="false" tabindex="-1">Esta semana</button>
+          <button type="button" class="tab" role="tab" id="trab-c-inspecciones" data-trab-tab="inspecciones" aria-controls="panel-inspeccionados" aria-selected="false" tabindex="-1">Inspecciones</button>
+          <button type="button" class="tab" role="tab" id="trab-c-mes" data-trab-tab="inspeccionados" aria-controls="panel-inspeccionados" aria-selected="true" tabindex="0">Del mes</button>
+        </div>
+        <div role="tabpanel" id="panel-inspeccionados" aria-labelledby="trab-c-mes">
+          <div class="page-header">
+            <div><div class="page-title">Coches inspeccionados</div></div>
+            <label class="trab-fecha">Mes <input type="month" id="mes-mes"/></label>
+          </div>
+          <div class="flota-meta" id="mes-total" role="status"></div>
+          <div class="table-wrap">
+            <table class="trab-tabla">
+              <thead><tr><th scope="col">Coche</th><th scope="col">Sucursal</th><th scope="col">Última inspección</th><th scope="col">Inspecciones</th><th scope="col">Huella mínima</th></tr></thead>
+              <tbody id="mes-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- CENTRO DE ALERTAS -->
       <div class="view" id="view-alertas">
         <div class="page-header">
@@ -822,7 +882,7 @@
           <button class="btn ghost" data-action="loadAlertas">Actualizar</button>
         </div>
         <div class="ficha-sub" id="alert-umbral-aviso" hidden>Los umbrales de las alertas se ajustan en Empresa &gt; Umbrales.</div>
-        <div class="ficha-sub" id="alert-ayuda">Desgaste límite: la huella mínima está bajo el umbral de retiro de la empresa (Empresa &gt; Umbrales).</div>
+        <div class="ficha-sub" id="alert-ayuda">Desgaste límite: la huella mínima está bajo el umbral de retiro de la empresa.</div>
         <div class="alert-chips" id="alert-chips"></div>
         <div class="toolbar">
           <select id="alert-cliente" class="flota-select" data-admin-only aria-label="Cliente"><option value="">Todos los clientes</option></select>
@@ -1088,7 +1148,7 @@
             <input id="cambio-buscar" type="search" placeholder="Quema, marca o modelo" autocomplete="off" spellcheck="false"/></div>
           <div id="cambio-lista" class="mont-lista" role="radiogroup" aria-label="Cubiertas del stock"></div>
         </div>
-        <div id="cambio-stock-wrap" class="field"><label for="cambio-stock">Lote del stock</label>
+        <div id="cambio-stock-wrap" class="field"><label for="cambio-stock">Stock por cantidad</label>
           <select id="cambio-stock" data-change="neumatico-cambiar-resumen"></select></div>
         <div id="cambio-nuevo-wrap">
           <div class="field-row">
