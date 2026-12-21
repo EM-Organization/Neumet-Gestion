@@ -26,7 +26,7 @@ Deno.test('login OK: HTTP 200 exacto, code 200, access_token, sin refresh_token'
   const e = crearEntorno();
   const r = await e.handler(post(R_LOGIN, { email: 'dac@x.cl', clave: 'clave-dac', tipoLogin: 2 }));
   assertEquals(r.status, 200);
-  assertEquals(await j(r), { code: 200, access_token: T });
+  assertEquals(await j(r), { code: 200, access_token: T, odometro_obligatorio: false });
   assertFalse(r.headers.has('access-control-allow-origin'));
   assert(r.headers.get('x-request-id'));
 });
@@ -253,7 +253,7 @@ Deno.test('auxilio con los 4 null: NO se persiste, NO es error, guardado:true', 
 Deno.test('rueda NO auxilio con los 4 null -> guardado:false', async () => {
   const e = crearEntorno();
   const r = await j(await e.handler(post(R_GUA, montaje([{ posicion: 1 }]), { token: T })));
-  assertEquals(r.data.guardados, [{ posicion: 1, guardado: false }]);
+  assertEquals(r.data.guardados, [{ posicion: 1, guardado: false, motivo: 'sin_medicion' }]);
 });
 
 Deno.test('mm3 distinto de mm2 -> guardado:false solo en esa posición; el resto se guarda', async () => {
@@ -269,7 +269,7 @@ Deno.test('mm3 distinto de mm2 -> guardado:false solo en esa posición; el resto
       { token: T },
     )),
   );
-  assertEquals(r.data.guardados, [{ posicion: 1, guardado: false }, { posicion: 2, guardado: true }]);
+  assertEquals(r.data.guardados, [{ posicion: 1, guardado: false, motivo: 'duplicado_distinto' }, { posicion: 2, guardado: true }]);
   assertEquals(e.mediciones.length, antes + 1);
 });
 
@@ -359,7 +359,7 @@ Deno.test('AISLAMIENTO: guardar sobre vehículo de otro cliente == inexistente, 
   const r = await j(
     await e.handler(post(R_GUA, montaje([{ posicion: 3, mm1: 1, mm2: 1, mm3: 1, mm4: 1 }]), { token: T })),
   );
-  assertEquals(r.data.guardados, [{ posicion: 3, guardado: false }]);
+  assertEquals(r.data.guardados, [{ posicion: 3, guardado: false, motivo: 'posicion' }]);
   assertEquals(e.mediciones.length, antes);
 });
 
@@ -498,7 +498,7 @@ Deno.test('coche sin neumáticos: DAC recibe guardado:false por posición (forma
   // Respuesta al contrato: solo posicion y guardado, sin campos nuevos.
   assertEquals(await j(r), {
     code: 200,
-    data: { guardados: [{ posicion: 1, guardado: false }, { posicion: 2, guardado: false }] },
+    data: { guardados: [{ posicion: 1, guardado: false, motivo: 'sin_neumaticos' }, { posicion: 2, guardado: false, motivo: 'sin_neumaticos' }] },
   });
   assertEquals(e.mediciones.length, antes);
   const l = e.logs.at(-1)!;
@@ -539,7 +539,7 @@ Deno.test('coche de otro cliente o inexistente: motivo no_encontrado en el log, 
     const r = await e.handler(
       post(R_GUA, montaje([{ posicion: 1, mm1: 99, mm2: 99, mm3: 99, mm4: 99 }], p), { token: T }),
     );
-    assertEquals(await j(r), { code: 200, data: { guardados: [{ posicion: 1, guardado: false }] } });
+    assertEquals(await j(r), { code: 200, data: { guardados: [{ posicion: 1, guardado: false, motivo: 'vehiculo' }] } });
     assertEquals(e.logs.at(-1)!.motivo, 'no_encontrado');
   }
 });
@@ -597,7 +597,7 @@ Deno.test('dato no medido sigue siendo nulo: una lectura parcial no se convierte
   const r = await j(
     await e.handler(post(R_GUA, montaje([{ posicion: 1, mm1: 9, mm2: null, mm3: null, mm4: 7 }]), { token: T })),
   );
-  assertEquals(r.data.guardados, [{ posicion: 1, guardado: false }]);
+  assertEquals(r.data.guardados, [{ posicion: 1, guardado: false, motivo: 'incompleta' }]);
   assertEquals(e.mediciones.length, antes);
 });
 
@@ -672,7 +672,7 @@ Deno.test('login: si falla el registro del log, el login igual responde 200 con 
   e.estado.fallaLog = true;
   const r = await e.handler(post(R_LOGIN, { email: 'dac@x.cl', clave: 'clave-dac', tipoLogin: 2 }));
   assertEquals(r.status, 200);
-  assertEquals(await j(r), { code: 200, access_token: T });
+  assertEquals(await j(r), { code: 200, access_token: T, odometro_obligatorio: false });
 });
 
 Deno.test('alta: patente nueva con posiciones válidas crea vehículo y neumáticos; la respuesta conserva su forma', async () => {
@@ -691,7 +691,7 @@ Deno.test('alta: patente nueva con posiciones válidas crea vehículo y neumáti
   assertEquals(await j(r), {
     code: 200,
     data: {
-      guardados: [{ posicion: 1, guardado: true }, { posicion: 99, guardado: true }, { posicion: 2, guardado: false }],
+      guardados: [{ posicion: 1, guardado: true }, { posicion: 99, guardado: true }, { posicion: 2, guardado: false, motivo: 'rango' }],
     },
   });
   assertEquals(e.vehiculos.length, nVeh + 1);
@@ -794,7 +794,7 @@ Deno.test('distribución: otra distinta de la del vehículo -> guardado:false en
   const nMed = e.mediciones.length;
   const r = await e.handler(post(R_GUA, { ...montaje([lectura(1)], 'DIST01'), distribucion: '6x4' }, { token: T }));
   assertEquals(r.status, 200);
-  assertEquals(await j(r), { code: 200, data: { guardados: [{ posicion: 1, guardado: false }] } });
+  assertEquals(await j(r), { code: 200, data: { guardados: [{ posicion: 1, guardado: false, motivo: 'distribucion' }] } });
   assertEquals(e.mediciones.length, nMed);
   assertEquals(e.vehiculos.find((v) => v.patente_norm === 'DIST01')!.distribucion, '6x2');
   const l = e.logs.at(-1)!;
@@ -1083,4 +1083,19 @@ pruebaSinErrores('guardar: configuracion contradictoria o mal formada -> 400', a
     assertEquals((await e.handler(post(R_GUA, { ...base, ...extra }, { token: T }))).status, 400, JSON.stringify(extra));
   }
   assertEquals(e.argsGuardar, []);
+});
+
+Deno.test('número de coche de 1 o 2 cifras en patente: se acepta; 2 letras siguen siendo inválidas', async () => {
+  const e = crearEntorno();
+  const enviar = (patente: string) =>
+    e.handler(post(R_GUA, montaje([{ posicion: 1, mm1: 8, mm2: 7, mm3: 7, mm4: 6 }], patente), { token: T }));
+  for (const p of ['7', '42']) assertEquals((await enviar(p)).status, 200, p);
+  assertEquals((await enviar('AB')).status, 400);
+});
+
+Deno.test('login informa si la empresa exige el odómetro', async () => {
+  const e = crearEntorno();
+  e.perfilDe.set(U_DAC, { rol: 'api', cliente_id: 1, cliente_activo: true, odometro_obligatorio_api: true });
+  const r = await e.handler(post(R_LOGIN, { email: 'dac@x.cl', clave: 'clave-dac', tipoLogin: 2 }));
+  assertEquals((await j(r)).odometro_obligatorio, true);
 });

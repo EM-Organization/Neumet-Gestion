@@ -1,8 +1,10 @@
 openapi: 3.1.0
 info:
   title: NEUMET API de proveedor (app de medición)
-  version: 0.3.0-draft
+  version: 0.5.0-draft
   x-cambios:
+    - "0.5.0-draft: el login informa odometro_obligatorio; cada posición no guardada lleva motivo; patente admite un número de coche de 1 o 2 cifras. Todo aditivo."
+    - "0.4.0-draft: nuevo vehiculos_inspeccionados; obtener_montaje agrega configuracion y, por neumático, eje, lado y ubicacion; guardar_montaje_mm acepta configuracion. La búsqueda por patente prueba también el número de coche. Todo aditivo."
     - "0.3.0-draft: si el flag del cliente cambia entre la lectura del perfil y el guardado, la base lo rechaza y la respuesta es 422 con motivo odometro, no un fallo interno. El cuerpo es el mismo {code, message}. El nombre del flag es interno y no forma parte del contrato."
     - "0.2.0-draft: guardar_montaje_mm acepta odometro_km (RN-12). Opcional salvo que el cliente lo exija; ausente con exigencia responde 422. Sin el campo, el contrato de 0.1.0 sigue valiendo."
   license:
@@ -13,7 +15,7 @@ info:
     para las ambigüedades abiertas (§5) y el diseño de seguridad (§4).
     El éxito requiere HTTP 2xx y `code = 200` en el cuerpo (login: HTTP exactamente 200).
 
-    ## Motivos de rechazo por posición (internos, en `ingesta_log`; no viajan en la respuesta)
+    ## Motivos de rechazo por posición (`motivo` junto a `guardado: false`)
 
     | Motivo | Significado / acción esperada |
     |---|---|
@@ -63,6 +65,7 @@ paths:
               schema: { $ref: '#/components/schemas/LoginResponse' }
         '400': { description: Cuerpo inválido }
         '401': { description: Credenciales inválidas }
+        '429': { description: 'Más de 30 intentos por minuto por IP' }
         '5XX': { description: Error de servidor }
   /emenube/neumaticos/obtener_montaje:
     post:
@@ -83,12 +86,21 @@ paths:
               schema: { $ref: '#/components/schemas/ObtenerMontajeResponse' }
         '400': { description: 'JSON inválido o fuera de límites (tamaño, nº de montajes)' }
         '401': { description: Token vencido o inválido }
+        '429': { description: 'Más de 120 solicitudes por minuto por cuenta' }
         '5XX': { description: Error de servidor }
   /emenube/neumaticos/guardar_montaje_mm:
     post:
       summary: Registro de mediciones por posición
       operationId: guardarMontajeMm
       security: [{ bearerAuth: [] }]
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema: { type: string, maxLength: 128 }
+          description: >-
+            Con la misma clave y contenido se repite la respuesta anterior (incluidas las posiciones fallidas) durante 24 h.
+            Sin cabecera se usa el contenido como clave durante 10 minutos. No se guarda la respuesta si no hubo vehículo.
       requestBody:
         required: true
         content:
@@ -98,8 +110,7 @@ paths:
         '200':
           description: |
             Procesado. Fallos por neumático se informan con guardado=false (HTTP 2xx).
-            La respuesta NO incluye el motivo; se registra en `ingesta_log` (ver tabla de motivos
-            en `info.description` y docs/07 Apéndice B). Un coche existente sin neumáticos cargados
+            Cada posición no guardada lleva `motivo` (tabla en `info.description` y docs/07 apéndice B). Un coche existente sin neumáticos cargados
             devuelve guardado=false en todas sus posiciones (motivo interno `sin_neumaticos`).
             Una matrícula inexistente del cliente con al menos una posición válida CREA el vehículo y sus
             neumáticos y guarda las mediciones (docs/07 Apéndice B, «Alta de vehículo»); la respuesta conserva su forma.
@@ -108,6 +119,8 @@ paths:
               schema: { $ref: '#/components/schemas/GuardarMontajeResponse' }
         '400': { description: 'JSON inválido, fuera de límites (tamaño, nº de montajes) o odometro_km inválido (decimal, negativo, texto o fuera de integer). Cuerpo {code: 400, message: "Solicitud inválida"}' }
         '401': { description: Token vencido o inválido }
+        '409': { description: Idempotency-Key reutilizada con otro contenido }
+        '429': { description: 'Más de 120 solicitudes por minuto por cuenta' }
         '422': { description: 'El cliente exige el odómetro y la request no lo trae (también si el flag se activa durante la llamada). Cuerpo {code: 422, message: "Solicitud inválida"}. No se guarda nada; motivo interno odometro.' }
         '5XX': { description: Error de servidor }
   /emenube/neumaticos/vehiculos_inspeccionados:
@@ -140,6 +153,15 @@ components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }
   schemas:
+    Configuracion:
+      type: object
+      description: En la respuesta, codigo y ejes son null si el vehículo no tiene una distribución del catálogo.
+      properties:
+        codigo: { type: [string, 'null'], enum: ['4x2', '6x2', '6x4', '8x2', '8x4', otra, '', null] }
+        ejes:
+          type: [array, 'null']
+          description: De adelante hacia atrás
+          items: { type: string, enum: [simple, doble] }
     LoginRequest:
       type: object
       required: [email, clave, tipoLogin]
@@ -153,10 +175,11 @@ components:
       properties:
         code: { type: integer, enum: [200] }
         access_token: { type: string }
+        odometro_obligatorio: { type: boolean, description: 'true = guardar_montaje_mm sin odometro_km responde 422' }
     ObtenerMontajeRequest:
       type: object
       required: [matricula, numero]
-      description: Exactamente uno de los dos campos con valor; el otro cadena vacía. Mayúsculas.
+      description: Los dos son texto obligatorio (hasta 64 caracteres) y al menos uno con valor. La matrícula que no existe se busca también como número de coche.
       properties:
         matricula: { type: string }
         numero: { type: string }
@@ -172,6 +195,9 @@ components:
         mm2: { type: [number, string, 'null'], description: Centro }
         mm3: { type: [number, string, 'null'], description: Centro (igual a mm2) }
         mm4: { type: [number, string, 'null'], description: Borde externo }
+        eje: { type: [integer, 'null'], description: '1 = delantero. null en el auxilio o sin distribución ni tipo conocido' }
+        lado: { type: [string, 'null'], enum: [izquierdo, derecho, null] }
+        ubicacion: { type: [string, 'null'], enum: [exterior, interior, null], description: null en ejes simples y en el auxilio }
     ObtenerMontajeResponse:
       type: object
       required: [code]
@@ -183,6 +209,8 @@ components:
           type: string
           enum: ['', '4x2', '6x2', '6x4', '8x2', '8x4']
           description: Distribución de neumáticos del vehículo; cadena vacía si no está definida. Ausente si el vehículo no se encontró.
+        configuracion:
+          $ref: '#/components/schemas/Configuracion'
         data:
           type: array
           items: { $ref: '#/components/schemas/Neumatico' }
@@ -200,8 +228,14 @@ components:
       required: [patente, numero, montajes]
       properties:
         configuracion:
-          description: 'Equivale a distribucion. Texto ("6x2") o {codigo, ejes: [simple|doble]} de adelante hacia atrás (docs/07, apéndice D).'
-        patente: { type: string, description: La devuelta por obtener_montaje }
+          description: >-
+            Equivale a distribucion: texto ("6x2") u objeto {codigo, ejes}. Si vienen las dos y difieren, 400. Con código del
+            catálogo, los ejes (si vienen) deben ser los suyos. Con codigo ausente u "otra", se usa el código cuyos ejes
+            coincidan; si ninguno coincide, queda sin informar.
+          oneOf:
+            - { type: [string, 'null'] }
+            - { $ref: '#/components/schemas/Configuracion' }
+        patente: { type: string, description: 'La devuelta por obtener_montaje o el número de coche. Se quitan espacios y pasa a mayúsculas; de 3 a 12 caracteres [A-Z0-9-], o 1 a 2 cifras' }
         numero: { type: string, enum: [''], description: Siempre cadena vacía }
         distribucion:
           type: string
@@ -217,6 +251,7 @@ components:
             Con la misma Idempotency-Key y otro odómetro responde 409.
         montajes:
           type: array
+          minItems: 1
           maxItems: 40
           items: { $ref: '#/components/schemas/Montaje' }
     GuardarMontajeResponse:
@@ -235,3 +270,7 @@ components:
                 properties:
                   posicion: { type: integer }
                   guardado: { type: boolean }
+                  motivo:
+                    type: string
+                    description: Solo con guardado=false
+                    enum: [vehiculo, sin_neumaticos, posicion, sin_medicion, incompleta, rango, duplicado_distinto, distribucion, error]
