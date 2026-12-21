@@ -1,8 +1,9 @@
 openapi: 3.1.0
 info:
   title: NEUMET API de proveedor (app de medición)
-  version: 0.4.0-draft
+  version: 0.5.0-draft
   x-cambios:
+    - "0.5.0-draft: el login informa odometro_obligatorio; cada posición no guardada lleva motivo; patente admite un número de coche de 1 o 2 cifras. Todo aditivo."
     - "0.4.0-draft: nuevo vehiculos_inspeccionados; obtener_montaje agrega configuracion y, por neumático, eje, lado y ubicacion; guardar_montaje_mm acepta configuracion. La búsqueda por patente prueba también el número de coche. Todo aditivo."
     - "0.3.0-draft: si el flag del cliente cambia entre la lectura del perfil y el guardado, la base lo rechaza y la respuesta es 422 con motivo odometro, no un fallo interno. El cuerpo es el mismo {code, message}. El nombre del flag es interno y no forma parte del contrato."
     - "0.2.0-draft: guardar_montaje_mm acepta odometro_km (RN-12). Opcional salvo que el cliente lo exija; ausente con exigencia responde 422. Sin el campo, el contrato de 0.1.0 sigue valiendo."
@@ -14,7 +15,7 @@ info:
     para las ambigüedades abiertas (§5) y el diseño de seguridad (§4).
     El éxito requiere HTTP 2xx y `code = 200` en el cuerpo (login: HTTP exactamente 200).
 
-    ## Motivos de rechazo por posición (internos, en `ingesta_log`; no viajan en la respuesta)
+    ## Motivos de rechazo por posición (`motivo` junto a `guardado: false`)
 
     | Motivo | Significado / acción esperada |
     |---|---|
@@ -109,8 +110,7 @@ paths:
         '200':
           description: |
             Procesado. Fallos por neumático se informan con guardado=false (HTTP 2xx).
-            La respuesta NO incluye el motivo; se registra en `ingesta_log` (ver tabla de motivos
-            en `info.description` y docs/07 Apéndice B). Un coche existente sin neumáticos cargados
+            Cada posición no guardada lleva `motivo` (tabla en `info.description` y docs/07 apéndice B). Un coche existente sin neumáticos cargados
             devuelve guardado=false en todas sus posiciones (motivo interno `sin_neumaticos`).
             Una matrícula inexistente del cliente con al menos una posición válida CREA el vehículo y sus
             neumáticos y guarda las mediciones (docs/07 Apéndice B, «Alta de vehículo»); la respuesta conserva su forma.
@@ -175,6 +175,7 @@ components:
       properties:
         code: { type: integer, enum: [200] }
         access_token: { type: string }
+        odometro_obligatorio: { type: boolean, description: 'true = guardar_montaje_mm sin odometro_km responde 422' }
     ObtenerMontajeRequest:
       type: object
       required: [matricula, numero]
@@ -234,7 +235,7 @@ components:
           oneOf:
             - { type: [string, 'null'] }
             - { $ref: '#/components/schemas/Configuracion' }
-        patente: { type: string, description: 'La devuelta por obtener_montaje o el número de coche. Se quitan espacios y pasa a mayúsculas; debe cumplir ^[A-Z0-9-]{3,12}$' }
+        patente: { type: string, description: 'La devuelta por obtener_montaje o el número de coche. Se quitan espacios y pasa a mayúsculas; de 3 a 12 caracteres [A-Z0-9-], o 1 a 2 cifras' }
         numero: { type: string, enum: [''], description: Siempre cadena vacía }
         distribucion:
           type: string
@@ -269,3 +270,7 @@ components:
                 properties:
                   posicion: { type: integer }
                   guardado: { type: boolean }
+                  motivo:
+                    type: string
+                    description: Solo con guardado=false
+                    enum: [vehiculo, sin_neumaticos, posicion, sin_medicion, incompleta, rango, duplicado_distinto, distribucion, error]

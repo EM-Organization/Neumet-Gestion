@@ -12,7 +12,8 @@ export const MAX_MONTAJES = 40;
 export const MM_MAX = 40;
 export const RATE_CUENTA_POR_MIN = 120;
 export const RATE_LOGIN_IP_POR_MIN = 30;
-const PATENTE_RE = /^[A-Z0-9-]{3,12}$/;
+// La app escribe aquí también el número de coche, que puede tener 1 o 2 cifras; con letras se exigen 3 caracteres.
+const PATENTE_RE = /^(?:[A-Z0-9-]{3,12}|[0-9]{1,2})$/;
 /** Motivos por posición que devuelve api_guardar_montaje (docs/07 §9). */
 const MOTIVOS_POSICION = new Set([
   'vehiculo',
@@ -210,7 +211,16 @@ export function createHandler(deps: Deps, opciones: { newId?: () => string; ahor
     } catch {
       console.warn(JSON.stringify({ level: 'warn', request_id: c.requestId, event: 'log_login_fallido' }));
     }
-    return respuesta({ code: 200, access_token: sesion.access_token }, 200, c.requestId);
+    // Para que la app pida el odómetro antes de medir, en lugar de enterarse con un 422 al guardar.
+    return respuesta(
+      {
+        code: 200,
+        access_token: sesion.access_token,
+        odometro_obligatorio: perfil.odometro_obligatorio_api === true,
+      },
+      200,
+      c.requestId,
+    );
   }
 
   // ------------------------------------------------- endpoints autenticados
@@ -395,7 +405,9 @@ export function createHandler(deps: Deps, opciones: { newId?: () => string; ahor
     const dist = leerDistribucion(b.distribucion);
     const conf = leerConfiguracion(b.configuracion);
     if (!dist.ok || !conf.ok) throw new HttpError(400, 'distribucion');
-    if (dist.valor !== null && conf.valor !== null && dist.valor !== conf.valor) throw new HttpError(400, 'distribucion');
+    if (dist.valor !== null && conf.valor !== null && dist.valor !== conf.valor) {
+      throw new HttpError(400, 'distribucion');
+    }
     const distribucion = dist.valor ?? conf.valor;
     // RN-12: un valor inválido es error del cliente (400) siempre. Ausente solo se rechaza si el cliente exige el
     // odómetro (422, sin llamar a la RPC). La RPC lo defiende también (22023): ver la llamada más abajo.
@@ -487,7 +499,13 @@ export function createHandler(deps: Deps, opciones: { newId?: () => string; ahor
     }
     if (r.resultados.length !== items.length) throw new Error('resultado_inconsistente');
     log.vehiculo_id = r.vehiculo_id ?? null;
-    const guardados = items.map((it, i) => ({ posicion: it.posicion, guardado: r.resultados[i].guardado === true }));
+    // `motivo` solo acompaña a un fallo y solo con el vocabulario cerrado: nunca sale texto de la base ni del pedido.
+    const guardados = items.map((it, i) => {
+      const x = r.resultados[i];
+      if (x.guardado === true) return { posicion: it.posicion, guardado: true };
+      const motivo = typeof x.motivo === 'string' && MOTIVOS_POSICION.has(x.motivo) ? x.motivo : 'error';
+      return { posicion: it.posicion, guardado: false, motivo };
+    });
     log.n_guardados = guardados.filter((g) => g.guardado).length;
     log.n_fallidos = guardados.length - log.n_guardados;
     // Recuento de motivos por posición (solo vocabulario cerrado de la RPC; nunca texto del cliente).
@@ -505,7 +523,7 @@ export function createHandler(deps: Deps, opciones: { newId?: () => string; ahor
       ...(alta ? { vehiculo_creado: true, neumaticos_creados: r.neumaticos_creados ?? 0 } : {}),
       ...(Object.keys(motivos).length > 0 ? { motivos } : {}),
     };
-    // Motivo agregado para el admin. La respuesta a DAC no lo lleva: conserva {posicion, guardado}.
+    // Motivo agregado para el admin.
     const todasSinNeumaticos = r.resultados.length > 0 && r.resultados.every((x) => x.motivo === 'sin_neumaticos');
     return {
       response: respuesta({ code: 200, data: { guardados } }, 200, c.requestId),

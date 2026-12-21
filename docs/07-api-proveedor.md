@@ -281,3 +281,12 @@ La cuenta `api` no tiene acceso a `costos_neumatico`, `v_costo_cubierta` ni `cpk
 
 **Despliegue:** migraciones `20261221000000` y `20261221010000`, después la función `api-proveedor`, después el front.
 
+
+## Apéndice E · Pedidos de la app de medición (2026-12-21)
+
+Cambios aditivos, sin migración; reemplazan lo que dicen antes los apéndices sobre estos puntos.
+
+- **Login:** la respuesta suma `odometro_obligatorio` (booleano), para pedir el odómetro antes de medir.
+- **`guardar_montaje_mm`:** cada posición con `guardado: false` lleva `motivo`, del vocabulario cerrado del apéndice B. Un valor fuera de la lista sale como `error`. `vehiculo` no distingue inexistente de ajeno.
+- **Número de coche corto:** `patente` admite también 1 o 2 cifras. Como con cualquier identificador nuevo, si no existe y hay una posición válida, el vehículo se crea.
+- **Reintentos:** con la misma `Idempotency-Key` y contenido se repite la respuesta (24 h; sin cabecera, 10 minutos por contenido). Los errores 4xx y 5xx no se guardan.
