@@ -429,9 +429,17 @@ function seccionEventos(pos, fila) {
   return html`<ul class="vd-eventos">${ev.map(e => html`<li><strong>${fmtFecha(e.created_at)}</strong> · ${TIPO_LABEL[e.tipo] || e.tipo}${!nulo(e.odometro_km) ? html` · ${fmtNum(e.odometro_km)} km` : ''}${e.motivo_codigo ? html` · Motivo: ${etiquetaMotivo(datos.catalogoMotivos, e.motivo_codigo, e.motivo_texto)}` : ''}${e.notas ? html` · ${e.notas}` : ''}</li>`)}</ul>`;
 }
 
+// Qué hay en el destino de una rotación: sin esto el operario elige a ciegas entre nombres de posición.
+function montada(fila) {
+  if (!fila) return 'vacía';
+  const mm = huellaMinima(fila);
+  const quema = nulo(fila.neumatico_id) ? null : datos.neumPorId.get(fila.neumatico_id)?.numero_quema;
+  return [quema ? `quema ${quema}` : '', nulo(mm) ? 'sin medir' : `${fmtNum(mm, 1)} mm`].filter(Boolean).join(', ');
+}
+
 // RN-08: bajo el límite de retiro (menos de 3 mm en una huella) la cubierta se retira ya y NO se rota a otro eje.
 // Por eso no se ofrece «Rotar» ni se muestra el destino; el retiro sigue en un clic, como antes.
-// El pie solo tiene botones. Bajo retiro, «Retirar» es el primario.
+// El pie solo tiene botones, siempre en el mismo orden (no se mueven bajo el dedo); bajo retiro, «Retirar» es el primario.
 function acciones(pos, bajoRetiro = false) {
   if (!puedeOperar()) return '';
   const args = JSON.stringify([vehiculoId, pos]);
@@ -439,14 +447,14 @@ function acciones(pos, bajoRetiro = false) {
   // El tercer argumento solo fija el destino por defecto del diálogo (Baja en desgaste límite); el operario puede cambiarlo.
   const argsRetirar = JSON.stringify([vehiculoId, pos, bajoRetiro]);
   const retirar = html`<button type="button" class="btn${bajoRetiro ? ' primary' : ''}" data-action="neumatico-retirar" data-vehiculo-id="${vehiculoId}" data-posicion="${pos}" data-args="${argsRetirar}">Retirar neumático</button>`;
-  if (bajoRetiro) return html`<div class="vd-pie"><div class="vd-p-acciones">${retirar}${cambiar}</div></div>`;
+  if (bajoRetiro) return html`<div class="vd-pie"><div class="vd-p-acciones">${cambiar}${retirar}</div></div>`;
   // Rotar abre el diálogo (motivo y odómetro). El botón lleva data-args='[vehiculoId, posA, posB]', que se actualiza al elegir el destino.
   // «En disco» (valor DESTINO_DISCO) rota la cubierta en su misma posición; el auxilio (99) no se rota en disco (RN-15).
   const destinos = [...datos.layout.ruedas, ...datos.layout.auxilios].filter(r => r.posicion !== pos);
   const enDisco = Number(pos) !== POSICION_AUXILIO ? html`<option value="${DESTINO_DISCO}">En disco (misma posición)</option>` : '';
   const rotar = html`<div class="vd-rotar">
     <label for="vd-rotar-destino">Rotar con la posición</label>
-    <select id="vd-rotar-destino" class="select-filter"><option value="">Elegir posición…</option>${enDisco}${destinos.map(r => html`<option value="${r.posicion}">${nombrePos(r.posicion, tipoLayout(datos.veh))}</option>`)}</select>
+    <select id="vd-rotar-destino" class="select-filter"><option value="">Elegir posición…</option>${enDisco}${destinos.map(r => html`<option value="${r.posicion}">${nombrePos(r.posicion, tipoLayout(datos.veh))} · ${montada(datos.porPos.get(r.posicion))}</option>`)}</select>
     <button type="button" class="btn" id="vd-rotar-btn" data-action="neumatico-rotar-pos" data-vehiculo-id="${vehiculoId}" data-posicion="${pos}" data-destino="" data-args="${JSON.stringify([vehiculoId, pos, null])}">Rotar</button></div>`;
   return html`<div class="vd-pie"><div class="vd-p-acciones">${cambiar}${retirar}</div>${rotar}</div>`;
 }

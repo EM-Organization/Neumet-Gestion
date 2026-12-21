@@ -121,14 +121,9 @@
   - Neumáticos: «Enviar a recauchutar» en cubiertas nuevas, «Sin dato» doble y «Lotes anteriores» siempre abierto.
   - Reportes: «0 km» sin dato y ▲ para «Muestra baja». «Montar cubierta nueva»: 9 campos con el resumen cortado. Mediciones: la leyenda fija de `index.html` no usa los colores de estado.
   - Smoke `cliente` (Stock, menú «Más» con teclado): falló una vez en local; el CI del PR 164 pasó.
-- Auditoría de UX del 27/11, P2 sin resolver (panel local con datos simulados):
-  - Rotar: el botón no es primario, los destinos no muestran el código de posición ni la cubierta montada, el motivo no tiene valor inicial y desde la ficha son 7 clics.
-  - Ficha: «Retirar» y «Cambiar» intercambian lugar según el estado de la rueda; a 720 px se corta el tercer eje; «Desgaste límite» y «1 cambiar» repiten lo mismo.
-  - Inicio: «× 1 cambiar» no se entiende; 2 vehículos en atención frente a «alertas abiertas (1)»; «1 más.» no se puede pulsar; «Desgaste alto» frente a «Desgaste acelerado»; «Últimas mediciones» densa y con nota difícil.
-  - Mediciones a revisar: tres botones por fila sin acción principal y valores en mm sin nombre de zona.
-  - Stock: ocho columnas, «Enviar a recauchutar» también en cubiertas nuevas y «Sin dato» repetido.
-  - El panel no explica que las mediciones se toman con la aplicación móvil.
-- Auditoría de UX del 27/11, P3 sin resolver: «Muestra baja» con el símbolo de «Poco desgaste»; Alertas con dos ayudas al mismo lugar y contadores en cero; Sucursales con «Guardar nombre» y «Eliminar» visibles en cada fila; textos «36,7 semanas», «Bloquear de nuevo» y «Lote del stock».
+- Auditoría de UX del 27/11 (P2 y P3) e issue #134: resueltos en `dev`, sin desplegar (solo front, sin migración). Sin cambios de clics en las tareas frecuentes (cambiar, rotar, retirar, montar).
+  - Quedan como están por decisión previa: «Rotar» no es primario (lo es «Cambiar neumático»), el motivo de rotación no viene elegido (RN-14) y por eso rotar desde la ficha sigue en los mismos clics; los destinos no muestran el código de posición (docs/14: el número va en el diagrama).
+  - Queda sin hacer: Stock sigue con sus columnas; a 1280x720 el diagrama entra entero pero más chico.
 - Rediseño de Reportes y Umbrales (`fix/ux-reportes-umbrales`, solo front, sin migración): el asistente es el bloque principal de Reportes y las exportaciones quedan debajo (tabla de costo por km tras «Ver tabla»: 1 clic más); Umbrales muestra todos los ajustes con escala de estados y barra de guardado fija (1 clic menos para un ajuste secundario). Verificado en Chrome con datos simulados.
 - Correcciones P1 de la auditoría (PR 165), ajustes menores (no bloquean):
   - `core/nav.js`: el Esc que cierra la barra lateral en pantallas angostas no llama a `preventDefault` y cierra también el panel de rueda.

@@ -3,10 +3,11 @@ import { fmtNum } from './formato.js';
 
 const nulo = v => v === null || v === undefined;
 
-// Plazo en semanas con concordancia: «en 1 semana», «en unas 2 semanas», «en unas 2,5 semanas». Se redondea a un decimal;
+// Plazo en semanas con concordancia: «en 1 semana», «en unas 2 semanas», «en unas 2,5 semanas». Se redondea a un decimal (entero desde 10);
 // si el resultado es entero se escribe sin decimal («2», no «2,0»).
 export function textoSemanas(semanas) {
-  const r = Math.round(semanas * 10) / 10;
+  // De 10 en adelante el decimal es ruido («36,7 semanas» aparenta una precisión que la proyección no tiene).
+  const r = semanas >= 10 ? Math.round(semanas) : Math.round(semanas * 10) / 10;
   if (r < 1) return 'en menos de 1 semana'; // «en unas 0 semanas» o «0,4 semanas» no se leen bien
   if (r === 1) return 'en 1 semana';
   if (Number.isInteger(r)) return `en unas ${fmtNum(r)} semanas`;

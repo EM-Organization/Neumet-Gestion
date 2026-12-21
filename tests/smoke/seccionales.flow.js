@@ -194,6 +194,11 @@ window.sucursalesClienteFlow = async function(w, d, sleep, fail, log){
   if (fx.rpcs.filter(function(r){ return r.name === 'sucursal_renombrar'; }).length !== nRen0 + 1) fail('sucursales: tres Enter seguidos llamaron más de una vez a sucursal_renombrar');
 
   // Renombrar con el botón
+  var guardar1 = $('#suc-lista tr[data-sucursal="1"] [data-action="sucursalRenombrar"]'), win1 = guardar1.ownerDocument.defaultView;
+  if(win1.getComputedStyle(guardar1).visibility !== 'hidden') fail('sucursales: «Guardar nombre» no debe verse sin cambios');
+  $('#suc-n-1').value = 'Montevideo Norte'; $('#suc-n-1').dispatchEvent(new win1.Event('input', {bubbles: true}));
+  // Se mira el atributo: el navegador sin ventana no avanza la transición de .btn y el estilo calculado queda atrasado.
+  if(guardar1.hidden) fail('sucursales: al escribir debe aparecer «Guardar nombre»');
   $('#suc-n-1').value = 'Montevideo Centro'; $('#suc-lista tr[data-sucursal="1"] [data-action="sucursalRenombrar"]').click(); await sleep(400);
   if (!fx.rpcs.some(function(r){ return r.name === 'sucursal_renombrar' && r.args.p_sucursal_id === 1 && r.args.p_nombre === 'Montevideo Centro'; })) fail('sucursales: renombrar incorrecto');
   if (d.activeElement !== $('#suc-n-1')) fail('sucursales: tras renombrar el foco debe volver al nombre, está en ' + (d.activeElement && (d.activeElement.id || d.activeElement.tagName)));

@@ -99,7 +99,7 @@ window.flotaFlow = async function(w, d, sleep, fail, log){
   if(!nav('inicio')) return;
   await sleep(700);
   var inicioTxt = $('#inicio-contenido').textContent.replace(/\s+/g, ' ');
-  if(!/× 3 cambiar/.test(inicioTxt) || /0 revisar/.test(inicioTxt)) fail('inicio (flota): el recuadro debe ser «× 3 cambiar», sin «0 revisar» (la silenciada no cuenta): ' + inicioTxt.slice(0, 200));
+  if(!/× 3 para cambiar/.test(inicioTxt) || /0 para revisar/.test(inicioTxt)) fail('inicio (flota): el recuadro debe ser «× 3 para cambiar», sin «0 para revisar» (la silenciada no cuenta): ' + inicioTxt.slice(0, 200));
   // El texto cuenta alertas de cualquier tipo: un swap o un «Pasar atrás» no son desgaste límite (sinReconocer).
   if(/de desgaste límite sin reconocer/.test(inicioTxt)) fail('inicio (flota): el texto dice «de desgaste límite» y cuenta alertas de cualquier tipo: ' + inicioTxt.slice(0, 200));
   if(!/Ver alertas abiertas \(2\)/.test(inicioTxt)) fail('inicio (flota): falta el enlace «Ver alertas abiertas (2)»: ' + inicioTxt.slice(0, 200));

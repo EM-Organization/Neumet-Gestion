@@ -120,7 +120,7 @@ function renderCpk() {
     ? `${f.clave} · ${nombresClientes.get(String(raw.cliente_id)) || ''}` : f.clave);
   const cuerpo = joinHtml(filas.map((f, i) => html`<tr>
     <td data-label="${CPK_GRUPO_LABEL[cpkGrupo]}">${etiqueta(f, cpkRows[i])}</td>
-    <td data-label="Neumáticos"><span class="rep-cpk-celda"><span class="mono-cell">${fmtNum(f.n)}</span>${f.muestraBaja ? html` <span class="rep-cpk-muestra" title="Menos de ${MUESTRA_MINIMA} neumáticos">▲ Muestra baja</span>` : ''}${f.sinKm ? html`<span class="rep-cpk-sub">${fmtNum(f.sinKm)} sin km confiables</span>` : ''}</span></td>
+    <td data-label="Neumáticos"><span class="rep-cpk-celda"><span class="mono-cell">${fmtNum(f.n)}</span>${f.muestraBaja ? html` <span class="rep-cpk-muestra" title="Menos de ${MUESTRA_MINIMA} neumáticos">◌ Muestra baja</span>` : ''}${f.sinKm ? html`<span class="rep-cpk-sub">${fmtNum(f.sinKm)} sin km confiables</span>` : ''}</span></td>
     <td class="mono-cell" data-label="Km">${fmtNum(f.km)} km</td>
     <td class="mono-cell" data-label="Costo">${fmtMonto(f.costo, f.moneda)}</td>
     <td class="mono-cell" data-label="Costo por km">${f.textoCpk}</td></tr>`));

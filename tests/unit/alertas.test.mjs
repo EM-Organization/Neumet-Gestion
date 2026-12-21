@@ -159,23 +159,23 @@ describe('recuadro «cambiar» y «revisar»', () => {
       { tipo: 'direccion_aviso', estado: 'abierta' },
       { tipo: 'swap', estado: 'abierta', silenciada_hasta: '2026-06-12T00:00:00Z' },
     ], AHORA), [
-      { color: 'red', simbolo: '×', texto: '2 cambiar' },
-      { color: 'orange', simbolo: '◎', texto: '2 revisar' },
+      { color: 'red', simbolo: '×', texto: '2 para cambiar' },
+      { color: 'orange', simbolo: '◎', texto: '2 para revisar' },
     ]);
   });
   test('partesRecuadro no muestra las cifras en cero', () => {
     assert.deepEqual(partesRecuadro([{ tipo: 'limite' }, { tipo: 'limite' }], AHORA), [
-      { color: 'red', simbolo: '×', texto: '2 cambiar' },
+      { color: 'red', simbolo: '×', texto: '2 para cambiar' },
     ]);
     assert.deepEqual(partesRecuadro([{ tipo: 'irregular' }], AHORA), [
-      { color: 'orange', simbolo: '◎', texto: '1 revisar' },
+      { color: 'orange', simbolo: '◎', texto: '1 para revisar' },
     ]);
     assert.deepEqual(partesRecuadro([{ tipo: 'limite' }], AHORA), [
-      { color: 'red', simbolo: '×', texto: '1 cambiar' },
+      { color: 'red', simbolo: '×', texto: '1 para cambiar' },
     ]);
     assert.deepEqual(partesRecuadro([{ tipo: 'limite' }, { tipo: 'swap' }, { tipo: 'swap' }, { tipo: 'swap' }], AHORA), [
-      { color: 'red', simbolo: '×', texto: '1 cambiar' },
-      { color: 'orange', simbolo: '◎', texto: '3 revisar' },
+      { color: 'red', simbolo: '×', texto: '1 para cambiar' },
+      { color: 'orange', simbolo: '◎', texto: '3 para revisar' },
     ]);
   });
   test('tiempoRelativo: minutos, horas, días; sin fecha, «–»', () => {

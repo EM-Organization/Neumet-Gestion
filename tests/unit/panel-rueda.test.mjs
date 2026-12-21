@@ -15,7 +15,7 @@ describe('avisoPanel: un solo aviso por rueda, por prioridad', () => {
   });
   test('sin desgaste acelerado, la proyección a límite es el aviso', () => {
     assert.deepEqual(avisoPanel({ bajoRetiro: false, razonBandera: null, semanasRetiro: 12.345 }),
-      { titulo: null, texto: 'Llega a desgaste límite en unas 12,3 semanas', proyeccion: null });
+      { titulo: null, texto: 'Llega a desgaste límite en unas 12 semanas', proyeccion: null });
   });
   test('sin nada que decir (sin proyección ni acelerado), null', () => {
     assert.equal(avisoPanel({ bajoRetiro: false, razonBandera: null, semanasRetiro: null }), null);
@@ -37,7 +37,10 @@ describe('textoSemanas: concordancia y decimales', () => {
   });
   test('con decimal, un decimal y plural', () => {
     assert.equal(textoSemanas(2.5), 'en unas 2,5 semanas');
-    assert.equal(textoSemanas(12.345), 'en unas 12,3 semanas');
+    assert.equal(textoSemanas(9.34), 'en unas 9,3 semanas');
+  });
+  test('desde 10 semanas, sin decimal', () => {
+    assert.equal(textoSemanas(36.7), 'en unas 37 semanas');
   });
   test('menos de una semana (incluido 0) no dice «0 semanas»', () => {
     assert.equal(textoSemanas(0), 'en menos de 1 semana');

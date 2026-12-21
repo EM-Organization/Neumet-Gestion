@@ -101,14 +101,17 @@ function bloqueResumen(rs, ult) {
   </section>`;
 }
 
+// Lo que no entra en la lista se puede abrir: un «1 más» sin enlace dejaba al operario sin camino.
+const masVehiculos = (n, uno = 'vehículo', varios = 'vehículos') => html`<button type="button" class="inicio-enlace" data-action="irA" data-args='["vehiculos"]'>${plural(n, `${uno} más`, `${varios} más`)}: ver Vehículos ›</button>`;
+
 function bloqueAtencion(at, alertas, porVeh) {
   const abiertas = sinReconocer(alertas);
   const recuadro = partesRecuadro(alertas).map((p, i) => html`${i ? ' · ' : ''}${chip(p.color, p.texto, p.simbolo)}`);
   return html`<section class="inicio-card" aria-labelledby="inicio-h-atencion">
     <h3 id="inicio-h-atencion" class="inicio-h">Requieren atención</h3>
-    ${recuadro.length ? html`<p class="inicio-linea">${recuadro}</p>` : ''}
+    ${recuadro.length ? html`<p class="inicio-linea">Alertas: ${recuadro}</p>` : ''}
     ${at.items.length
-      ? html`<ul class="inicio-lista">${joinHtml(at.items.map(v => filaAtencion(v, porVeh)))}</ul>${at.total > at.items.length ? html`<p class="inicio-meta">${at.total - at.items.length} más en Alertas.</p>` : ''}`
+      ? html`<ul class="inicio-lista">${joinHtml(at.items.map(v => filaAtencion(v, porVeh)))}</ul>${at.total > at.items.length ? masVehiculos(at.total - at.items.length) : ''}`
       : estadoVacio('Ningún vehículo requiere atención.')}
     <button type="button" class="inicio-enlace" data-action="alertasVerAbiertas">Ver alertas abiertas (${fmtNum(abiertas)}) ›</button>
   </section>`;
@@ -118,7 +121,7 @@ function bloqueProximos(px, porVeh) {
   return html`<section class="inicio-card" aria-labelledby="inicio-h-proximos">
     <h3 id="inicio-h-proximos" class="inicio-h">Próximos cambios</h3>
     ${px.items.length
-      ? html`<ul class="inicio-lista">${joinHtml(px.items.map(p => filaProximo(p, porVeh)))}</ul>${px.total > px.items.length ? html`<p class="inicio-meta">${px.total - px.items.length} más.</p>` : ''}`
+      ? html`<ul class="inicio-lista">${joinHtml(px.items.map(p => filaProximo(p, porVeh)))}</ul>${px.total > px.items.length ? masVehiculos(px.total - px.items.length, 'neumático', 'neumáticos') : ''}`
       : estadoVacio('Ningún neumático cerca del desgaste límite.')}
   </section>`;
 }
@@ -141,11 +144,11 @@ const textoPeorCambio = (p, tipo) => [
   p.comparativa ? `${textoDif(p.comparativa.dif)} mm` : 'Sin medición previa',
 ].join(' · ');
 
-// Desgaste alto escrito, nunca solo con color: en la misma rueda del peor cambio basta la marca; en otra, se nombra con su caída.
+// Caída alta (no «desgaste acelerado», que es otra cosa) escrita, nunca solo con color: en la misma rueda del peor cambio basta la marca; en otra, se nombra con su caída.
 function textoAlto(a, peor, tipo) {
   const mas = n => `${n} ${n === 1 ? 'rueda' : 'ruedas'} más`;
-  if (peor && a.posicion === peor.posicion) return `Desgaste alto${a.otras ? `, también en ${mas(a.otras)}` : ''}`;
-  return `Desgaste alto en ${nombrePosicion(a.posicion, tipo)} (${textoDif(-a.caida)} mm)${a.otras ? ` y ${mas(a.otras)}` : ''}`;
+  if (peor && a.posicion === peor.posicion) return `Caída alta${a.otras ? `, también en ${mas(a.otras)}` : ''}`;
+  return `Caída alta en ${nombrePosicion(a.posicion, tipo)} (${textoDif(-a.caida)} mm)${a.otras ? ` y ${mas(a.otras)}` : ''}`;
 }
 
 function filaMedida(v, porVeh) {
@@ -180,7 +183,7 @@ function bloqueUltimas(ultimas, porVeh) {
     <h3 id="inicio-h-ultimas" class="inicio-h">Últimas mediciones</h3>
     ${ultimas === null ? estadoError('', 'loadInicio')
       : lista.length ? html`<ul class="inicio-lista">${joinHtml(lista.map(v => filaMedida(v, porVeh)))}</ul>
-        <p class="inicio-meta">Peor cambio de cada vehículo frente a su medición anterior, en mm de promedio (informativo).</p>`
+        <p class="inicio-meta">De cada vehículo, la rueda que más cambió desde la medición anterior. Valores en mm de promedio (informativo).</p>`
       : vacioFiltrado('Sin mediciones registradas')}
   </section>`;
 }
@@ -212,7 +215,7 @@ function estadoSinFlota({ vehiculosTotal = 0 }, estado) {
   }
   if (filtroSucursal && !vehiculosTotal) return vacioFiltrado('Sin mediciones registradas');
   return estadoVacio(vehiculosTotal ? `${plural(vehiculosTotal, 'vehículo registrado', 'vehículos registrados')}, sin mediciones` : 'Sin mediciones registradas',
-    'El estado de los neumáticos se muestra desde la primera medición.',
+    'El estado de los neumáticos se muestra desde la primera medición, que se toma con la aplicación móvil.',
     cliente ? null : { label: 'Ver dispositivos', action: 'irA', args: ['dispositivos'], primaria: true });
 }
 
