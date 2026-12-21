@@ -1109,3 +1109,20 @@
 #emp-moneda-form .field { max-width:240px; }
 .umb-barra .login-error { flex:1; margin:0; }
 @media (max-width: 900px) { .umb-estados, .umb-grupos { grid-template-columns:1fr; } .umb-escala { flex-wrap:wrap; } }
+
+/* Trabajos de la semana e inspecciones */
+.trab-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-top: 12px; }
+.trab-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.trab-titulo { font-size: var(--t-texto); font-weight: 700; margin: 0; }
+.trab-titulo .alert-veh { font-size: var(--t-texto); }
+.trab-acciones { list-style: none; margin: 8px 0 0; padding: 0; }
+.trab-acciones li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 0; }
+.trab-pos { font: inherit; color: var(--accent-dark); background: none; border: 0; padding: 0; min-height: 32px; cursor: pointer; text-decoration: underline; }
+.trab-dato { color: var(--text-secondary); }
+.trab-revisada { opacity: .75; }
+.trab-marca { display: flex; align-items: center; gap: 8px; }
+.trab-card summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; margin-top: 6px; }
+.trab-tabla { width: 100%; }
+.trab-fecha { display: flex; align-items: center; gap: 8px; }
+.trab-fecha input { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+@media (max-width: 760px) { .trab-pos { min-height: 44px; } }

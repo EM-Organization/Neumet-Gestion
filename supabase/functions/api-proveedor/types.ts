@@ -70,12 +70,22 @@ export interface ObtenerRpc {
   numero: string;
   /** Distribución del vehículo; '' si no está definida. Ausente si no se encontró el vehículo. */
   distribucion?: string;
+  /** 10 o 16: define el dibujo (y la numeración) de un vehículo sin distribución. */
+  tipo_ruedas?: number;
   data: (Partial<FilaBd> & {
     idneumatico: string | null;
     codigo: string | null;
     posicion: number;
     auxilio: boolean;
   })[];
+}
+
+export interface InspeccionadosRpc {
+  mes: string;
+  total_vehiculos: number;
+  pagina: number;
+  por_pagina: number;
+  vehiculos: Record<string, unknown>[];
 }
 
 export interface LogEntrada {
@@ -106,6 +116,8 @@ export interface Deps {
     rateLimit(cuenta: string, max: number): Promise<boolean>;
     obtener(clienteId: number, matricula: string, numero: string): Promise<ObtenerRpc>;
     guardar(args: GuardarArgs): Promise<GuardarRpc>;
+    /** mes null = el mes en curso (hora local de la empresa). */
+    inspeccionados(clienteId: number, mes: string | null, pagina: number, porPagina: number): Promise<InspeccionadosRpc>;
     log(entrada: LogEntrada): Promise<void>;
   };
 }

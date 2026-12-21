@@ -24,6 +24,7 @@ import * as seccionalesAdmin from './views/seccionales-admin.js';
 import * as sucursalesView from './views/sucursales.js';
 import * as flota from './views/flota.js';
 import * as alertas from './views/alertas.js';
+import * as trabajos from './views/trabajos.js';
 import * as cicloVida from './views/ciclo-vida.js';
 import * as cambioNeumatico from './views/cambio-neumatico.js';
 import * as montarNeumatico from './views/montar-neumatico.js';
@@ -45,7 +46,7 @@ initModales();
 initConexion();
 initBuscador();
 initMenuMas();
-[inicio,clientes,balance,vehiculos,vehiculoDetalle,dispositivos,mediciones,stock,reportes,cicloVida,cambioNeumatico,montarNeumatico,eliminarVehiculo,cambiarDistribucion,calidad,costos,recauchutado,neumaticos,flota,alertas,ficha,seccionalesAdmin,sucursalesView,empresaUsuarios,empresaUmbrales,islaHumo,uso].forEach(v=>v.init());
+[inicio,clientes,balance,vehiculos,vehiculoDetalle,dispositivos,mediciones,stock,reportes,cicloVida,cambioNeumatico,montarNeumatico,eliminarVehiculo,cambiarDistribucion,calidad,costos,recauchutado,neumaticos,flota,alertas,trabajos,ficha,seccionalesAdmin,sucursalesView,empresaUsuarios,empresaUmbrales,islaHumo,uso].forEach(v=>v.init());
 onLogin(({ user }) => {
   if (iniciarHistorial(user.id)) return; // recarga: sigue en la pantalla en la que estaba
   const { vehiculo, pos } = leerUrl();

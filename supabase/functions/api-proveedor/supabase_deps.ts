@@ -1,7 +1,7 @@
 // Implementación de producción de `Deps` con fetch directo a Auth y PostgREST
 // (sin dependencias externas). Las RPC y tablas se usan con service_role; el
 // login usa la anon/publishable key.
-import { type Deps, ErrorRpc, type GuardarArgs, type GuardarRpc, type LogEntrada, type ObtenerRpc, type PerfilApi } from './types.ts';
+import { type Deps, ErrorRpc, type GuardarArgs, type GuardarRpc, type InspeccionadosRpc, type LogEntrada, type ObtenerRpc, type PerfilApi } from './types.ts';
 
 export interface Config {
   url: string;
@@ -123,6 +123,13 @@ export function crearDeps(cfg: Config, f: typeof fetch = fetch): Deps {
           ...(a.distribucion !== null ? { p_distribucion: a.distribucion } : {}),
           // Igual que la distribución: sin odómetro la llamada es la de antes (no depende del orden de despliegue).
           ...(a.odometro_km !== null ? { p_odometro_km: a.odometro_km } : {}),
+        }),
+      inspeccionados: (clienteId, mes, pagina, porPagina) =>
+        rpc<InspeccionadosRpc>('vehiculos_inspeccionados', {
+          p_cliente_id: clienteId,
+          p_mes: mes,
+          p_pagina: pagina,
+          p_por_pagina: porPagina,
         }),
       async log(e: LogEntrada) {
         const r = await f(`${cfg.url}/rest/v1/ingesta_log`, {

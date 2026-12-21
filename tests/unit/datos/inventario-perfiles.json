@@ -36,13 +36,13 @@
  },
  {
   "archivo": "supabase/functions/api-proveedor/testkit.ts",
-  "linea": 112,
+  "linea": 113,
   "texto": "getPerfil: (id) => Promise.resolve(perfiles.get(id) ?? null),"
  },
  {
   "archivo": "supabase/functions/api-proveedor/testkit.ts",
-  "linea": 270,
-  "texto": "return { deps, handler, perfilDe: perfiles, vehiculos, neumaticos, mediciones, logs, llamadas, argsGuardar, estado };"
+  "linea": 279,
+  "texto": "return { deps, handler, perfilDe: perfiles, vehiculos, neumaticos, mediciones, logs, llamadas, argsGuardar, argsInspeccionados, estado };"
  },
  {
   "archivo": "supabase/functions/crear-cliente/handler.ts",

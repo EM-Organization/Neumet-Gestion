@@ -7,6 +7,8 @@
 //   4x2 = S,D (6)   6x2 = S,D,S (8)   6x4 = S,D,D (10)   8x2 = S,S,D,S (10)   8x4 = S,S,D,D (12)
 // Numeración: eje S = izquierda, derecha; eje D = izquierda exterior, izquierda interior, derecha interior, derecha exterior.
 
+import { codigoDeEjes } from './ubicacion.ts';
+
 export const DISTRIBUCIONES = ['4x2', '6x2', '6x4', '8x2', '8x4'] as const;
 export type Distribucion = (typeof DISTRIBUCIONES)[number];
 
@@ -22,4 +24,23 @@ export function leerDistribucion(x: unknown): DistribucionLeida {
   const t = x.trim().toLowerCase();
   if (t === '') return { ok: true, valor: null };
   return (DISTRIBUCIONES as readonly string[]).includes(t) ? { ok: true, valor: t as Distribucion } : { ok: false };
+}
+
+/**
+ * Campo opcional `configuracion`: el código como texto o `{codigo, ejes}`. Con código del catálogo, los ejes (si vienen)
+ * deben ser los suyos. Sin código («otra distribución»), los ejes definen el código solo si coinciden con uno del
+ * catálogo; si no, queda sin informar: el panel no guarda distribuciones fuera del catálogo.
+ */
+export function leerConfiguracion(x: unknown): DistribucionLeida {
+  if (x === undefined || x === null || typeof x === 'string') return leerDistribucion(x);
+  if (typeof x !== 'object' || Array.isArray(x)) return { ok: false };
+  const { codigo, ejes } = x as { codigo?: unknown; ejes?: unknown };
+  if (ejes !== undefined && ejes !== null && !(Array.isArray(ejes) && ejes.every((e) => e === 'simple' || e === 'doble'))) {
+    return { ok: false };
+  }
+  const deEjes = Array.isArray(ejes) ? codigoDeEjes(ejes as string[]) : null;
+  if (codigo === undefined || codigo === null || codigo === '' || codigo === 'otra') return { ok: true, valor: deEjes as Distribucion | null };
+  const c = leerDistribucion(codigo);
+  if (!c.ok || (Array.isArray(ejes) && c.valor !== deEjes)) return { ok: false };
+  return c;
 }
