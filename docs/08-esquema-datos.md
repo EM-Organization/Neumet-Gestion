@@ -1756,3 +1756,9 @@ Definiciones:
 - **`api_vehiculo_por_identificador(cliente, texto)`** (solo `service_role`): matrícula y, si no hay, número de coche. La usan `api_guardar_montaje` y `api_obtener_montaje` (que además devuelve `tipo_ruedas`).
 - **Pruebas:** `tests/sql/t_123_inspecciones.sql`, `tests/e2e/specs/trabajos.mjs`.
 - **Límites:** hora de Montevideo para todas las empresas; una inspección es un día, no una sesión de medición.
+
+## AK.1 Rendimiento de `plan_de_trabajo` (`20261222000000`; aplicada el 2026-12-22)
+«Trabajos › Esta semana» no cargaba: la función superaba el `statement_timeout` de 8 s del rol `authenticated` (25 s con 85 vehículos). Los parámetros de una función SQL no se conocen al planificar, la base estimaba una sola fila y recalculaba `v_estado_neumaticos` una vez por vehículo. Ahora la vista se materializa una vez antes de unirla con `vehiculos`. Firma, resultado y permisos no cambian.
+
+Prueba: `t_124` (90 vehículos 6x2, límite de 5 s; también filtro por sucursal, por vehículo y usuario de sucursal). Falla sin la migración. Regla para las funciones que unan una vista de estado con otra tabla: medirlas con una flota de tamaño real y con el rol del usuario.
+
