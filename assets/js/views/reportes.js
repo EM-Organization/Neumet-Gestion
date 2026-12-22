@@ -49,7 +49,20 @@ async function loadVehiculos() {
   if (cid) q = q.eq('cliente_id', cid);
   const { data, error } = await q;
   if (error) { showToast(userError(error), true); return; }
-  fillSelect($('rep-vehiculo'), 'Todos los vehículos', (data || []).map(v => ({ id: v.id, label: v.patente ? `${etiquetaCoche(v.nombre)} (${v.patente})` : etiquetaCoche(v.nombre) })));
+  opcionesVehiculo = (data || []).map(v => ({ id: v.id, label: v.patente ? `${etiquetaCoche(v.nombre)} (${v.patente})` : etiquetaCoche(v.nombre) }));
+  $('rep-vehiculo-buscar').value = '';
+  fillSelect($('rep-vehiculo'), 'Todos los vehículos', opcionesVehiculo);
+}
+
+let opcionesVehiculo = [];
+const claveBuscar = t => String(t).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+// Con una sola coincidencia queda elegida: escribir el coche y exportar.
+function filtrarVehiculosReporte() {
+  const q = claveBuscar($('rep-vehiculo-buscar').value);
+  const hallados = q ? opcionesVehiculo.filter(o => claveBuscar(o.label).includes(q)) : opcionesVehiculo;
+  fillSelect($('rep-vehiculo'), hallados.length ? 'Todos los vehículos' : 'Sin coincidencias', hallados);
+  if (q && hallados.length === 1) $('rep-vehiculo').value = String(hallados[0].id);
+  ACTIONS.repVehiculoChange($('rep-vehiculo').value);
 }
 
 export async function load() {
@@ -279,5 +292,6 @@ registerView('reportes', 'Reportes', load);
 
 export function init() { asistente.init();
   seguimiento.init();
+  $('rep-vehiculo-buscar').addEventListener('input', filtrarVehiculosReporte);
   memoria.init();
   precio.init(); /* el resto va por data-action / data-change */ }

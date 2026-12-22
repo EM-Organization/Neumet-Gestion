@@ -13,6 +13,7 @@ import { ESTADOS } from '../domain/estado-desgaste.js';
 import {
   analizar, filtrarSeguimiento, marcasDe, resumenSeguimiento, seguimientoCsv, tipoTexto,
 } from '../domain/seguimiento.js';
+import { kmDudoso } from '../domain/quema.js';
 import { printDoc } from './report.js';
 
 const $ = id => document.getElementById(id);
@@ -21,7 +22,8 @@ let filas = null; // null = todavía no pedido
 let pedido = 0;
 
 const km = v => (v === null ? '—' : `${fmtNum(v)} km`);
-const acumulados = f => (f.kmAcumulados === null ? '—' : `${f.kmAcumuladosMinimo ? 'al menos ' : ''}${km(f.kmAcumulados)}`);
+const revisar = v => (kmDudoso(v) ? html`<span class="seg-sub">Km a verificar</span>` : '');
+const acumulados = f => (f.kmAcumulados === null ? '—' : html`<div>${f.kmAcumuladosMinimo ? 'al menos ' : ''}${km(f.kmAcumulados)}${revisar(f.kmAcumulados)}</div>`);
 const proyeccion = f => (f.kmProyectados === null
   ? html`<span class="seg-falta">${ESTADOS.sinDatos.texto} suficientes. Falta: ${f.falta.join(', ')}.</span>`
   : html`Restan ${km(f.kmRestantes)}<span class="seg-sub">Vida total ${km(f.kmProyectados)}</span>`);

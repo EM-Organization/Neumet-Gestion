@@ -444,6 +444,20 @@
   .flota-link { align-self:flex-start; padding-left:0; color:var(--accent-dark); text-decoration:underline; }
   .flota-vacio { padding:24px; text-align:center; color:var(--text-tertiary); font-size:var(--t-texto); }
   [aria-busy="true"] { opacity:.6; }
+  @media (min-width: 701px) { .alert-mismo > .mini-veh, .alert-mismo .alert-veh, .alert-mismo .dash-fleet-pat { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } .alert-sigue > td { border-top-color:transparent; } }
+  .alert-grupo { color:var(--text-secondary); font-size:var(--t-nota); }
+  .ver-mas { display:block; margin:12px auto 0; }
+  .odo-lista { list-style:none; padding:0; margin:0; max-height:50vh; overflow-y:auto; }
+  .odo-fila { display:grid; grid-template-columns:1fr 130px; gap:4px 12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
+  .odo-fila input { min-height:40px; text-align:right; font:inherit; padding:6px 10px; border:1px solid var(--border-strong); border-radius:9px; background:var(--surface); width:100%; }
+  .odo-estado { grid-column:1 / -1; font-size:var(--t-nota); color:var(--text-secondary); }
+  .odo-estado:empty { display:none; }
+  .odo-resumen { margin-right:auto; font-size:var(--t-nota); color:var(--text-secondary); }
+  .stk-fila[data-cubierta] { cursor:pointer; }
+  .stk-ver { background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .neu-datos { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px 16px; margin:0 0 16px; }
+  .neu-datos dt { font-size:var(--t-nota); color:var(--text-secondary); }
+  .neu-datos dd { margin:0; }
   .parque-cifras { display:flex; flex-wrap:wrap; gap:24px; list-style:none; padding:0; margin:0 0 12px; }
   .parque-cifras strong { display:block; font-size:var(--t-titulo); }
   .parque-filtros { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
@@ -765,6 +779,7 @@
   .vd-svg { width: auto; max-width: 100%; max-height: max(310px, calc(100vh - 405px)); }
   .vd-pie { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 10px 20px 12px; position: relative; }
   .vd-pie .vd-rotar { margin-top: 0; flex: 1 1 220px; flex-wrap: nowrap; }
+  .vd-pie-largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .vd-pie .vd-rotar label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 

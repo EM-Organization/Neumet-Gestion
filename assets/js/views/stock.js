@@ -9,6 +9,8 @@ import { sucursalSeleccionada } from '../core/seccional.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { fetchAll, PAGE_SIZE, MAX_ROWS, safeFilename } from '../domain/reportes.js';
 import { COLUMNAS_KM } from '../domain/km-cubierta.js';
+import { kmDudoso } from '../domain/quema.js';
+import { abrirDetalleNeumatico } from './neumatico-detalle.js';
 import { COLUMNAS_COSTO } from '../domain/costos.js';
 import { rendimientoFila, cubiertasCsv, SIN_DATO } from '../domain/rendimiento-cubierta.js';
 import { puedeVerCostos } from './costos.js';
@@ -18,7 +20,7 @@ import { claveQuema } from '../domain/quema.js';
 import { pestanasVisibles, PESTANA_RECAUCHUTADO } from '../domain/neumaticos.js';
 import {
   CONDICIONES, CONDICIONES_MANUALES, etiquetaCondicion, claseCondicion, nombreUbicacion, validarEdicion,
-  argsMoverCubierta, filtrarCubiertas, ordenarCubiertas, resumenCubiertas, traducirErrorStock, ERROR_GENERICO,
+  argsMoverCubierta, filtrarCubiertas, ordenarCubiertas, reordenarCubiertas, resumenCubiertas, traducirErrorStock, ERROR_GENERICO,
   validarLote, paramsLote, errorLote, precioPorMm, filasLote, MAX_LOTE
 } from '../domain/stock-cubiertas.js';
 
@@ -92,11 +94,16 @@ const filtros=()=>({
   sucursal:$('filter-sucursal-stock').value, condicion:$('filter-condicion-stock').value
 });
 
+const POR_TANDA=100;
+let visibles=POR_TANDA;
+
 function renderCubiertas(){
   const admin=esAdmin();
-  const lista=filtrarCubiertas(ordenarCubiertas(cubiertas),filtros());
+  const kmDe=id=>{ const k=rendKm.get(id); return k?.km_totales??k?.km_previos??null; };
+  const lista=reordenarCubiertas(filtrarCubiertas(ordenarCubiertas(cubiertas),filtros()),$('stk-orden').value,kmDe);
   const r=resumenCubiertas(lista);
   const alta=puedeGestionar();
+  $('stk-mas').hidden=true;
   // «Enviar a recauchutar» solo para quien ve la pestaña Recauchutado (la acción vive en views/recauchutado.js).
   const puedeReca=alta&&pestanasVisibles({admin:esAdmin(),adminEmpresa:esAdminEmpresa()}).includes(PESTANA_RECAUCHUTADO);
   $('btn-cubierta-nueva').style.display=alta?'':'none';
@@ -113,7 +120,7 @@ function renderCubiertas(){
   }
   setHtml($('stk-lista'), html`<ul class="stk-lista" aria-label="Neumáticos en stock">
     <li class="stk-cab" aria-hidden="true"><span>Quema</span><span>Neumático</span><span>Condición</span><span>Ubicación</span><span>Compra</span><span>Rendimiento</span><span></span></li>
-    ${lista.map(c=>{
+    ${lista.slice(0,visibles).map(c=>{
       const reca=enReca.has(c.id);
       const loc=reca?'En recauchutado':nombreUbicacion(c.sucursal_id,sucursales);
       const cli=admin?(c.clientes&&c.clientes.nombre)||nombreCliente(c.cliente_id):'';
@@ -125,11 +132,11 @@ function renderCubiertas(){
       const pm=puedeVerCostos()&&c.precio_unidad!==null?precioPorMm(c.precio_unidad,c.profundidad_inicial_mm,umbralDe(c.cliente_id)):null;
       return html`<li class="stk-fila" data-cubierta="${c.id}">
         <span class="stk-quema">${c.numero_quema||'—'}${cli?html`<span class="stk-sub">${cli}</span>`:''}</span>
-        <span class="stk-desc">${c.marca||'Sin marca'}${c.modelo?html` <span class="stk-sub">${c.modelo}</span>`:''}${det?html`<span class="stk-sub">${det}</span>`:''}</span>
+        <span class="stk-desc"><button type="button" class="stk-ver" data-action="verNeumatico" data-args="[${c.id}]" aria-label="Ver el detalle del neumático ${etq}">${c.marca||'Sin marca'}</button>${c.modelo?html` <span class="stk-sub">${c.modelo}</span>`:''}${det?html`<span class="stk-sub">${det}</span>`:''}</span>
         <span class="stk-cond"><span class="badge ${claseCondicion(c.condicion)}">${etiquetaCondicion(c.condicion)}</span></span>
         <span class="stk-loc${c.sucursal_id===null&&!reca?' stk-sin':''}">${loc}</span>
         <span class="stk-compra">${c.fecha_compra?fmtFecha(new Date(c.fecha_compra+'T00:00:00')):'—'}${c.precio_unidad!==null?html`<span class="stk-sub">${fmtPesos(c.precio_unidad)}</span>`:''}${pm!==null?html`<span class="stk-sub">$ ${fmtNum(pm,2)} por mm</span>`:''}</span>
-        <span class="stk-rend" title="${rd.kmNota||''}">${rd.kmTexto}${rd.cpkTexto!==null&&rd.cpkTexto!==SIN_DATO?html`<span class="stk-sub">${rd.cpkTexto}</span>`:''}</span>
+        <span class="stk-rend" title="${rd.kmNota||''}">${rd.kmTexto}${kmDudoso(rendKm.get(c.id)?.km_totales??rendKm.get(c.id)?.km_previos)?html`<span class="stk-sub">Km a verificar</span>`:''}${rd.cpkTexto!==null&&rd.cpkTexto!==SIN_DATO?html`<span class="stk-sub">${rd.cpkTexto}</span>`:''}</span>
         <span class="stk-acc">${alta?html`
           ${reca||!puedeReca||c.condicion==='nuevo'?'':html`<button type="button" class="btn stk-btn stk-primaria" data-action="recaEnviar" data-args="[${c.id}]" aria-label="Enviar a recauchutar el neumático ${etq}">Enviar a recauchutar</button>`}
           ${menuMas({ etiqueta: `Más acciones del neumático ${etq}`, items: [
@@ -142,7 +149,24 @@ function renderCubiertas(){
           ] })}`:''}</span>
       </li>`;
     })}</ul>`);
+  const resto=lista.length-Math.min(lista.length,visibles);
+  $('stk-mas').hidden=!resto;
+  if(resto) $('stk-mas').textContent=`Ver ${fmtNum(Math.min(resto,POR_TANDA))} más (quedan ${fmtNum(resto)})`;
 }
+ACTIONS.verNeumatico=function(id){
+  const c=cubiertas.find(x=>String(x.id)===String(id)); if(!c) return;
+  const rd=rendimientoFila(rendKm.get(c.id),rendCosto.get(c.id),{conCostos:puedeVerCostos()});
+  abrirDetalleNeumatico(c,{ condicion:etiquetaCondicion(c.condicion), ubicacion:enReca.has(c.id)?'En recauchutado':nombreUbicacion(c.sucursal_id,sucursales),
+    precio:puedeVerCostos()&&c.precio_unidad!==null&&c.precio_unidad!==undefined?fmtPesos(c.precio_unidad):'', km:rd.kmTexto, cpk:rd.cpkTexto!==null&&rd.cpkTexto!==SIN_DATO?rd.cpkTexto:'' });
+};
+// La fila entera abre el detalle; los botones y el menú «Más» hacen lo suyo.
+function abrirFilaStock(e){
+  if(e.target.closest('button, a, input, select, [data-menu-mas]')) return;
+  const fila=e.target.closest('[data-cubierta]');
+  if(fila) ACTIONS.verNeumatico(fila.dataset.cubierta);
+}
+ACTIONS.stockMas=()=>{ visibles+=POR_TANDA; renderStock(); };
+const desdeArriba=()=>{ visibles=POR_TANDA; renderStock(); };
 
 async function traerCubiertas(){
   // precio_unidad no se pide por select (privilegios por columna): se incorpora desde neumaticos_precios (admin y perfil global).
@@ -477,8 +501,8 @@ ACTIONS.cubiertaEditar=function(id){
   const c=cubiertas.find(x=>String(x.id)===String(id)); if(!c||!puedeGestionar()) return;
   cubiertaModal={cubierta:c};
   $('cubierta-title').textContent='Editar neumático';
-  $('cb-quema').value=c.numero_quema||''; $('cb-quema').disabled=true;
-  $('cb-quema-hint').textContent='La quema identifica al neumático y no se edita.';
+  $('cb-quema').value=c.numero_quema||''; $('cb-quema').disabled=!!c.numero_quema;
+  $('cb-quema-hint').textContent=c.numero_quema?'La quema identifica al neumático y no se edita.':'Sin cargar. Una vez guardada no se puede cambiar.';
   $('cb-marca').value=c.marca||''; $('cb-modelo').value=c.modelo||'';
   $('cb-medida').value=c.medida||''; $('cb-dot').value=c.dot||''; $('cb-mm').value=c.profundidad_inicial_mm??'';
   $('cb-fecha').value=c.fecha_compra||'';
@@ -490,7 +514,7 @@ ACTIONS.cubiertaEditar=function(id){
   err('cb-error','');
   $('cb-guardar').textContent='Guardar';
   $('modal-cubierta').classList.add('show');
-  setTimeout(()=>$('cb-marca').focus(),60);
+  setTimeout(()=>$(c.numero_quema?'cb-marca':'cb-quema').focus(),60);
 };
 ACTIONS.cubiertaCerrar=function(){ $('modal-cubierta').classList.remove('show'); cubiertaModal=null; };
 
@@ -499,6 +523,7 @@ ACTIONS.cubiertaGuardar=async function(){
   const btn=$('cb-guardar');
   // Solo se envían los campos cambiados (validarEdicion); lo que se vacía va como null y la base lo borra.
   const r=validarEdicion(cubiertaModal.cubierta,{
+    quema:$('cb-quema').value,
     marca:$('cb-marca').value, modelo:$('cb-modelo').value, fechaCompra:$('cb-fecha').value,
     precio:puedeVerCostos()?$('cb-precio').value:'', medida:$('cb-medida').value, dot:$('cb-dot').value,
     mmIniciales:$('cb-mm').value, proveedor:$('cb-proveedor').value, factura:$('cb-factura').value,
@@ -581,8 +606,10 @@ export function init(){
   $('lote-form').addEventListener('submit',e=>{ e.preventDefault(); ACTIONS.loteGuardar(); });
   $('lote-form').addEventListener('input',actualizarContadorLote);
   $('lote-filas').addEventListener('keydown',teclaFilaLote);
-  $('search-stock').addEventListener('input',renderStock);
+  $('stk-lista').addEventListener('click',abrirFilaStock);
+  $('search-stock').addEventListener('input',desdeArriba);
+  $('stk-orden').addEventListener('change',desdeArriba);
   // Cambiar el cliente reduce las sucursales ofrecidas en el filtro.
   $('filter-cliente-stock').addEventListener('change',()=>{ opcionesFiltros(); renderStock(); });
-  ['filter-sucursal-stock','filter-condicion-stock'].forEach(id=>$(id).addEventListener('change',renderStock));
+  ['filter-sucursal-stock','filter-condicion-stock'].forEach(id=>$(id).addEventListener('change',desdeArriba));
 }

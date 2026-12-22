@@ -93,7 +93,9 @@ function renderLista(){
   const estado=document.getElementById('filter-estado-veh').value;
   if(estado&&resumenesListos) res=res.filter(v=>(resumenes.get(v.id)?.semaforo||'sinNeumaticos')===estado);
   // Sin búsqueda: los más urgentes primero.
-  if(!q.trim()) res=res.sort((a,b)=>{ const ga=resumenes.get(a.id), gb=resumenes.get(b.id); return (ga?activosOrden(ga):9)-(gb?activosOrden(gb):9) || String(a.nombre).localeCompare(String(b.nombre),'es'); });
+  const porNumero=document.getElementById('veh-orden').value==='numero';
+  if(porNumero) res=[...res].sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es',{numeric:true}));
+  else if(!q.trim()) res=res.sort((a,b)=>{ const ga=resumenes.get(a.id), gb=resumenes.get(b.id); return (ga?activosOrden(ga):9)-(gb?activosOrden(gb):9) || String(a.nombre).localeCompare(String(b.nombre),'es'); });
   document.getElementById('veh-contador').textContent=activos.length?(q.trim()||estado?`${plural(res.length,'coincidencia','coincidencias')} de ${activos.length}`:plural(activos.length,'vehículo','vehículos')):'';
   if(!res.length){
     setHtml(lista, html`<li>${activos.length
@@ -221,6 +223,7 @@ export function init(){
   });
   document.getElementById('filter-cliente-veh').addEventListener('change',renderVehiculos);
   document.getElementById('filter-estado-veh').addEventListener('change',renderVehiculos);
+  document.getElementById('veh-orden').addEventListener('change', renderVehiculos);
   // Las tarjetas son radios: el catálogo es fijo, así que se pintan una sola vez.
   pintarDistribucion($('veh-nuevo-distribucion'));
   $('veh-nuevo-distribucion').addEventListener('change',()=>{ mostrarTipoRuedas(); errNuevo(''); });

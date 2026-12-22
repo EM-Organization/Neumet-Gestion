@@ -33,7 +33,7 @@
     var q = {
       select:function(){ return q; }, order:function(){ return q; },
       eq:function(c,v){ rows = rows.filter(function(r){ return String(r[c])===String(v); }); return q; },
-      range:function(a,b){ rng=[a,b]; return q; },
+      range:function(a,b){ rng=[a,b]; return q; }, limit:function(n){ rng=[0,n-1]; return q; },
       then:function(res,rej){
         fx.queries.push(table);
         if(fx.vacio && table !== 'v_resumen_flota_cliente') rows = []; // vehículos sin neumáticos medidos: las vistas derivadas vienen vacías

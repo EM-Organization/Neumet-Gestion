@@ -66,7 +66,7 @@ export function presentacionAlerta(a) {
 // base, no la etiqueta «Desgaste lateral»), así que hay que quitar también ese.
 // Sin prefijo, el texto queda igual; sin mensaje, da cadena vacía.
 const PREFIJO_MENSAJE_BASE = Object.freeze({
-  lateral: 'Revisar alineación', direccion_aviso: 'Pasar a tracción o eje loco', direccion_limite: 'Pasar a tracción o eje loco',
+  lateral: 'Revisar alineación', irregular: 'Revisar la cubierta', direccion_aviso: 'Pasar a tracción o eje loco', direccion_limite: 'Pasar a tracción o eje loco',
 });
 export function detalleAlerta(a) {
   // El mensaje de la base para la primera rotación («Primera rotación: 38.000 km desde el montaje») repite la etiqueta
@@ -75,13 +75,15 @@ export function detalleAlerta(a) {
     const km = a.km_actual == null || a.km_actual === '' ? NaN : Number(a.km_actual);
     return Number.isFinite(km) ? `${fmtNum(km)} km desde el montaje` : '';
   }
+  // La base escribe «cubierta» y hasta dos decimales; en pantalla, «neumático» y uno solo, sin redondear (docs/21).
   const mensaje = String((a && a.mensaje) ?? '');
   const prefijos = [`${presentacionAlerta(a).etiqueta}:`];
   if (a && PREFIJO_MENSAJE_BASE[a.tipo]) prefijos.push(`${PREFIJO_MENSAJE_BASE[a.tipo]}:`);
   const prefijo = prefijos.find(p => mensaje.startsWith(p));
   const detalle = prefijo ? mensaje.slice(prefijo.length).trim() : mensaje;
   // Un «2,5 mm» suelto se leía como el umbral configurado: es la huella medida.
-  return prefijo && /^\d+([.,]\d+)? mm$/.test(detalle) ? `mide ${detalle}` : detalle;
+  const texto = detalle.replace(/(\d+[.,]\d)\d+(?= mm)/g, '$1');
+  return prefijo && /^\d+([.,]\d+)? mm$/.test(texto) ? `mide ${texto}` : texto;
 }
 
 // Recuadro de Inicio y del detalle: «× N para cambiar · ◎ N para revisar». Sin silenciadas (tienen plazo y no piden nada hasta vencer).
@@ -140,3 +142,32 @@ export function traducirErrorAlerta(err) {
   if (code === '22023' || code === '23514' || code === '22004') return 'Datos inválidos. Revisar los valores.';
   return 'No se pudo completar la operación';
 }
+
+// «Para cambiar» es lo que está en desgaste límite; el resto, «para revisar» (igual que el recuadro de Inicio).
+export const esParaCambiar = a => a.tipo === 'limite' || a.color === 'rojo';
+// Valor del filtro por problema: '' todos, 'sev:cambiar' | 'sev:revisar' por urgencia, o un tipo.
+export function filtrarPorProblema(alertas, valor = '') {
+  if (!valor) return [...(alertas || [])];
+  if (valor === 'sev:cambiar') return (alertas || []).filter(esParaCambiar);
+  if (valor === 'sev:revisar') return (alertas || []).filter(a => !esParaCambiar(a));
+  return (alertas || []).filter(a => a.tipo === valor);
+}
+
+const clavePosicion = a => (a.posicion === null || a.posicion === undefined ? 0 : Number(a.posicion));
+const masVieja = (a, b) => String(a.abierta_at || '').localeCompare(String(b.abierta_at || ''));
+
+// orden: 'vehiculo' junta las alertas de cada coche (primero los que más neumáticos tienen para cambiar); 'antiguas' por fecha.
+export function ordenarParaAtender(alertas, orden = 'vehiculo') {
+  const lista = [...(alertas || [])];
+  if (orden === 'antiguas') return lista.sort(masVieja);
+  const grupos = new Map();
+  for (const a of lista) {
+    const g = grupos.get(a.vehiculo_id) || grupos.set(a.vehiculo_id, { filas: [], cambiar: 0, nombre: String(a.vehiculo_nombre ?? '') }).get(a.vehiculo_id);
+    g.filas.push(a);
+    if (esParaCambiar(a)) g.cambiar++;
+  }
+  return [...grupos.values()]
+    .sort((x, y) => y.cambiar - x.cambiar || y.filas.length - x.filas.length || x.nombre.localeCompare(y.nombre, 'es', { numeric: true }))
+    .flatMap(g => g.filas.sort((a, b) => Number(esParaCambiar(b)) - Number(esParaCambiar(a)) || clavePosicion(a) - clavePosicion(b)));
+}
+

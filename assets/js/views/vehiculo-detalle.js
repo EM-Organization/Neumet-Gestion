@@ -34,6 +34,7 @@ import {
 } from '../domain/estado-desgaste.js';
 import { TOKENS } from '../domain/tokens-detalle.js';
 import { etiquetaCoche } from '../domain/coche.js';
+import { textoNota } from '../domain/ciclo-vida.js';
 import { nombrePos, etiquetaVida } from '../domain/cambio-neumatico.js';
 import { agruparPorNeumatico, soloObservadas, textoObservaciones, detalleObservaciones } from '../domain/calidad.js';
 import { listaCalidad, SEL_CALIDAD } from './calidad.js';
@@ -428,7 +429,7 @@ function eventosDe(pos, fila) {
 function seccionEventos(pos, fila) {
   const ev = eventosDe(pos, fila);
   if (!ev.length) return html`<p class="vd-p-nota">Sin eventos registrados para este neumático.</p>`;
-  return html`<ul class="vd-eventos">${ev.map(e => html`<li><strong>${fmtFecha(e.created_at)}</strong> · ${TIPO_LABEL[e.tipo] || e.tipo}${!nulo(e.odometro_km) ? html` · ${fmtNum(e.odometro_km)} km` : ''}${e.motivo_codigo ? html` · Motivo: ${etiquetaMotivo(datos.catalogoMotivos, e.motivo_codigo, e.motivo_texto)}` : ''}${e.notas ? html` · ${e.notas}` : ''}</li>`)}</ul>`;
+  return html`<ul class="vd-eventos">${ev.map(e => html`<li><strong>${fmtFecha(e.created_at)}</strong> · ${TIPO_LABEL[e.tipo] || e.tipo}${!nulo(e.odometro_km) ? html` · ${fmtNum(e.odometro_km)} km` : ''}${e.motivo_codigo ? html` · Motivo: ${etiquetaMotivo(datos.catalogoMotivos, e.motivo_codigo, e.motivo_texto)}` : ''}${e.notas ? html` · ${textoNota(e.notas)}` : ''}</li>`)}</ul>`;
 }
 
 // Qué hay en el destino de una rotación: sin esto el operario elige a ciegas entre nombres de posición.
@@ -445,10 +446,10 @@ function montada(fila) {
 function acciones(pos, bajoRetiro = false) {
   if (!puedeOperar()) return '';
   const args = JSON.stringify([vehiculoId, pos]);
-  const cambiar = html`<button type="button" class="btn${bajoRetiro ? '' : ' primary'}" data-action="neumatico-cambiar" data-vehiculo-id="${vehiculoId}" data-posicion="${pos}" data-args="${args}">Cambiar neumático</button>`;
+  const cambiar = html`<button type="button" class="btn${bajoRetiro ? '' : ' primary'}" data-action="neumatico-cambiar" data-vehiculo-id="${vehiculoId}" data-posicion="${pos}" data-args="${args}">Cambiar<span class="vd-pie-largo"> neumático</span></button>`;
   // El tercer argumento solo fija el destino por defecto del diálogo (Baja en desgaste límite); el operario puede cambiarlo.
   const argsRetirar = JSON.stringify([vehiculoId, pos, bajoRetiro]);
-  const retirar = html`<button type="button" class="btn${bajoRetiro ? ' primary' : ''}" data-action="neumatico-retirar" data-vehiculo-id="${vehiculoId}" data-posicion="${pos}" data-args="${argsRetirar}">Retirar neumático</button>`;
+  const retirar = html`<button type="button" class="btn${bajoRetiro ? ' primary' : ''}" data-action="neumatico-retirar" data-vehiculo-id="${vehiculoId}" data-posicion="${pos}" data-args="${argsRetirar}">Retirar<span class="vd-pie-largo"> neumático</span></button>`;
   if (bajoRetiro) return html`<div class="vd-pie"><div class="vd-p-acciones">${cambiar}${retirar}</div></div>`;
   // Rotar abre el diálogo (motivo y odómetro). El botón lleva data-args='[vehiculoId, posA, posB]', que se actualiza al elegir el destino.
   // «En disco» (valor DESTINO_DISCO) rota la cubierta en su misma posición; el auxilio (99) no se rota en disco (RN-15).

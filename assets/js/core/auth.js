@@ -196,7 +196,7 @@ export function initAuth(){
     const {data,error}=await db.auth.signInWithPassword({email,password:pass});
     btn.disabled=false; btn.textContent='Iniciar sesión';
     if(error){
-      err.textContent=(error.message==='Invalid login credentials'||error.code==='invalid_credentials')?'Email o contraseña incorrectos':userError(error);
+      err.textContent=(error.message==='Invalid login credentials'||error.code==='invalid_credentials')?'Correo o contraseña incorrectos':userError(error);
       err.classList.add('show'); return;
     }
     await entrar(data.user);

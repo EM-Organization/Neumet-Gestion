@@ -142,7 +142,7 @@ const textoDif = dif => `${signo(dif)}${fmtNum(Math.abs(dif), 1)}`;
 // «Ver coche N» abre la ficha con la rueda de ruedaParaVer seleccionada. Los mm son promedios de la visita, no huellas: por eso el bloque lleva el «(informativo)».
 const textoPeorCambio = (p, tipo) => [
   nombrePosicion(p.posicion, tipo), ESTADOS[p.estado].texto,
-  p.comparativa ? `${textoDif(p.comparativa.dif)} mm` : 'Sin medición previa',
+  p.comparativa ? `cambio ${textoDif(p.comparativa.dif)} mm` : 'Sin medición previa',
 ].join(' · ');
 
 // Caída alta (no «desgaste acelerado», que es otra cosa) escrita, nunca solo con color: en la misma rueda del peor cambio basta la marca; en otra, se nombra con su caída.

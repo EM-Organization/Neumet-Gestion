@@ -63,3 +63,44 @@ test('parque: totales por estado fijos y desglose según el filtro', () => {
   assert.equal(resumenParque(filas, 'stock').total, 3);
   assert.equal(resumenParque([]).pctSinRecap, 0);
 });
+
+test('alertas: «neumático» y un solo decimal en el texto que arma la base', async () => {
+  const { detalleAlerta } = await import('../../assets/js/domain/alertas.js');
+  assert.equal(detalleAlerta({ tipo: 'irregular', mensaje: 'Revisar la cubierta: 2,1 mm de diferencia entre huellas (máximo 2 mm)' }),
+    '2,1 mm de diferencia entre huellas (máximo 2 mm)');
+  assert.equal(detalleAlerta({ tipo: 'limite', mensaje: 'Desgaste límite: 0.12 mm' }), 'mide 0.1 mm');
+  assert.equal(detalleAlerta({ tipo: 'limite', mensaje: 'Desgaste límite: 2,99 mm' }), 'mide 2,9 mm');
+});
+
+test('alertas: filtro por urgencia y agrupado por coche, primero el que más tiene para cambiar', async () => {
+  const { filtrarPorProblema, ordenarParaAtender } = await import('../../assets/js/domain/alertas.js');
+  const a = (vehiculo_id, tipo, posicion, abierta_at) => ({ vehiculo_id, vehiculo_nombre: String(vehiculo_id), tipo, posicion, abierta_at });
+  const lista = [a(2, 'irregular', 1, '2026-01-01'), a(1, 'limite', 2, '2026-03-01'), a(2, 'limite', 3, '2026-02-01'), a(1, 'limite', 1, '2026-04-01')];
+  assert.deepEqual(ordenarParaAtender(lista).map(x => `${x.vehiculo_id}-${x.posicion}`), ['1-1', '1-2', '2-3', '2-1']);
+  assert.deepEqual(ordenarParaAtender(lista, 'antiguas').map(x => x.abierta_at.slice(5, 7)), ['01', '02', '03', '04']);
+  assert.equal(filtrarPorProblema(lista, 'sev:cambiar').length, 3);
+  assert.equal(filtrarPorProblema(lista, 'sev:revisar').length, 1);
+  assert.equal(filtrarPorProblema(lista, 'irregular').length, 1);
+});
+
+test('stock: la quema se envía solo si el neumático no tenía; km imposibles señalados', async () => {
+  const { validarEdicion, traducirErrorStock } = await import('../../assets/js/domain/stock-cubiertas.js');
+  const { kmDudoso } = await import('../../assets/js/domain/quema.js');
+  const form = { marca: 'M', modelo: '', fechaCompra: '', precio: '', medida: '', dot: '', mmIniciales: '', proveedor: '', factura: '', soporte: '', condicion: '', quema: ' A-77 ' };
+  assert.equal(validarEdicion({ id: 1, marca: 'M', numero_quema: null }, form).args.p_datos.numero_quema, 'A-77');
+  assert.equal(validarEdicion({ id: 1, marca: 'M', numero_quema: 'B-1' }, form).ok, false); // nada que guardar
+  assert.match(traducirErrorStock({ code: '22023', message: 'el neumático ya tiene número de quema y no se edita' }), /ya tiene número de quema/);
+  assert.deepEqual([kmDudoso(2393517), kmDudoso(1000000), kmDudoso(null)], [true, false, false]);
+});
+
+test('odómetros: solo números, no baja y los saltos grandes se confirman', async () => {
+  const { validarLectura, filtrarYOrdenar } = await import('../../assets/js/domain/odometros.js');
+  assert.deepEqual(validarLectura(null, '125.300'), { ok: true, valor: 125300 });
+  assert.equal(validarLectura(1000, '999').ok, false);
+  assert.equal(validarLectura(1000, '12a').ok, false);
+  assert.equal(validarLectura(1000, '200000').confirmar, true);
+  assert.equal(validarLectura(1000, '200000', true).ok, true);
+  assert.deepEqual(filtrarYOrdenar([{ nombre: '101' }, { nombre: '26' }]).map(v => v.nombre), ['26', '101']);
+  assert.equal(filtrarYOrdenar([{ nombre: '101', patente: 'AB 1' }], 'ab1').length, 1);
+});
+

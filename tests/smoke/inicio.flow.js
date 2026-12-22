@@ -47,7 +47,7 @@ window.inicioFlow = async function(w, d, sleep, fail, log, cliMode){
     var t2 = um[2].textContent.replace(/\s+/g, ' ');
     // Camión 02: el de desgaste límite (−0,4) es el peor cambio aunque la otra rueda cayó más: el estado manda sobre la caída.
     // Regresión (revisión de T6): la caída de 1,8 mm de la otra rueda es desgaste alto y no puede quedar oculta; «Ver» abre esa rueda.
-    if(!/Desgaste límite · \u22120,4 mm · Caída alta en \S.* \(\u22121,8 mm\)/.test(t2)) fail('inicio('+rol+'): Camión 02 debe mostrar el peor cambio y el desgaste alto de la otra rueda: '+t2);
+    if(!/Desgaste límite · cambio \u22120,4 mm · Caída alta en \S.* \(\u22121,8 mm\)/.test(t2)) fail('inicio('+rol+'): Camión 02 debe mostrar el peor cambio y el desgaste alto de la otra rueda: '+t2);
     var argsAlto = JSON.parse(um[2].querySelector('[data-action="verVehiculo"]').getAttribute('data-args'));
     if(argsAlto[1] !== 2) fail('inicio('+rol+'): «Ver» de Camión 02 debe preseleccionar la rueda con desgaste alto (2): '+JSON.stringify(argsAlto));
     // Unidad <Crítica>: el desgaste alto está en la misma rueda del peor cambio: basta la marca, sin repetir la posición.

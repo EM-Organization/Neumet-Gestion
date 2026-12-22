@@ -40,7 +40,7 @@
     <div class="login-sub">Iniciar sesión para continuar</div>
     <div class="login-error" id="login-error"></div>
     <form class="login-form" id="login-form">
-      <div class="field"><label for="login-email">Email</label><input type="email" id="login-email" placeholder="correo@empresa.com" required autocomplete="email"/></div>
+      <div class="field"><label for="login-email">Correo electrónico</label><input type="email" id="login-email" placeholder="correo@empresa.com" required autocomplete="email"/></div>
       <div class="field"><label for="login-password">Contraseña</label><input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password"/>
         <button type="button" class="login-ver" id="login-ver" aria-pressed="false" aria-controls="login-password">Mostrar contraseña</button></div>
       <button type="submit" class="login-btn" id="login-btn">Iniciar sesión</button>
@@ -347,6 +347,7 @@
             <div>
               <div class="page-title">Vehículos</div>
             </div>
+            <button type="button" class="btn" id="btn-odometros" data-cliente-only style="display:none" data-action="odometrosAbrir">Cargar odómetros</button>
             <button type="button" class="btn primary" id="btn-veh-agregar" data-empresa-only style="display:none" data-action="vehiculoAgregarAbrir">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               Agregar vehículo
@@ -363,6 +364,10 @@
               <option value="mayor_desgaste">Mayor desgaste</option>
               <option value="poco_desgaste">Poco desgaste</option>
               <option value="nuevo">Buen estado</option>
+            </select>
+            <select id="veh-orden" class="flota-select" data-cliente-only style="display:none" aria-label="Ordenar">
+              <option value="">Por urgencia</option>
+              <option value="numero">Por número de coche</option>
             </select>
             <select id="filter-cliente-veh" aria-label="Filtrar por cliente" style="background:var(--surface);border:1px solid var(--border-strong);border-radius:9px;padding:7px 12px;font-size:var(--t-texto);font-family:var(--font);color:var(--text-primary);outline:none;cursor:pointer;">
               <option value="">Todos los clientes</option>
@@ -471,14 +476,20 @@
             <select id="filter-condicion-stock" class="select-filter" aria-label="Filtrar por condición">
               <option value="">Todas las condiciones</option>
             </select>
+            <select id="stk-orden" class="select-filter" aria-label="Ordenar">
+              <option value="">Por quema</option>
+              <option value="marca">Por marca</option>
+              <option value="km">Más km primero</option>
+            </select>
             <button class="btn ghost" data-action="loadStock">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
               Actualizar
             </button>
-            <button class="btn ghost" id="btn-stock-csv" data-action="cubiertasCsv" aria-label="Exportar todas los neumáticos del cliente (CSV)">Exportar CSV</button>
+            <button class="btn ghost" id="btn-stock-csv" data-action="cubiertasCsv" aria-label="Exportar todos los neumáticos del cliente (CSV)">Exportar CSV</button>
           </div>
           <p class="stk-resumen" id="stk-resumen" aria-live="polite"></p>
           <div id="stk-lista"></div>
+          <button type="button" class="btn ghost ver-mas" id="stk-mas" data-action="stockMas" hidden></button>
 
           <div id="stock-lotes" style="display:none">
             <div class="stk-subtitulo">
@@ -512,9 +523,9 @@
         </div>
         <form class="ficha-card" id="emp-user-form" novalidate>
           <div class="ficha-card-title">Nuevo usuario</div>
-          <div class="ficha-sub">Sin contraseña se envía una invitación por email.</div>
+          <div class="ficha-sub">Sin contraseña se envía una invitación por correo.</div>
           <div class="ficha-umbrales">
-            <div class="field"><label for="emp-user-email">Email</label><input type="email" id="emp-user-email" autocomplete="off"/></div>
+            <div class="field"><label for="emp-user-email">Correo electrónico</label><input type="email" id="emp-user-email" autocomplete="off"/></div>
             <div class="field"><label for="emp-user-sucursal">Sucursal</label><select id="emp-user-sucursal" class="flota-select"><option value="">Elegir sucursal</option></select></div>
             <div class="field"><label for="emp-user-password">Contraseña (opcional, mínimo 12 caracteres)</label><input type="password" id="emp-user-password" autocomplete="new-password"/></div>
           </div>
@@ -898,6 +909,7 @@
         <div class="toolbar">
           <select id="alert-cliente" class="flota-select" data-admin-only aria-label="Cliente"><option value="">Todos los clientes</option></select>
           <select id="alert-tipo" class="flota-select" aria-label="Filtrar por problema"><option value="">Todos los problemas</option></select>
+          <select id="alert-orden" class="flota-select" aria-label="Ordenar"><option value="vehiculo">Agrupadas por vehículo</option><option value="antiguas">Más antiguas primero</option></select>
           <span class="flota-meta" id="alert-count"></span>
         </div>
         <div class="rep-progress" id="alert-msg" role="status" aria-live="polite"></div>
@@ -907,6 +919,7 @@
             <tbody id="alert-tbody"></tbody>
           </table>
         </div>
+        <button type="button" class="btn ghost ver-mas" id="alert-mas" data-action="alertasMas" hidden></button>
       </div>
 
       <!-- FICHA DE CLIENTE -->
@@ -947,13 +960,13 @@
           <div class="ficha-sub">La app de medición inicia sesión con esta cuenta y todo se asigna a este cliente. Máximo 5 por cliente.</div>
           <div id="ficha-api-lista"></div>
           <div class="field">
-            <label for="ficha-api-email">Email de la cuenta</label>
+            <label for="ficha-api-email">Correo de la cuenta</label>
             <input type="email" id="ficha-api-email" autocomplete="off"/>
           </div>
           <div class="login-error" id="ficha-api-error" role="alert"></div>
           <div id="ficha-api-cred" style="display:none">
             <div class="ficha-ayuda"><strong>Guardar estas credenciales: no se vuelven a mostrar.</strong></div>
-            <div class="field"><label>Email</label><div id="ficha-api-cred-email"></div></div>
+            <div class="field"><label>Correo electrónico</label><div id="ficha-api-cred-email"></div></div>
             <div class="field"><label>Contraseña</label><code id="ficha-api-cred-pass"></code></div>
             <button class="btn" id="ficha-api-copiar" data-action="copiarCredencialesApi">Copiar credenciales</button>
           </div>
@@ -1011,7 +1024,8 @@
           <div class="rep-cpk-titulo">Mediciones</div>
           <div class="rep-filters">
             <label class="rep-field">Vehículo
-              <select id="rep-vehiculo" data-change="repVehiculoChange"></select>
+              <input type="search" id="rep-vehiculo-buscar" placeholder="Buscar matrícula o coche" aria-label="Buscar vehículo" autocomplete="off"/>
+              <select id="rep-vehiculo" data-change="repVehiculoChange" aria-label="Vehículo"></select>
             </label>
             <label class="rep-field">Desde
               <input type="date" id="rep-desde"/>
@@ -1107,11 +1121,11 @@
     </div>
     <div class="modal-body">
       <div class="field" id="field-name"><label for="f-name">Nombre de la empresa</label><input type="text" id="f-name" placeholder="Transportes S.A."/></div>
-      <div class="field" id="field-email"><label for="f-email">Email de acceso</label><input type="email" id="f-email" placeholder="cliente@empresa.com" autocomplete="off"/></div>
+      <div class="field" id="field-email"><label for="f-email">Correo de acceso</label><input type="email" id="f-email" placeholder="cliente@empresa.com" autocomplete="off"/></div>
       <div class="field" id="field-password">
         <label for="f-password">Contraseña inicial (opcional)</label>
         <div style="position:relative">
-          <input type="password" id="f-password" placeholder="Vacía: se envía una invitación por email. Mínimo 12 caracteres" autocomplete="new-password"/>
+          <input type="password" id="f-password" placeholder="Vacía: se envía una invitación por correo. Mínimo 12 caracteres" autocomplete="new-password"/>
           <button type="button" data-action="togglePassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-tertiary);font-size:var(--t-nota);font-family:var(--font)">VER</button>
         </div>
       </div>
@@ -1615,6 +1629,31 @@
 </div>
 
 <!-- Modal Mover cubierta de sucursal -->
+<div class="modal-backdrop" id="modal-neumatico" data-backdrop-close="neumaticoDetalleCerrar">
+  <div class="modal modal-wide">
+    <div class="modal-header"><div class="modal-title" id="neu-det-titulo">Neumático</div></div>
+    <div class="modal-body" id="neu-det-cuerpo"></div>
+    <div class="modal-footer"><button type="button" class="btn" data-action="neumaticoDetalleCerrar">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-odometros" data-backdrop-close="odometrosCerrar">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title">Cargar odómetros</div>
+      <div class="modal-sub">Escribir los km y Enter: guarda y pasa al siguiente.</div>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label for="odo-buscar" class="sr-only">Buscar vehículo</label><input type="search" id="odo-buscar" placeholder="Matrícula o número de coche" autocomplete="off"/></div>
+      <ul class="odo-lista" id="odo-lista"></ul>
+    </div>
+    <div class="modal-footer">
+      <span class="odo-resumen" id="odo-resumen" role="status"></span>
+      <button type="button" class="btn" data-action="odometrosCerrar">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="modal-cubierta-mover" data-backdrop-close="cubiertaMoverCerrar">
   <div class="modal">
     <div class="modal-header">

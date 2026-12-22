@@ -14,16 +14,19 @@ import { menuMas } from '../core/menu-mas.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
 import { contextoListo, filtrarFilas, filtrarConsulta, hayFiltroSeccional, sucursalSeleccionada, nombreSucursal } from '../core/seccional.js';
 import { enSucursal, AYUDA_TODAS_SUCURSALES } from '../domain/seccional.js';
-import { ordenarAlertas, filtrarAlertas } from '../domain/flota.js';
+import { filtrarAlertas } from '../domain/flota.js';
 import {
   estadoAlerta, etiquetaEstadoAlerta, contarPorEstadoAlerta, filtrarPorEstadoAlerta, hastaSilencio, validarNota,
   traducirErrorAlerta, DIAS_SILENCIO, CHIP_ESTADO_ALERTA, presentacionAlerta, detalleAlerta, tiempoRelativo,
+  esParaCambiar, filtrarPorProblema, ordenarParaAtender,
 } from '../domain/alertas.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { nombrePosicion, modeloMini, agruparPorVehiculo } from '../domain/posicion.js';
 
 const $ = id => document.getElementById(id);
 const MAX_FILAS = 10000;
+const POR_TANDA = 100;
+let visibles = POR_TANDA;
 const chipEstado = e => chip(CHIP_ESTADO_ALERTA[e][0], etiquetaEstadoAlerta(e), CHIP_ESTADO_ALERTA[e][1]);
 // Un solo filtro por estado, con chips de una sola elección. Arranca en «Abiertas»: es lo que hay que atender.
 let estadoSel = 'abierta';
@@ -46,12 +49,12 @@ function filtros() {
 // Vehículo y posición en una celda de dos líneas: el mini vehículo con la rueda resaltada a la izquierda; a la derecha, el
 // vehículo (enlace a su ficha) con su matrícula y, debajo, el nombre de la posición. Una alerta del vehículo entero no
 // lleva mini ni posición.
-function celdaVehiculo(a, cli) {
+function celdaVehiculo(a, cli, repetido, delGrupo) {
   const conRueda = a.posicion !== null && a.posicion !== undefined;
   const mini = conRueda ? miniVehiculo(modeloMini(porVeh.get(a.vehiculo_id), { destacadas: [a.posicion], tipo: tipos.get(a.vehiculo_id) })) : '';
-  return html`<div class="pos-mini alert-vp">${mini}<div>
+  return html`<div class="pos-mini alert-vp ${repetido ? 'alert-mismo' : ''}">${mini}<div>
     <button type="button" class="alert-veh" data-action="verVehiculo" data-args="${JSON.stringify(argPosicion(a))}">${etiquetaCoche(a.vehiculo_nombre)}</button>${a.patente ? html` <span class="dash-fleet-pat">${a.patente}</span>` : ''}
-    ${conRueda ? html`<div class="alert-pos">${nombrePosicion(a.posicion, tipos.get(a.vehiculo_id))}</div>` : ''}${cli ? html`<div class="flota-cliente">${cli}</div>` : ''}
+    ${conRueda ? html`<div class="alert-pos">${nombrePosicion(a.posicion, tipos.get(a.vehiculo_id))}</div>` : ''}${cli ? html`<div class="flota-cliente">${cli}</div>` : ''}${delGrupo > 1 ? html`<div class="alert-grupo">${plural(delGrupo, 'alerta')}</div>` : ''}
   </div></div>`;
 }
 
@@ -75,7 +78,7 @@ function menuAcciones(a, estado) {
   return menuMas({ etiqueta: `Más acciones de la alerta de ${etiquetaCoche(a.vehiculo_nombre)}`, items });
 }
 
-function fila(a, mostrarCliente) {
+function fila(a, mostrarCliente, repetido, delGrupo) {
   const cli = mostrarCliente ? (clientes.find(c => String(c.cliente_id) === String(a.cliente_id)) || {}).nombre : '';
   const estado = estadoAlerta(a);
   // El tipo lo pinta presentacionAlerta: rojo solo para el límite y siempre con texto y símbolo (docs/14). El umbral no se
@@ -87,8 +90,8 @@ function fila(a, mostrarCliente) {
   const reconocer = puedeGestionar(a) && estado === 'abierta'
     ? html`<button type="button" class="btn ghost stk-btn" data-action="alertasReconocer" data-args="${JSON.stringify([a.alerta_id])}">Reconocer</button>`
     : '';
-  return html`<tr data-severidad="${a.severidad}" data-tipo="${a.tipo}" data-estado="${estado}" data-vehiculo="${a.vehiculo_id}" data-posicion="${a.posicion ?? ''}">
-    <td data-label="Vehículo y posición">${celdaVehiculo(a, cli)}</td>
+  return html`<tr class="${repetido ? 'alert-sigue' : ''}" data-severidad="${a.severidad}" data-tipo="${a.tipo}" data-estado="${estado}" data-vehiculo="${a.vehiculo_id}" data-posicion="${a.posicion ?? ''}">
+    <td data-label="Vehículo y posición">${celdaVehiculo(a, cli, repetido, delGrupo)}</td>
     <td data-label="Problema"><span class="alerta-tipo">${chip(tipo.color, tipo.etiqueta, tipo.simbolo)}</span>${dato ? html` <span class="alerta-dato">${dato}</span>` : ''}${estadoHtml}</td>
     <td data-label="Abierta hace" title="${fmtFechaHora(a.abierta_at)}">${tiempoRelativo(a.abierta_at)}</td>
     <td data-label="Reconocer">${reconocer}</td>
@@ -120,11 +123,22 @@ export function render() {
   })));
   const delEstado = filtrarPorEstadoAlerta(base, f.estado);
   pintarTipos(delEstado, f.tipo);
-  const lista = ordenarAlertas(filtrarAlertas(delEstado, { tipo: f.tipo }));
+  const orden = $('alert-orden').value;
+  const lista = ordenarParaAtender(filtrarPorProblema(delEstado, f.tipo), orden);
   $('alert-count').textContent = plural(lista.length, 'alerta');
+  const porVehiculo = new Map();
+  lista.forEach(a => porVehiculo.set(a.vehiculo_id, (porVehiculo.get(a.vehiculo_id) || 0) + 1));
+  const agrupado = orden === 'vehiculo';
+  const aLaVista = lista.slice(0, visibles);
+  const resto = lista.length - aLaVista.length;
+  $('alert-mas').hidden = resto <= 0;
+  $('alert-mas').textContent = resto > 0 ? `Ver ${fmtNum(Math.min(resto, POR_TANDA))} más (quedan ${fmtNum(resto)})` : '';
   const mostrarCliente = !isClienteMode() && !f.clienteId;
   setHtml($('alert-tbody'), lista.length
-    ? joinHtml(lista.map(a => fila(a, mostrarCliente)))
+    ? joinHtml(aLaVista.map((a, i) => {
+      const repetido = agrupado && i > 0 && aLaVista[i - 1].vehiculo_id === a.vehiculo_id;
+      return fila(a, mostrarCliente, repetido, agrupado && !repetido ? porVehiculo.get(a.vehiculo_id) : 0);
+    }))
     : filaEstado(5, alertas.length
       ? estadoVacio('Ninguna alerta coincide con el filtro')
       : hayFiltroSeccional() ? estadoVacio(enSucursal('Sin alertas de desgaste límite abiertas', nombreSucursal(sucursalSeleccionada())), AYUDA_TODAS_SUCURSALES)
@@ -135,10 +149,13 @@ export function render() {
 function pintarTipos(lista, elegido) {
   const n = new Map();
   lista.forEach(a => n.set(a.tipo, (n.get(a.tipo) || 0) + 1));
-  if (elegido && !n.has(elegido)) n.set(elegido, 0);
+  const cambiar = lista.filter(esParaCambiar).length;
+  if (elegido && !elegido.startsWith('sev:') && !n.has(elegido)) n.set(elegido, 0);
   const etiqueta = t => presentacionAlerta({ tipo: t }).etiqueta;
   const tipos = [...n.keys()].sort((x, y) => (x === 'limite' ? -1 : y === 'limite' ? 1 : etiqueta(x).localeCompare(etiqueta(y), 'es')));
   setHtml($('alert-tipo'), joinHtml([html`<option value="">Todos los problemas</option>`,
+    html`<option value="sev:cambiar">Para cambiar (${fmtNum(cambiar)})</option>`,
+    html`<option value="sev:revisar">Para revisar (${fmtNum(lista.length - cambiar)})</option>`,
     ...tipos.map(t => html`<option value="${t}">${etiqueta(t)} (${fmtNum(n.get(t))})</option>`)]));
   $('alert-tipo').value = elegido;
 }
@@ -215,11 +232,13 @@ async function transicion(fn, params, aviso) {
 registerActions({
   alertasEstado(e) {
     estadoSel = e;
+    visibles = POR_TANDA;
     render();
   },
   // Desde Inicio: abre Alertas en «Abiertas», aunque antes se hubiera elegido otro filtro.
   alertasVerAbiertas() {
     estadoSel = 'abierta';
+    visibles = POR_TANDA;
     switchView('alertas');
   },
   async alertasReconocer(id) {
@@ -251,12 +270,15 @@ registerActions({
     }
   },
   loadAlertas: () => load(),
+  alertasMas: () => { visibles += POR_TANDA; render(); },
 });
 
 export function init() {
   // Cambiar de cliente vuelve al filtro «Abiertas».
-  $('alert-cliente').addEventListener('change', () => { estadoSel = 'abierta'; $('alert-tipo').value = ''; render(); });
-  $('alert-tipo').addEventListener('change', render);
+  const desdeArriba = () => { visibles = POR_TANDA; render(); };
+  $('alert-cliente').addEventListener('change', () => { estadoSel = 'abierta'; $('alert-tipo').value = ''; desdeArriba(); });
+  $('alert-tipo').addEventListener('change', desdeArriba);
+  $('alert-orden').addEventListener('change', desdeArriba);
   $('alert-tbody').addEventListener('click', abrirFila);
 }
 
