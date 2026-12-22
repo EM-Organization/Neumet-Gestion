@@ -19,7 +19,7 @@ import { claveQuema } from '../domain/quema.js';
 import { pestanasVisibles, PESTANA_RECAUCHUTADO } from '../domain/neumaticos.js';
 import {
   CONDICIONES, CONDICIONES_MANUALES, etiquetaCondicion, claseCondicion, nombreUbicacion, validarEdicion,
-  argsMoverCubierta, filtrarCubiertas, ordenarCubiertas, resumenCubiertas, traducirErrorStock, ERROR_GENERICO,
+  argsMoverCubierta, filtrarCubiertas, ordenarCubiertas, reordenarCubiertas, resumenCubiertas, traducirErrorStock, ERROR_GENERICO,
   validarLote, paramsLote, errorLote, precioPorMm, filasLote, MAX_LOTE
 } from '../domain/stock-cubiertas.js';
 
@@ -93,11 +93,16 @@ const filtros=()=>({
   sucursal:$('filter-sucursal-stock').value, condicion:$('filter-condicion-stock').value
 });
 
+const POR_TANDA=100;
+let visibles=POR_TANDA;
+
 function renderCubiertas(){
   const admin=esAdmin();
-  const lista=filtrarCubiertas(ordenarCubiertas(cubiertas),filtros());
+  const kmDe=id=>{ const k=rendKm.get(id); return k?.km_totales??k?.km_previos??null; };
+  const lista=reordenarCubiertas(filtrarCubiertas(ordenarCubiertas(cubiertas),filtros()),$('stk-orden').value,kmDe);
   const r=resumenCubiertas(lista);
   const alta=puedeGestionar();
+  $('stk-mas').hidden=true;
   // «Enviar a recauchutar» solo para quien ve la pestaña Recauchutado (la acción vive en views/recauchutado.js).
   const puedeReca=alta&&pestanasVisibles({admin:esAdmin(),adminEmpresa:esAdminEmpresa()}).includes(PESTANA_RECAUCHUTADO);
   $('btn-cubierta-nueva').style.display=alta?'':'none';
@@ -114,7 +119,7 @@ function renderCubiertas(){
   }
   setHtml($('stk-lista'), html`<ul class="stk-lista" aria-label="Neumáticos en stock">
     <li class="stk-cab" aria-hidden="true"><span>Quema</span><span>Neumático</span><span>Condición</span><span>Ubicación</span><span>Compra</span><span>Rendimiento</span><span></span></li>
-    ${lista.map(c=>{
+    ${lista.slice(0,visibles).map(c=>{
       const reca=enReca.has(c.id);
       const loc=reca?'En recauchutado':nombreUbicacion(c.sucursal_id,sucursales);
       const cli=admin?(c.clientes&&c.clientes.nombre)||nombreCliente(c.cliente_id):'';
@@ -143,7 +148,12 @@ function renderCubiertas(){
           ] })}`:''}</span>
       </li>`;
     })}</ul>`);
+  const resto=lista.length-Math.min(lista.length,visibles);
+  $('stk-mas').hidden=!resto;
+  if(resto) $('stk-mas').textContent=`Ver ${fmtNum(Math.min(resto,POR_TANDA))} más (quedan ${fmtNum(resto)})`;
 }
+ACTIONS.stockMas=()=>{ visibles+=POR_TANDA; renderStock(); };
+const desdeArriba=()=>{ visibles=POR_TANDA; renderStock(); };
 
 async function traerCubiertas(){
   // precio_unidad no se pide por select (privilegios por columna): se incorpora desde neumaticos_precios (admin y perfil global).
@@ -583,8 +593,9 @@ export function init(){
   $('lote-form').addEventListener('submit',e=>{ e.preventDefault(); ACTIONS.loteGuardar(); });
   $('lote-form').addEventListener('input',actualizarContadorLote);
   $('lote-filas').addEventListener('keydown',teclaFilaLote);
-  $('search-stock').addEventListener('input',renderStock);
+  $('search-stock').addEventListener('input',desdeArriba);
+  $('stk-orden').addEventListener('change',desdeArriba);
   // Cambiar el cliente reduce las sucursales ofrecidas en el filtro.
   $('filter-cliente-stock').addEventListener('change',()=>{ opcionesFiltros(); renderStock(); });
-  ['filter-sucursal-stock','filter-condicion-stock'].forEach(id=>$(id).addEventListener('change',renderStock));
+  ['filter-sucursal-stock','filter-condicion-stock'].forEach(id=>$(id).addEventListener('change',desdeArriba));
 }

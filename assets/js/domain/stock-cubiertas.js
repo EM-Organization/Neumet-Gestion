@@ -311,6 +311,14 @@ export function ordenarCubiertas(rows) {
     String(a.numero_quema ?? '').localeCompare(String(b.numero_quema ?? ''), 'es', { numeric: true, sensitivity: 'base' }) || a.id - b.id);
 }
 
+// Orden elegido en Stock sobre la lista ya ordenada por quema. km: id -> número (sin dato, al final).
+export function reordenarCubiertas(rows, orden = '', km = () => null) {
+  const lista = [...(rows || [])];
+  if (orden === 'marca') return lista.sort((a, b) => `${a.marca ?? ''} ${a.modelo ?? ''}`.localeCompare(`${b.marca ?? ''} ${b.modelo ?? ''}`, 'es', { sensitivity: 'base' }));
+  if (orden === 'km') return lista.sort((a, b) => (Number(km(b.id)) || -1) - (Number(km(a.id)) || -1));
+  return lista;
+}
+
 // Resumen para la cabecera: total y cantidad por condición (solo las que tienen unidades).
 export function resumenCubiertas(rows) {
   const total = (rows || []).length;

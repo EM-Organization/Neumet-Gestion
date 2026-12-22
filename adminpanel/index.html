@@ -364,6 +364,10 @@
               <option value="poco_desgaste">Poco desgaste</option>
               <option value="nuevo">Buen estado</option>
             </select>
+            <select id="veh-orden" class="flota-select" data-cliente-only style="display:none" aria-label="Ordenar">
+              <option value="">Por urgencia</option>
+              <option value="numero">Por número de coche</option>
+            </select>
             <select id="filter-cliente-veh" aria-label="Filtrar por cliente" style="background:var(--surface);border:1px solid var(--border-strong);border-radius:9px;padding:7px 12px;font-size:var(--t-texto);font-family:var(--font);color:var(--text-primary);outline:none;cursor:pointer;">
               <option value="">Todos los clientes</option>
             </select>
@@ -471,6 +475,11 @@
             <select id="filter-condicion-stock" class="select-filter" aria-label="Filtrar por condición">
               <option value="">Todas las condiciones</option>
             </select>
+            <select id="stk-orden" class="select-filter" aria-label="Ordenar">
+              <option value="">Por quema</option>
+              <option value="marca">Por marca</option>
+              <option value="km">Más km primero</option>
+            </select>
             <button class="btn ghost" data-action="loadStock">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
               Actualizar
@@ -479,6 +488,7 @@
           </div>
           <p class="stk-resumen" id="stk-resumen" aria-live="polite"></p>
           <div id="stk-lista"></div>
+          <button type="button" class="btn ghost ver-mas" id="stk-mas" data-action="stockMas" hidden></button>
 
           <div id="stock-lotes" style="display:none">
             <div class="stk-subtitulo">
@@ -1013,7 +1023,8 @@
           <div class="rep-cpk-titulo">Mediciones</div>
           <div class="rep-filters">
             <label class="rep-field">Vehículo
-              <select id="rep-vehiculo" data-change="repVehiculoChange"></select>
+              <input type="search" id="rep-vehiculo-buscar" placeholder="Buscar matrícula o coche" aria-label="Buscar vehículo" autocomplete="off"/>
+              <select id="rep-vehiculo" data-change="repVehiculoChange" aria-label="Vehículo"></select>
             </label>
             <label class="rep-field">Desde
               <input type="date" id="rep-desde"/>
