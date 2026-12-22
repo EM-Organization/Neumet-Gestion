@@ -14,7 +14,7 @@ import { EVENTO_CAMBIO } from './cambio-neumatico.js';
 import { COLUMNAS_KM, resumenKm, indexarKm } from '../domain/km-cubierta.js';
 import { COLUMNAS_COSTO, resumenCosto, indexarCostos } from '../domain/costos.js';
 import { abrirRegistroCosto, puedeVerCostos, puedeRegistrarCosto } from './costos.js';
-import { TIPO_LABEL, validarOdometro, rutaOdometro, AVISO_ODOMETRO_SUCURSAL, ordenarEventos } from '../domain/ciclo-vida.js';
+import { TIPO_LABEL, validarOdometro, rutaOdometro, AVISO_ODOMETRO_SUCURSAL, ordenarEventos, textoNota } from '../domain/ciclo-vida.js';
 import { etiquetaMotivo } from '../domain/motivos.js';
 import { cargarMotivosCliente } from '../core/motivos.js';
 import { etiquetaCoche } from '../domain/coche.js';
@@ -126,7 +126,7 @@ function renderTimeline(){
       <div class="ciclo-ev-head"><strong>${TIPO_LABEL[e.tipo]||e.tipo}</strong> <span class="ciclo-sub">${pos}${n?' · '+(n.marca||''):(e.idneumatico?' · '+e.idneumatico:'')}</span></div>
       <div class="ciclo-sub">${fmtFecha(e.created_at)}${e.odometro_km!=null?' · '+fmtKm(e.odometro_km):''}${textoCosto(e.costo)}</div>
       ${e.motivo_codigo?html`<div class="ciclo-sub">Motivo: ${etiquetaMotivo(catalogoMotivos,e.motivo_codigo,e.motivo_texto)}</div>`:''}
-      ${e.notas?html`<div class="ciclo-ev-notas">${e.notas}</div>`:''}</div>`;
+      ${e.notas?html`<div class="ciclo-ev-notas">${textoNota(e.notas)}</div>`:''}</div>`;
   })):html`<div class="ciclo-sub">Sin eventos registrados.</div>`);
 }
 

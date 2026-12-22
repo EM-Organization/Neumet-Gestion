@@ -63,3 +63,11 @@ test('parque: totales por estado fijos y desglose según el filtro', () => {
   assert.equal(resumenParque(filas, 'stock').total, 3);
   assert.equal(resumenParque([]).pctSinRecap, 0);
 });
+
+test('alertas: «neumático» y un solo decimal en el texto que arma la base', async () => {
+  const { detalleAlerta } = await import('../../assets/js/domain/alertas.js');
+  assert.equal(detalleAlerta({ tipo: 'irregular', mensaje: 'Revisar la cubierta: 2,1 mm de diferencia entre huellas (máximo 2 mm)' }),
+    '2,1 mm de diferencia entre huellas (máximo 2 mm)');
+  assert.equal(detalleAlerta({ tipo: 'limite', mensaje: 'Desgaste límite: 0.12 mm' }), 'mide 0.1 mm');
+  assert.equal(detalleAlerta({ tipo: 'limite', mensaje: 'Desgaste límite: 2,99 mm' }), 'mide 2,9 mm');
+});

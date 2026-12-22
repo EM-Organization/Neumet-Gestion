@@ -116,7 +116,7 @@ ACTIONS.openClienteModal=function(mode,id){
   document.getElementById('f-password').value='';
   if(mode==='create'){
     document.getElementById('cli-modal-title').textContent='Nuevo cliente';
-    document.getElementById('cli-modal-sub').textContent='Sin contraseña, el cliente recibe una invitación por email';
+    document.getElementById('cli-modal-sub').textContent='Sin contraseña, el cliente recibe una invitación por correo';
     save.textContent='Crear cliente';
     fn.style.display='block'; fe.style.display='block'; fp.style.display='block';
   } else {

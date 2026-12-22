@@ -57,8 +57,11 @@ let usuario=null, actual=null;
 // Secciones que se abren solas desde su dirección. Las que necesitan un vehículo o un cliente llevan la suya (PANTALLAS).
 export const VISTAS_CON_URL=new Set(['trabajos','inspecciones','inspeccionados','vehiculos','stock','recauchutado','alertas','calidad','reportes','sucursales','empresa-usuarios','empresa-umbrales','dispositivos','mediciones','clientes','flota']);
 // Vista pedida por la dirección, o null. switchView sigue aplicando los permisos de cada rol.
+// Nombres cortos que la gente escribe a mano.
+const ALIAS_DE_VISTA={usuarios:'empresa-usuarios',umbrales:'empresa-umbrales',neumaticos:'stock'};
 export function vistaDeUrl(){
-  const v=new URLSearchParams(location.search).get('vista');
+  const pedida=new URLSearchParams(location.search).get('vista');
+  const v=Object.hasOwn(ALIAS_DE_VISTA,pedida)?ALIAS_DE_VISTA[pedida]:pedida;
   return VISTAS_CON_URL.has(v)?v:null;
 }
 // En iframes con srcdoc (smoke) el historial rechaza una URL distinta a about:srcdoc: ahí se guarda solo el estado.

@@ -66,7 +66,7 @@ export function presentacionAlerta(a) {
 // base, no la etiqueta «Desgaste lateral»), así que hay que quitar también ese.
 // Sin prefijo, el texto queda igual; sin mensaje, da cadena vacía.
 const PREFIJO_MENSAJE_BASE = Object.freeze({
-  lateral: 'Revisar alineación', direccion_aviso: 'Pasar a tracción o eje loco', direccion_limite: 'Pasar a tracción o eje loco',
+  lateral: 'Revisar alineación', irregular: 'Revisar la cubierta', direccion_aviso: 'Pasar a tracción o eje loco', direccion_limite: 'Pasar a tracción o eje loco',
 });
 export function detalleAlerta(a) {
   // El mensaje de la base para la primera rotación («Primera rotación: 38.000 km desde el montaje») repite la etiqueta
@@ -75,13 +75,15 @@ export function detalleAlerta(a) {
     const km = a.km_actual == null || a.km_actual === '' ? NaN : Number(a.km_actual);
     return Number.isFinite(km) ? `${fmtNum(km)} km desde el montaje` : '';
   }
+  // La base escribe «cubierta» y hasta dos decimales; en pantalla, «neumático» y uno solo, sin redondear (docs/21).
   const mensaje = String((a && a.mensaje) ?? '');
   const prefijos = [`${presentacionAlerta(a).etiqueta}:`];
   if (a && PREFIJO_MENSAJE_BASE[a.tipo]) prefijos.push(`${PREFIJO_MENSAJE_BASE[a.tipo]}:`);
   const prefijo = prefijos.find(p => mensaje.startsWith(p));
   const detalle = prefijo ? mensaje.slice(prefijo.length).trim() : mensaje;
   // Un «2,5 mm» suelto se leía como el umbral configurado: es la huella medida.
-  return prefijo && /^\d+([.,]\d+)? mm$/.test(detalle) ? `mide ${detalle}` : detalle;
+  const texto = detalle.replace(/(\d+[.,]\d)\d+(?= mm)/g, '$1');
+  return prefijo && /^\d+([.,]\d+)? mm$/.test(texto) ? `mide ${texto}` : texto;
 }
 
 // Recuadro de Inicio y del detalle: «× N para cambiar · ◎ N para revisar». Sin silenciadas (tienen plazo y no piden nada hasta vencer).

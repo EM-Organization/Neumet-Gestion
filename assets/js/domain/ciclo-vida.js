@@ -51,3 +51,6 @@ export function ordenarEventos(eventos, desc=false){
   const s=[...eventos].sort((a,b)=>tsOf(a)-tsOf(b) || (a.id||0)-(b.id||0));
   return desc?s.reverse():s;
 }
+
+// Las notas de los eventos las escribe la base y dicen «cubierta»: en pantalla hay un solo nombre.
+export const textoNota = n => String(n ?? '').replace(/\bcubierta del stock\b/g, 'neumático del stock');

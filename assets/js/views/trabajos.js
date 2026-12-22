@@ -11,6 +11,8 @@ import { registerActions } from '../core/actions.js';
 import { contextoListo, hayFiltroSeccional, sucursalSeleccionada, nombreSucursal } from '../core/seccional.js';
 import { enSucursal, AYUDA_TODAS_SUCURSALES } from '../domain/seccional.js';
 import { etiquetaCoche } from '../domain/coche.js';
+import { ESTADOS, wearStatus, umbralesEstado } from '../domain/estado-desgaste.js';
+import { umbralesDe } from '../domain/vehiculo-diagrama.js';
 import { nombrePosicion } from '../domain/posicion.js';
 import { tipoLayout } from '../domain/distribucion.js';
 import { fmtFecha, fmtMm, plural } from '../domain/formato.js';
@@ -137,6 +139,12 @@ async function marcar(vehiculoId, revisada) {
 }
 
 // ── Del mes ──
+// Solo lo que pide acción se marca (mayor desgaste y límite): el resto queda como dato.
+function celdaMinimo(mm, th) {
+  const id = wearStatus(mm, th);
+  if (id !== 'limite' && id !== 'mayor') return fmtMm(mm);
+  return html`<span class="badge ${id === 'limite' ? 'red' : 'orange'}" title="${ESTADOS[id].texto}"><span aria-hidden="true">${ESTADOS[id].simbolo}</span> ${fmtMm(mm)}<span class="sr-only">, ${ESTADOS[id].texto}</span></span>`;
+}
 async function cargarMes() {
   const mio = ++pedido;
   const tbody = $('mes-tbody');
@@ -152,6 +160,10 @@ async function cargarMes() {
     data = r.data; filas.push(...data.vehiculos);
     if (filas.length >= data.total_vehiculos || !data.vehiculos.length) break;
   }
+  // Umbrales de la empresa; si no cargan, los de defecto.
+  const u = await db.from('v_estado_neumaticos').select('umbral_bajo_mm,umbral_critico_mm,umbral_retiro_mm').limit(1);
+  if (mio !== pedido) return;
+  const th = umbralesEstado(umbralesDe(u.data?.[0]));
   $('mes-mes').value = data.mes;
   $('mes-total').textContent = `${plural(data.total_vehiculos, 'coche')}${filas.length < data.total_vehiculos ? ' (lista incompleta)' : ''}`;
   setHtml(tbody, filas.length
@@ -160,7 +172,7 @@ async function cargarMes() {
         <td>${v.sucursal || '—'}</td>
         <td>${fmtFecha(v.ultima_inspeccion)}</td>
         <td>${v.cantidad_inspecciones}</td>
-        <td>${fmtMm(v.mm_minimo)}</td></tr>`))
+        <td>${celdaMinimo(v.mm_minimo, th)}</td></tr>`))
     : filaEstado(5, vacio('Sin coches inspeccionados en el mes')));
 }
 const loadMes = () => (isClienteMode() ? cargarMes() : undefined);
