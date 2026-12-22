@@ -92,6 +92,7 @@ window.visualScene = async function(name, w, d, sleep, fail, log){
     'reportes-cpk': async function(){ nav('reportes'); await sleep(900); var c = $('#rep-cpk-card'); if(!c || c.hidden) fail('escena '+name+': sin Costo por km'); else c.scrollIntoView(); await sleep(300); },
     'reportes-montados': async function(){ nav('reportes'); await sleep(800); click('[data-action="segVer"]'); await sleep(700); var l = $('#seg-lista'); if(!l || !l.querySelector('tbody tr')) fail('escena '+name+': informe sin filas'); else $('.rep-seg').scrollIntoView(); await sleep(300); },
     'odometros': async function(){ nav('vehiculos'); await sleep(900); click('#btn-odometros'); await sleep(700); if(!$('#odo-lista input')) fail('escena '+name+': sin vehículos'); },
+    'stock-detalle': async function(){ nav('stock'); await sleep(900); click('#stk-lista .stk-ver'); await sleep(700); if(!$('#modal-neumatico').classList.contains('show')) fail('escena '+name+': sin detalle'); },
     'mediciones': async function(){ nav('mediciones'); await sleep(800); },
     'clientes': async function(){ nav('clientes'); await sleep(800); },
     'ficha': async function(){ nav('clientes'); await sleep(800); click('#tbody-clientes [data-action="abrirFichaCliente"]'); await sleep(900); },

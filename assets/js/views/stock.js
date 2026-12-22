@@ -10,6 +10,7 @@ import { etiquetaCoche } from '../domain/coche.js';
 import { fetchAll, PAGE_SIZE, MAX_ROWS, safeFilename } from '../domain/reportes.js';
 import { COLUMNAS_KM } from '../domain/km-cubierta.js';
 import { kmDudoso } from '../domain/quema.js';
+import { abrirDetalleNeumatico } from './neumatico-detalle.js';
 import { COLUMNAS_COSTO } from '../domain/costos.js';
 import { rendimientoFila, cubiertasCsv, SIN_DATO } from '../domain/rendimiento-cubierta.js';
 import { puedeVerCostos } from './costos.js';
@@ -131,7 +132,7 @@ function renderCubiertas(){
       const pm=puedeVerCostos()&&c.precio_unidad!==null?precioPorMm(c.precio_unidad,c.profundidad_inicial_mm,umbralDe(c.cliente_id)):null;
       return html`<li class="stk-fila" data-cubierta="${c.id}">
         <span class="stk-quema">${c.numero_quema||'—'}${cli?html`<span class="stk-sub">${cli}</span>`:''}</span>
-        <span class="stk-desc">${c.marca||'Sin marca'}${c.modelo?html` <span class="stk-sub">${c.modelo}</span>`:''}${det?html`<span class="stk-sub">${det}</span>`:''}</span>
+        <span class="stk-desc"><button type="button" class="stk-ver" data-action="verNeumatico" data-args="[${c.id}]" aria-label="Ver el detalle del neumático ${etq}">${c.marca||'Sin marca'}</button>${c.modelo?html` <span class="stk-sub">${c.modelo}</span>`:''}${det?html`<span class="stk-sub">${det}</span>`:''}</span>
         <span class="stk-cond"><span class="badge ${claseCondicion(c.condicion)}">${etiquetaCondicion(c.condicion)}</span></span>
         <span class="stk-loc${c.sucursal_id===null&&!reca?' stk-sin':''}">${loc}</span>
         <span class="stk-compra">${c.fecha_compra?fmtFecha(new Date(c.fecha_compra+'T00:00:00')):'—'}${c.precio_unidad!==null?html`<span class="stk-sub">${fmtPesos(c.precio_unidad)}</span>`:''}${pm!==null?html`<span class="stk-sub">$ ${fmtNum(pm,2)} por mm</span>`:''}</span>
@@ -151,6 +152,18 @@ function renderCubiertas(){
   const resto=lista.length-Math.min(lista.length,visibles);
   $('stk-mas').hidden=!resto;
   if(resto) $('stk-mas').textContent=`Ver ${fmtNum(Math.min(resto,POR_TANDA))} más (quedan ${fmtNum(resto)})`;
+}
+ACTIONS.verNeumatico=function(id){
+  const c=cubiertas.find(x=>String(x.id)===String(id)); if(!c) return;
+  const rd=rendimientoFila(rendKm.get(c.id),rendCosto.get(c.id),{conCostos:puedeVerCostos()});
+  abrirDetalleNeumatico(c,{ condicion:etiquetaCondicion(c.condicion), ubicacion:enReca.has(c.id)?'En recauchutado':nombreUbicacion(c.sucursal_id,sucursales),
+    precio:puedeVerCostos()&&c.precio_unidad!==null&&c.precio_unidad!==undefined?fmtPesos(c.precio_unidad):'', km:rd.kmTexto, cpk:rd.cpkTexto!==null&&rd.cpkTexto!==SIN_DATO?rd.cpkTexto:'' });
+};
+// La fila entera abre el detalle; los botones y el menú «Más» hacen lo suyo.
+function abrirFilaStock(e){
+  if(e.target.closest('button, a, input, select, [data-menu-mas]')) return;
+  const fila=e.target.closest('[data-cubierta]');
+  if(fila) ACTIONS.verNeumatico(fila.dataset.cubierta);
 }
 ACTIONS.stockMas=()=>{ visibles+=POR_TANDA; renderStock(); };
 const desdeArriba=()=>{ visibles=POR_TANDA; renderStock(); };
@@ -593,6 +606,7 @@ export function init(){
   $('lote-form').addEventListener('submit',e=>{ e.preventDefault(); ACTIONS.loteGuardar(); });
   $('lote-form').addEventListener('input',actualizarContadorLote);
   $('lote-filas').addEventListener('keydown',teclaFilaLote);
+  $('stk-lista').addEventListener('click',abrirFilaStock);
   $('search-stock').addEventListener('input',desdeArriba);
   $('stk-orden').addEventListener('change',desdeArriba);
   // Cambiar el cliente reduce las sucursales ofrecidas en el filtro.

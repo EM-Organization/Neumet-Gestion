@@ -47,4 +47,18 @@ export function registrar(env) {
       env.sql(`update public.vehiculos set odometro_km = ${v.odometro_km ?? 'null'} where id = ${v.id}`);
     }
   });
+
+  test('detalle de neumático (global): abre desde la fila de Stock con los datos de la base', async () => {
+    const [c] = json(env, `select id, marca from public.neumaticos where cliente_id = (select cliente_id from public.vehiculos where patente = 'DEMO010')
+      and estado = 'almacenado' and vehiculo_id is null order by id limit 1`);
+    await flujo(env, 'neumatico-detalle', 'global', async p => {
+      await irA(p, 'stock');
+      await p.esperar(`document.querySelector('[data-cubierta="${c.id}"]')`, { que: 'fila de stock' });
+      await p.click(`[data-cubierta="${c.id}"] .stk-desc`);
+      await p.esperar(`document.querySelector('#modal-neumatico').classList.contains('show') && /Historial/.test(document.querySelector('#neu-det-cuerpo').textContent)`, { que: 'detalle con historial' });
+      assert.ok((await texto(p, '#neu-det-titulo')).includes(c.marca));
+      await p.click('#modal-neumatico [data-action="neumaticoDetalleCerrar"]');
+      await p.esperar(`!document.querySelector('#modal-neumatico').classList.contains('show')`, { que: 'detalle cerrado' });
+    });
+  });
 }

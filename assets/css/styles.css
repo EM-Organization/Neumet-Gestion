@@ -453,6 +453,11 @@
   .odo-estado { grid-column:1 / -1; font-size:var(--t-nota); color:var(--text-secondary); }
   .odo-estado:empty { display:none; }
   .odo-resumen { margin-right:auto; font-size:var(--t-nota); color:var(--text-secondary); }
+  .stk-fila[data-cubierta] { cursor:pointer; }
+  .stk-ver { background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .neu-datos { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px 16px; margin:0 0 16px; }
+  .neu-datos dt { font-size:var(--t-nota); color:var(--text-secondary); }
+  .neu-datos dd { margin:0; }
   .parque-cifras { display:flex; flex-wrap:wrap; gap:24px; list-style:none; padding:0; margin:0 0 12px; }
   .parque-cifras strong { display:block; font-size:var(--t-titulo); }
   .parque-filtros { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
