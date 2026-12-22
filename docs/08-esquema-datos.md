@@ -1771,7 +1771,7 @@ Dos funciones de solo lectura, `SECURITY INVOKER` (la RLS decide el alcance), co
 - **Pruebas:** `tests/sql/t_125_parque_y_seguimiento.sql` (90 vehículos, cada rol, límite de 8 s), `tests/unit/seguimiento.test.mjs`, `tests/e2e/specs/parque.mjs`.
 - **Límites:** el usuario de sucursal no ve el stock sin vehículo. La pantalla muestra 100 filas del informe; el CSV y el imprimible, todas.
 
-## AM.1 Quema editable cuando está vacía (`20261222020000`; sin aplicar)
+## AM.1 Quema editable cuando está vacía (`20261222020000`; aplicada el 2026-12-22)
 `stock_cubierta_editar` admite la clave `numero_quema` solo si el neumático no tiene una (los importados llegaron sin ella): hasta 40 caracteres, única por cliente sin distinguir mayúsculas; cargada, no se cambia (22023). Mismos permisos que antes; el cambio queda en `audit_log`.
 Prueba: `tests/sql/t_126_quema_editable.sql`.
 
