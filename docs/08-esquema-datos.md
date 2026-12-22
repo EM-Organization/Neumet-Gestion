@@ -1762,3 +1762,11 @@ Definiciones:
 
 Prueba: `t_124` (90 vehículos 6x2, límite de 5 s; también filtro por sucursal, por vehículo y usuario de sucursal). Falla sin la migración. Regla para las funciones que unan una vista de estado con otra tabla: medirlas con una flota de tamaño real y con el rol del usuario.
 
+## AL.1 Parque y seguimiento de montados (`20261222010000`; sin aplicar)
+Dos funciones de solo lectura, `SECURITY INVOKER` (la RLS decide el alcance), con `execute` para `authenticated` y sin acceso para `anon`.
+- **`parque_neumaticos(cliente, sucursal)`**: cantidades por grupo (`montados`: en un vehículo activo; `stock`; `bajas`), marca y `recauchutado`. La usa Inicio.
+- **`seguimiento_montados(cliente, sucursal, vehiculo)`**: un objeto por neumático montado con huellas, umbral de retiro, km (`v_km_cubierta`), si la última medición está en revisión y si se recauchutó en la plataforma. La proyección se calcula en `domain/seguimiento.js`.
+- **Regla única de «recauchutado»:** `vida >= 1` o condición `recauchutado`.
+- **Proyección:** `km por mm = km de la vida actual / (inicial − mínima actual)`; `restantes = km por mm × max(0, mínima − umbral)`. No se proyecta (y se dice qué falta) sin odómetro, sin profundidad inicial, sin desgaste medible, con la medición en revisión, en el auxilio, ni en un recauchutado con km de vidas anteriores.
+- **Pruebas:** `tests/sql/t_125_parque_y_seguimiento.sql` (90 vehículos, cada rol, límite de 8 s), `tests/unit/seguimiento.test.mjs`, `tests/e2e/specs/parque.mjs`.
+- **Límites:** el usuario de sucursal no ve el stock sin vehículo. La pantalla muestra 100 filas del informe; el CSV y el imprimible, todas.
