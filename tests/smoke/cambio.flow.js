@@ -14,7 +14,7 @@ window.cambioFlow = async function(w, d, sleep, fail, log){
   var modal = $('#modal-cambio');
   if(!modal || !modal.classList.contains('show')){ fail('cambio: el modal no se abrió'); btn.remove(); return; }
   if($('#cambio-actual').textContent.indexOf('Delantera izquierda') === -1 || /\bP\d/.test($('#cambio-actual').textContent)) fail('cambio: no muestra el neumático actual con nombre de posición: '+$('#cambio-actual').textContent);
-  if($('#cambio-actual').textContent.indexOf('Neumático nuevo') === -1 || /vida \d/.test($('#cambio-actual').textContent)) fail('cambio: «vida 0» y km sin formato: '+$('#cambio-actual').textContent);
+  if($('#cambio-actual').textContent.indexOf('Sin recauchutar') === -1 || /vida \d/.test($('#cambio-actual').textContent)) fail('cambio: «vida 0» y km sin formato: '+$('#cambio-actual').textContent);
   if($('#cambio-form').tagName !== 'FORM' || $('#cambio-confirmar').type !== 'submit') fail('cambio: el modal debe ser un formulario con envío por Enter');
   if($('#cambio-actual').innerHTML.indexOf('<MultiWay>') !== -1) fail('cambio: HTML sin escapar');
   if(d.querySelectorAll('input[name="cambio-destino"]').length !== 4) fail('cambio: faltan los 4 destinos');

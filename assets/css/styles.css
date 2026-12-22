@@ -442,6 +442,7 @@
   .flota-meta { font-size:var(--t-nota); color:var(--text-secondary); line-height:1.5; }
   .flota-link { align-self:flex-start; padding-left:0; color:var(--accent-dark); text-decoration:underline; }
   .flota-vacio { padding:24px; text-align:center; color:var(--text-tertiary); font-size:var(--t-texto); }
+  [aria-busy="true"] { opacity:.6; }
   .alert-chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
   .alert-chip { display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border-strong); border-radius:999px; padding:5px 12px 5px 6px; font:inherit; font-size:var(--t-texto); font-weight:700; color:var(--text-primary); cursor:pointer; }
   .alert-chip.active { border-color:var(--accent-dark); box-shadow:0 0 0 3px var(--accent-light); }

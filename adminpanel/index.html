@@ -879,13 +879,17 @@
           <div>
             <div class="page-title">Alertas</div>
           </div>
-          <button class="btn ghost" data-action="loadAlertas">Actualizar</button>
+          <div class="ficha-actions">
+            <button type="button" class="btn ghost" data-action="irA" data-args='["calidad"]'>Mediciones a revisar</button>
+            <button class="btn ghost" data-action="loadAlertas">Actualizar</button>
+          </div>
         </div>
         <div class="ficha-sub" id="alert-umbral-aviso" hidden>Los umbrales de las alertas se ajustan en Empresa &gt; Umbrales.</div>
         <div class="ficha-sub" id="alert-ayuda">Desgaste límite: la huella mínima está bajo el umbral de retiro de la empresa.</div>
         <div class="alert-chips" id="alert-chips"></div>
         <div class="toolbar">
           <select id="alert-cliente" class="flota-select" data-admin-only aria-label="Cliente"><option value="">Todos los clientes</option></select>
+          <select id="alert-tipo" class="flota-select" aria-label="Filtrar por problema"><option value="">Todos los problemas</option></select>
           <span class="flota-meta" id="alert-count"></span>
         </div>
         <div class="rep-progress" id="alert-msg" role="status" aria-live="polite"></div>

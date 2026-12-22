@@ -241,10 +241,10 @@ test('validarRotacion: el aviso nombra el intercambio con nombres de posición',
   assert.doesNotMatch(validarRotacion(ns, 10, 1, 2, 10).aviso, /\bP\d/);
 });
 
-test('etiquetaVida: vida 0 es neumático nuevo, sin el código «vida»', () => {
-  assert.equal(etiquetaVida(0), 'Neumático nuevo');
-  assert.equal(etiquetaVida(undefined), 'Neumático nuevo');
-  assert.equal(etiquetaVida(2), 'recauchutado 2');
+test('etiquetaVida: vida 0 es «Sin recauchutar» (puede estar usado), sin el código «vida»', () => {
+  assert.equal(etiquetaVida(0), 'Sin recauchutar');
+  assert.equal(etiquetaVida(undefined), 'Sin recauchutar');
+  assert.equal(etiquetaVida(2), 'Recauchutado 2');
 });
 
 test('avisoRotacion: lo que informó la RPC manda sobre lo leído antes', () => {

@@ -8,7 +8,7 @@ import { estadoContable } from '../domain/auxilio.js';
 import { db } from '../core/supabase.js';
 import { html, setHtml, joinHtml } from '../core/html.js';
 import { showToast, userError, relDate, setStatus } from '../core/ui.js';
-import { isClienteMode, currentClienteNombre, currentSucursalId, esUsuarioSucursal } from '../core/auth.js';
+import { isClienteMode, currentClienteId, currentClienteNombre, currentSucursalId, esUsuarioSucursal } from '../core/auth.js';
 import { registerView, switchView } from '../core/nav.js';
 import { contextoListo, filtrarFilas, filtrarConsulta, hayFiltroSeccional, sucursalSeleccionada, nombreSucursal } from '../core/seccional.js';
 import { registerActions } from '../core/actions.js';
@@ -19,7 +19,7 @@ import {
   estadoInicio, resumenNeumaticos, requierenAtencion, proximosCambios, resumenDispositivos, ultimaMedicion,
   clientesConUrgencias, textoSemanas, ultimasMediciones, MAX_ULTIMAS, cifrasVisibles, peorCambio, desgasteAlto, ruedaParaVer,
 } from '../domain/inicio.js';
-import { fmtNum, fmtFecha, fmtFechaLarga, plural } from '../domain/formato.js';
+import { fmtNum, fmtMm, fmtFecha, fmtFechaLarga, plural } from '../domain/formato.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { nombrePosicion, resumenPosiciones, modeloMini, agruparPorVehiculo } from '../domain/posicion.js';
 import { textoAvisoInicio } from '../domain/calidad.js';
@@ -59,7 +59,7 @@ function filaAtencion(v, porVeh) {
 function filaProximo(p, porVeh) {
   const filas = porVeh.get(p.vehiculo_id) || [];
   return filaMini(p, filas, {
-    destacadas: [p.posicion], detalle: `${nombrePosicion(p.posicion, tipoDe(p.vehiculo_id))}${p.mm !== null ? ` · ${fmtNum(p.mm, 1)} mm` : ''}`,
+    destacadas: [p.posicion], detalle: `${nombrePosicion(p.posicion, tipoDe(p.vehiculo_id))}${p.mm !== null ? ` · ${fmtMm(p.mm)}` : ''}`,
     dato: html`<span class="inicio-semanas">${textoSemanas(p.semanas)}</span>`,
   });
 }
@@ -234,14 +234,19 @@ function contenidoFlota({ estadoRows, alertas, salud, resumen, ultimas = [], rev
     ${lineaDispositivos(resumenDispositivos(salud), cliente)}`;
 }
 
+let carga = 0; // descarta la respuesta de una carga ya reemplazada (cambio de sucursal o de usuario)
 export async function load() {
   const cont = $('inicio-contenido');
+  const mia = ++carga;
   await contextoListo();
+  if (mia !== carga) return;
   const sel = hayFiltroSeccional() ? sucursalSeleccionada() : '';
+  // Los mismos datos ya en pantalla se quedan mientras se actualizan; los de otra sucursal se borran enseguida.
+  const clave = `${currentClienteId ?? ''}|${currentSucursalId ?? ''}|${sel}`;
   $('inicio-title').textContent = 'Inicio';
   $('inicio-subtitle').textContent = [isClienteMode() ? currentClienteNombre : '', esUsuarioSucursal() && nombreSucursal(currentSucursalId) ? `Sucursal ${nombreSucursal(currentSucursalId)}` : '', fmtFechaLarga(new Date()), sel ? nombreSucursal(sel) : ''].filter(Boolean).join(' · ');
   cont.setAttribute('aria-busy', 'true');
-  setHtml(cont, estadoCarga('Cargando…'));
+  if (cont.dataset.clave !== clave) setHtml(cont, estadoCarga('Cargando…'));
   const [est, al, sa, res, veh, dis, ult, vtp, rev] = await Promise.all([
     fetchAll((from, to) => db.from('v_estado_neumaticos').select('*').order('vehiculo_id').order('posicion').range(from, to), { pageSize: PAGE_SIZE, max: MAX_FILAS }),
     fetchAll((from, to) => db.from('v_alertas').select('*').order('vehiculo_id').order('posicion').order('tipo').range(from, to), { pageSize: PAGE_SIZE, max: MAX_FILAS }),
@@ -257,10 +262,12 @@ export async function load() {
     // Mediciones sospechosas por resolver (la RLS limita el alcance). Si falla, solo se omite el aviso.
     db.from('mediciones').select('id,vehiculo_id,calidad').eq('calidad', 'sospechosa').limit(1000),
   ]);
+  if (mia !== carga) return;
   cont.setAttribute('aria-busy', 'false');
   const err = est.error || al.error || sa.error || res.error || veh.error || dis.error;
-  if (err) { setStatus(false); showToast(userError(err), true); setHtml(cont, estadoError('', 'loadInicio')); return; }
+  if (err) { setStatus(false); console.error(err); cont.dataset.clave = ''; setHtml(cont, estadoError('', 'loadInicio')); return; }
   setStatus(true);
+  cont.dataset.clave = clave;
   let salud = sa.data || [];
   if (dis.data) { const ok = new Set(dis.data.map(d => String(d.id))); salud = salud.filter(f => ok.has(String(f.dispositivo_id))); }
   setHtml(cont, render({

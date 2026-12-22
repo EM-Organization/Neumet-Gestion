@@ -24,11 +24,18 @@ let vehiculos=[], resumenes=new Map(), resumenesListos=false, estadoPendiente=fa
 
 // Sin búsqueda, la lista espera el estado de los neumáticos (consulta pesada) para ordenar por urgencia.
 // Con búsqueda, pinta en cuanto llegan las filas: el estado se agrega cuando llega, sin reordenar.
-let cargaId=0;
+let cargaId=0, sucursalCargada='';
 export async function loadVehiculos(){
   const mi=++cargaId;
   setStatus(true);
   await contextoListo();
+  if(mi!==cargaId) return;
+  const sel=hayFiltroSeccional()?sucursalSeleccionada():'';
+  if(sel!==sucursalCargada&&isClienteMode()){
+    sucursalCargada=sel;
+    document.getElementById('veh-contador').textContent='Cargando…';
+    setHtml(document.getElementById('veh-lista'), html`<li>${estadoCarga()}</li>`);
+  }
   const {rows,error}=await fetchAll((from,to)=>{
     let q=filtrarConsulta(db.from('vehiculos')
       .select('id,nombre,patente,numero,tipo_ruedas,distribucion,activo,cliente_id,sucursal_id,fecha_compra,ultimo_servicio,notas,clientes(nombre)')
@@ -40,7 +47,7 @@ export async function loadVehiculos(){
   // Llegar aquí implica carga vigente (la guarda de arriba). Un error deja de esperar el estado: si no, «Cargando…» quedaría pegado
   // al buscar sin texto, porque una carga anterior (A) seguía con estadoPendiente=true.
   if(error){
-    estadoPendiente=false; cargaFallida=true; setStatus(false); showToast(userError(error),true);
+    estadoPendiente=false; cargaFallida=true; setStatus(false); console.error(error);
     document.getElementById('veh-contador').textContent='';
     setHtml(document.getElementById('veh-lista'), estadoError('','loadVehiculos')); return;
   }

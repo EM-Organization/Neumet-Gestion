@@ -10,7 +10,7 @@ import { validarMotivo, validarOdometroObligatorio, tipoMotivoCambio, etiquetaMo
 export const nombrePos = (posicion, tipo) => nombrePosicion(posicion, tipo) || `Posición ${Number(posicion)}`;
 
 // Vida 0 es un neumático nuevo; el operario no maneja el código «vida».
-export const etiquetaVida = vida => (Number(vida) > 0 ? `recauchutado ${fmtNum(vida)}` : 'Neumático nuevo');
+export const etiquetaVida = vida => (Number(vida) > 0 ? `Recauchutado ${fmtNum(vida)}` : 'Sin recauchutar');
 
 export const DESTINOS = [
   { id: 'baja', label: 'Baja por desgaste', ayuda: 'El neumático se retira definitivamente.' },

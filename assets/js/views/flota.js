@@ -106,7 +106,7 @@ export async function load() {
     filtrando ? fetchAll((from, to) => db.from('v_alertas').select('*').order('vehiculo_id').order('posicion').order('tipo').range(from, to),
       { pageSize: PAGE_SIZE, max: MAX_FILAS }) : Promise.resolve({ rows: [], error: null }),
   ]);
-  if (est.error || res.error || al.error) { showToast(userError(est.error || res.error || al.error), true); setHtml($('flota-grid'), estadoError('', 'loadFlota')); return; }
+  if (est.error || res.error || al.error) { console.error(est.error || res.error || al.error); setHtml($('flota-grid'), estadoError('', 'loadFlota')); return; }
   estadoRows = filtrando ? filtrarFilas(est.rows) : est.rows;
   resumen = res.data || [];
   if (filtrando) {
