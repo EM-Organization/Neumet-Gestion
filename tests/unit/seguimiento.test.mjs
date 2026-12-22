@@ -93,3 +93,14 @@ test('stock: la quema se envía solo si el neumático no tenía; km imposibles s
   assert.deepEqual([kmDudoso(2393517), kmDudoso(1000000), kmDudoso(null)], [true, false, false]);
 });
 
+test('odómetros: solo números, no baja y los saltos grandes se confirman', async () => {
+  const { validarLectura, filtrarYOrdenar } = await import('../../assets/js/domain/odometros.js');
+  assert.deepEqual(validarLectura(null, '125.300'), { ok: true, valor: 125300 });
+  assert.equal(validarLectura(1000, '999').ok, false);
+  assert.equal(validarLectura(1000, '12a').ok, false);
+  assert.equal(validarLectura(1000, '200000').confirmar, true);
+  assert.equal(validarLectura(1000, '200000', true).ok, true);
+  assert.deepEqual(filtrarYOrdenar([{ nombre: '101' }, { nombre: '26' }]).map(v => v.nombre), ['26', '101']);
+  assert.equal(filtrarYOrdenar([{ nombre: '101', patente: 'AB 1' }], 'ab1').length, 1);
+});
+

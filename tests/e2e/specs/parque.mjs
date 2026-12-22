@@ -26,4 +26,25 @@ export function registrar(env) {
       assert.ok(await p.eval(`document.querySelectorAll('#seg-lista tbody tr').length > 0`));
     });
   });
+
+  test('odómetros (global): cargar desde Vehículos con Enter queda en la base y no permite bajar', async () => {
+    const [v] = json(env, `select id, odometro_km from public.vehiculos where patente = 'DEMO010'`);
+    const nuevo = Number(v.odometro_km || 0) + 1234;
+    try {
+      await flujo(env, 'odometros', 'global', async p => {
+        await irA(p, 'vehiculos');
+        await p.click('#btn-odometros');
+        await p.esperar(`document.querySelector('#odo-${v.id}')`, { que: 'lista de odómetros' });
+        const escribir = valor => p.eval(`(() => { const i = document.querySelector('#odo-${v.id}'); i.value = '${valor}';
+          i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`);
+        await escribir(nuevo);
+        await p.esperar(`/Guardado/.test(document.querySelector('[data-vehiculo="${v.id}"] .odo-estado')?.textContent || '')`, { que: 'guardado' });
+        await escribir(1);
+        await p.esperar(`/menor que el anterior/.test(document.querySelector('[data-vehiculo="${v.id}"] .odo-estado')?.textContent || '')`, { que: 'rechazo' });
+      });
+      assert.equal(Number(env.sql(`select odometro_km from public.vehiculos where id = ${v.id}`)), nuevo);
+    } finally {
+      env.sql(`update public.vehiculos set odometro_km = ${v.odometro_km ?? 'null'} where id = ${v.id}`);
+    }
+  });
 }

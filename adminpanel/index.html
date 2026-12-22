@@ -347,6 +347,7 @@
             <div>
               <div class="page-title">Vehículos</div>
             </div>
+            <button type="button" class="btn" id="btn-odometros" data-cliente-only style="display:none" data-action="odometrosAbrir">Cargar odómetros</button>
             <button type="button" class="btn primary" id="btn-veh-agregar" data-empresa-only style="display:none" data-action="vehiculoAgregarAbrir">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               Agregar vehículo
@@ -1628,6 +1629,23 @@
 </div>
 
 <!-- Modal Mover cubierta de sucursal -->
+<div class="modal-backdrop" id="modal-odometros" data-backdrop-close="odometrosCerrar">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <div class="modal-title">Cargar odómetros</div>
+      <div class="modal-sub">Escribir los km y Enter: guarda y pasa al siguiente.</div>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label for="odo-buscar" class="sr-only">Buscar vehículo</label><input type="search" id="odo-buscar" placeholder="Matrícula o número de coche" autocomplete="off"/></div>
+      <ul class="odo-lista" id="odo-lista"></ul>
+    </div>
+    <div class="modal-footer">
+      <span class="odo-resumen" id="odo-resumen" role="status"></span>
+      <button type="button" class="btn" data-action="odometrosCerrar">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="modal-cubierta-mover" data-backdrop-close="cubiertaMoverCerrar">
   <div class="modal">
     <div class="modal-header">

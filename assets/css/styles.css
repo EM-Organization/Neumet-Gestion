@@ -447,6 +447,12 @@
   @media (min-width: 701px) { .alert-mismo > .mini-veh, .alert-mismo .alert-veh, .alert-mismo .dash-fleet-pat { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } .alert-sigue > td { border-top-color:transparent; } }
   .alert-grupo { color:var(--text-secondary); font-size:var(--t-nota); }
   .ver-mas { display:block; margin:12px auto 0; }
+  .odo-lista { list-style:none; padding:0; margin:0; max-height:50vh; overflow-y:auto; }
+  .odo-fila { display:grid; grid-template-columns:1fr 130px; gap:4px 12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
+  .odo-fila input { min-height:40px; text-align:right; font:inherit; padding:6px 10px; border:1px solid var(--border-strong); border-radius:9px; background:var(--surface); width:100%; }
+  .odo-estado { grid-column:1 / -1; font-size:var(--t-nota); color:var(--text-secondary); }
+  .odo-estado:empty { display:none; }
+  .odo-resumen { margin-right:auto; font-size:var(--t-nota); color:var(--text-secondary); }
   .parque-cifras { display:flex; flex-wrap:wrap; gap:24px; list-style:none; padding:0; margin:0 0 12px; }
   .parque-cifras strong { display:block; font-size:var(--t-titulo); }
   .parque-filtros { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }

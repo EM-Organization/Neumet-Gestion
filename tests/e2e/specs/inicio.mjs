@@ -74,7 +74,7 @@ export function textoPeorEsperado(filas) {
   const caida = f => (f.antes === null ? 0 : Math.max(0, -redondeo(f.ahora, f.antes)));
   const peor = [...filas].sort((a, b) => estado(a) - estado(b) || caida(b) - caida(a) || a.posicion - b.posicion)[0];
   const dif = peor.antes === null ? null : redondeo(peor.ahora, peor.antes);
-  const cambio = dif === null ? 'Sin medición previa' : `${dif > 0 ? '+' : dif < 0 ? '−' : ''}${f1(Math.abs(dif))} mm`;
+  const cambio = dif === null ? 'Sin medición previa' : `cambio ${dif > 0 ? '+' : dif < 0 ? '−' : ''}${f1(Math.abs(dif))} mm`;
   const partes = [nombrePosicion(peor.posicion), ESTADOS[CLAVE_BASE[peor.estado ?? 'desconocido']].texto, cambio];
   // Caída alta: más de 1 mm perdido entre visitas. Se marca aunque no sea la rueda del peor cambio (no se oculta).
   const altos = filas.filter(f => f.antes !== null && -redondeo(f.ahora, f.antes) > 1)
