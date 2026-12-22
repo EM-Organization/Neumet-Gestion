@@ -898,6 +898,7 @@
         <div class="toolbar">
           <select id="alert-cliente" class="flota-select" data-admin-only aria-label="Cliente"><option value="">Todos los clientes</option></select>
           <select id="alert-tipo" class="flota-select" aria-label="Filtrar por problema"><option value="">Todos los problemas</option></select>
+          <select id="alert-orden" class="flota-select" aria-label="Ordenar"><option value="vehiculo">Agrupadas por vehículo</option><option value="antiguas">Más antiguas primero</option></select>
           <span class="flota-meta" id="alert-count"></span>
         </div>
         <div class="rep-progress" id="alert-msg" role="status" aria-live="polite"></div>
@@ -907,6 +908,7 @@
             <tbody id="alert-tbody"></tbody>
           </table>
         </div>
+        <button type="button" class="btn ghost ver-mas" id="alert-mas" data-action="alertasMas" hidden></button>
       </div>
 
       <!-- FICHA DE CLIENTE -->

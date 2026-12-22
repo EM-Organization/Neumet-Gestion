@@ -142,3 +142,32 @@ export function traducirErrorAlerta(err) {
   if (code === '22023' || code === '23514' || code === '22004') return 'Datos inválidos. Revisar los valores.';
   return 'No se pudo completar la operación';
 }
+
+// «Para cambiar» es lo que está en desgaste límite; el resto, «para revisar» (igual que el recuadro de Inicio).
+export const esParaCambiar = a => a.tipo === 'limite' || a.color === 'rojo';
+// Valor del filtro por problema: '' todos, 'sev:cambiar' | 'sev:revisar' por urgencia, o un tipo.
+export function filtrarPorProblema(alertas, valor = '') {
+  if (!valor) return [...(alertas || [])];
+  if (valor === 'sev:cambiar') return (alertas || []).filter(esParaCambiar);
+  if (valor === 'sev:revisar') return (alertas || []).filter(a => !esParaCambiar(a));
+  return (alertas || []).filter(a => a.tipo === valor);
+}
+
+const clavePosicion = a => (a.posicion === null || a.posicion === undefined ? 0 : Number(a.posicion));
+const masVieja = (a, b) => String(a.abierta_at || '').localeCompare(String(b.abierta_at || ''));
+
+// orden: 'vehiculo' junta las alertas de cada coche (primero los que más neumáticos tienen para cambiar); 'antiguas' por fecha.
+export function ordenarParaAtender(alertas, orden = 'vehiculo') {
+  const lista = [...(alertas || [])];
+  if (orden === 'antiguas') return lista.sort(masVieja);
+  const grupos = new Map();
+  for (const a of lista) {
+    const g = grupos.get(a.vehiculo_id) || grupos.set(a.vehiculo_id, { filas: [], cambiar: 0, nombre: String(a.vehiculo_nombre ?? '') }).get(a.vehiculo_id);
+    g.filas.push(a);
+    if (esParaCambiar(a)) g.cambiar++;
+  }
+  return [...grupos.values()]
+    .sort((x, y) => y.cambiar - x.cambiar || y.filas.length - x.filas.length || x.nombre.localeCompare(y.nombre, 'es', { numeric: true }))
+    .flatMap(g => g.filas.sort((a, b) => Number(esParaCambiar(b)) - Number(esParaCambiar(a)) || clavePosicion(a) - clavePosicion(b)));
+}
+

@@ -444,6 +444,9 @@
   .flota-link { align-self:flex-start; padding-left:0; color:var(--accent-dark); text-decoration:underline; }
   .flota-vacio { padding:24px; text-align:center; color:var(--text-tertiary); font-size:var(--t-texto); }
   [aria-busy="true"] { opacity:.6; }
+  @media (min-width: 701px) { .alert-mismo > .mini-veh, .alert-mismo .alert-veh, .alert-mismo .dash-fleet-pat { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } .alert-sigue > td { border-top-color:transparent; } }
+  .alert-grupo { color:var(--text-secondary); font-size:var(--t-nota); }
+  .ver-mas { display:block; margin:12px auto 0; }
   .parque-cifras { display:flex; flex-wrap:wrap; gap:24px; list-style:none; padding:0; margin:0 0 12px; }
   .parque-cifras strong { display:block; font-size:var(--t-titulo); }
   .parque-filtros { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
