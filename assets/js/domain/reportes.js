@@ -78,7 +78,7 @@ export function resumenFlota(rows) {
     const min = huellaMinima(r);
     return { vehiculo_id: r.vehiculo_id, nombre: r.vehiculos?.nombre ?? '', patente: r.vehiculos?.patente ?? '',
       posicion: num(r.posicion), idneumatico: r.idneumatico ?? null, mm1: num(r.mm1), mm2: num(r.mm2), mm3: num(r.mm3),
-      minimo: r2(min), promedio: r2(avg), estado: wearStatus(min), created_at: r.created_at };
+      minimo: r2(min), promedio: r2(avg), estado: r.estado ?? wearStatus(min), created_at: r.created_at };
   }).sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '') || (a.posicion ?? 0) - (b.posicion ?? 0));
   neumaticos.forEach(n => {
     const key = estadoContable(n) ?? 'desconocido'; // el auxilio no cuenta como advertencia
@@ -117,4 +117,14 @@ export async function fetchAll(fetchPage, { pageSize = PAGE_SIZE, max = MAX_ROWS
     if (rows.length >= max) return { rows: rows.slice(0, max), truncated: got.length === pageSize || rows.length > max, error: null };
     if (got.length < pageSize) return { rows, truncated: false, error: null };
   }
+}
+
+// Filas de v_estado_neumaticos (la fuente de Inicio) con la forma que espera resumenFlota: el reporte sin rango de
+// fechas cuenta los neumáticos montados hoy, con los umbrales de la empresa, no el historial de cada posición.
+export function filasDeEstado(rows) {
+  return (rows || []).map(r => ({
+    vehiculo_id: r.vehiculo_id, posicion: r.posicion, idneumatico: r.idneumatico, mm1: r.mm1, mm2: r.mm2, mm3: r.mm3,
+    promedio: r.promedio, estado: r.estado, created_at: r.ultima_medicion_at,
+    vehiculos: { nombre: r.vehiculo_nombre, patente: r.patente },
+  }));
 }

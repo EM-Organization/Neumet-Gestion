@@ -53,7 +53,7 @@ async function cargarSemana() {
   for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
     const { data, error } = await db.rpc('plan_de_trabajo', { p_cliente_id: currentClienteId, p_sucursal_id: sucursal(), p_limite: POR_PAGINA, p_pagina: pagina });
     if (mio !== pedido) return;
-    if (error) { showToast(userError(error), true); setHtml(caja, estadoError('', 'trabajosRecargar')); return; }
+    if (error) { console.error(error); setHtml(caja, estadoError('', 'trabajosRecargar')); return; }
     totales = data.totales; filas.push(...data.vehiculos); hayMas = data.hay_mas;
     if (!hayMas) break;
   }
@@ -116,7 +116,7 @@ async function cargarInspecciones() {
   await contextoListo();
   const { data, error } = await db.rpc('inspecciones_dia', { p_cliente_id: currentClienteId, p_fecha: fecha, p_sucursal_id: sucursal() });
   if (mio !== pedido) return;
-  if (error) { showToast(userError(error), true); setHtml($('insp-lista'), estadoError('', 'trabajosRecargar')); return; }
+  if (error) { console.error(error); setHtml($('insp-lista'), estadoError('', 'trabajosRecargar')); return; }
   $('insp-fecha').value = data.fecha;
   inspecciones = data.vehiculos;
   pintarInspecciones();
@@ -148,7 +148,7 @@ async function cargarMes() {
   for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
     const r = await db.rpc('vehiculos_inspeccionados', { p_cliente_id: currentClienteId, p_mes: $('mes-mes').value || null, p_pagina: pagina, p_por_pagina: POR_PAGINA, p_sucursal_id: sucursal() });
     if (mio !== pedido) return;
-    if (r.error) { showToast(userError(r.error), true); setHtml(tbody, filaEstado(5, estadoError('', 'trabajosRecargar'))); return; }
+    if (r.error) { console.error(r.error); setHtml(tbody, filaEstado(5, estadoError('', 'trabajosRecargar'))); return; }
     data = r.data; filas.push(...data.vehiculos);
     if (filas.length >= data.total_vehiculos || !data.vehiculos.length) break;
   }

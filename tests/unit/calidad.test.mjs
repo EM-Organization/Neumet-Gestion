@@ -36,7 +36,7 @@ test('textoAvisoInicio: vacío sin mediciones por revisar; singular y plural', (
 });
 
 test('valoresTexto: dato no medido se muestra «—», nunca 0', () => {
-  assert.equal(valoresTexto({ mm1: 9.5, mm2: 9, mm3: 8.75 }), `Interna ${fmtNum(9.5, 1)} · Centro ${fmtNum(9, 1)} · Externa ${fmtNum(8.75, 1)} mm`);
+  assert.equal(valoresTexto({ mm1: 9.5, mm2: 9, mm3: 8.75 }), `Interna ${fmtNum(9.5, 1)} · Centro ${fmtNum(9, 1)} · Externa ${fmtNum(8.7, 1)} mm`);
   assert.equal(valoresTexto({ mm1: 9, mm2: null, mm3: undefined }), `Interna ${fmtNum(9, 1)} · Centro — · Externa — mm`);
   assert.equal(valoresTexto({ mm1: 0, mm2: 0, mm3: 0 }), `Interna ${fmtNum(0, 1)} · Centro ${fmtNum(0, 1)} · Externa ${fmtNum(0, 1)} mm`);
 });

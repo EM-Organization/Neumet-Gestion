@@ -50,7 +50,7 @@ function renderSucursales() {
         <td data-label="Vehículos">${cuentas.get(String(s.id)) || 0}</td>
         <td class="sec-acciones">
           <button type="button" class="btn ghost" data-action="sucursalRenombrar" data-args="[${s.id}]" data-guardar-nombre hidden>Guardar nombre</button>
-          <button type="button" class="btn ghost" data-action="sucursalEliminar" data-args="[${s.id}]">Eliminar</button>
+          <button type="button" class="btn ghost suc-peligro" data-action="sucursalEliminar" data-args="[${s.id}]">Eliminar</button>
         </td></tr>`)}</tbody></table>`
     : html`<div class="salud-muted">Sin sucursales. Usar «Agregar sucursal» para crear la primera.</div>`);
   for (const [id, valor] of sinGuardar) { const inp = $(`suc-n-${id}`); if (inp) { inp.value = valor; mostrarGuardar(inp); } }

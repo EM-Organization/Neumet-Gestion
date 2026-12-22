@@ -7,7 +7,7 @@
 // Colores (decisión del 2026-11-27, que revierte la del 2026-11-21): «Mayor desgaste» es naranja con ◆ y «Desgaste
 // límite» es rojo con ×. Antes compartían rojo y ×, así que no se distinguían entre sí. El rojo queda solo para lo
 // crítico (lo que hay que cambiar ya). ◆ es solo de este estado: las alertas de «revisar» llevan ◎ (domain/alertas.js).
-import { fmtNum, plural } from './formato.js';
+import { fmtNum, plural, truncar1, fmtMedida } from './formato.js';
 import { TOKENS } from './tokens-detalle.js';
 import { esAuxilio } from './auxilio.js';
 import { evaluarDesgaste } from './desgaste-flota.js';
@@ -21,13 +21,7 @@ export const umbralesEstado = u => ({ buen: u.bajo, poco: u.critico, mayor: u.re
 // RN-01 (versión de negocio del 24/11/2026; la reunión fue el 23/11, reemplaza TODO-STATUS-MEASURE del 21/11): el estado se decide con la HUELLA MÍNIMA
 // min(mm1, mm2, mm3), igual que la base (v_estado_neumaticos.estado). El promedio solo se muestra, como dato informativo.
 // El número se MUESTRA TRUNCADO a un decimal (7,97 -> «7,9»), de modo que lo que se ve coincide con lo que se decide.
-export function truncar1(v) {
-  const n = num(v);
-  if (n === null) return null;
-  // Primero a 2 decimales (la precisión de la base) para que el error de coma flotante no mueva el corte (2,3*10 = 22,999…).
-  return Math.floor(Math.round(n * 100) / 10) / 10;
-}
-export const fmtMedida = v => (num(v) === null ? '—' : fmtNum(truncar1(v), 1));
+export { truncar1, fmtMedida };
 
 // Límite inferior inclusivo de cada banda (TODO-BOUNDARY): 5,0 es «poco», 8,0 es «bueno», 3,0 es «mayor».
 export function wearStatus(valor, th) {

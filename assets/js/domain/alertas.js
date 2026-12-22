@@ -65,7 +65,9 @@ export function presentacionAlerta(a) {
 // El prefijo es la etiqueta del tipo, salvo en `lateral`: la base lo escribe «Revisar alineación:» (su nombre en la
 // base, no la etiqueta «Desgaste lateral»), así que hay que quitar también ese.
 // Sin prefijo, el texto queda igual; sin mensaje, da cadena vacía.
-const PREFIJO_MENSAJE_BASE = Object.freeze({ lateral: 'Revisar alineación' });
+const PREFIJO_MENSAJE_BASE = Object.freeze({
+  lateral: 'Revisar alineación', direccion_aviso: 'Pasar a tracción o eje loco', direccion_limite: 'Pasar a tracción o eje loco',
+});
 export function detalleAlerta(a) {
   // El mensaje de la base para la primera rotación («Primera rotación: 38.000 km desde el montaje») repite la etiqueta
   // del chip: el detalle se compone con los km del tramo, o queda vacío si no hay dato.
@@ -77,7 +79,9 @@ export function detalleAlerta(a) {
   const prefijos = [`${presentacionAlerta(a).etiqueta}:`];
   if (a && PREFIJO_MENSAJE_BASE[a.tipo]) prefijos.push(`${PREFIJO_MENSAJE_BASE[a.tipo]}:`);
   const prefijo = prefijos.find(p => mensaje.startsWith(p));
-  return prefijo ? mensaje.slice(prefijo.length).trim() : mensaje;
+  const detalle = prefijo ? mensaje.slice(prefijo.length).trim() : mensaje;
+  // Un «2,5 mm» suelto se leía como el umbral configurado: es la huella medida.
+  return prefijo && /^\d+([.,]\d+)? mm$/.test(detalle) ? `mide ${detalle}` : detalle;
 }
 
 // Recuadro de Inicio y del detalle: «× N para cambiar · ◎ N para revisar». Sin silenciadas (tienen plazo y no piden nada hasta vencer).

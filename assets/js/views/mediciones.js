@@ -10,7 +10,7 @@ import { registerView } from '../core/nav.js';
 import { ACTIONS } from '../core/actions.js';
 import { UMBRALES, wearStatus, huellaMinima, analyzeTire, clasificarDesgaste, MEDICIONES_ZONAS } from '../domain/desgaste.js';
 import { med } from './mediciones-state.js';
-import { fmtNum } from '../domain/formato.js';
+import { fmtNum, fmtMm, fmtMedida } from '../domain/formato.js';
 import { ESTADOS, BUENO_O_POCO } from '../domain/estado-desgaste.js';
 import { mLast, mTireColor, medDrawTruck, medUpdateCounters } from './mediciones-camion.js';
 import { medSwitchMode, initDispositivoMode } from './mediciones-dispositivo.js';
@@ -209,7 +209,7 @@ export function medSelectTire(pos){
   document.getElementById('med-pos-badge').textContent=`P${pos}`;
   const lr=hist[hist.length-1];
   document.getElementById('med-tire-title').textContent=lr&&lr.idneumatico?`Neumático ID ${lr.idneumatico}`:`Posición ${pos}`;
-  document.getElementById('med-tire-sub').textContent=a!=null?`Promedio actual: ${fmtNum(a,1)} mm`:'Sin mediciones recientes';
+  document.getElementById('med-tire-sub').textContent=a!=null?`Promedio actual: ${fmtMm(a)}`:'Sin mediciones recientes';
 
   const statusEl=document.getElementById('med-tire-status');
   const statusMap={ok:{cls:'ok',txt:BUENO_O_POCO},warn:{cls:'warn',txt:ESTADOS.mayor.texto},crit:{cls:'crit',txt:ESTADOS.limite.texto},neutral:{cls:'',txt:ESTADOS.sinDatos.texto}};
@@ -243,9 +243,9 @@ export function medSelectTire(pos){
       const badge=i===0?html`<span style="background:var(--accent-light);color:var(--accent);border-radius:4px;padding:1px 5px;font-size:var(--t-nota);margin-left:4px">Actual</span>`:'';
       return html`<tr>
         <td style="color:var(--text-secondary)">${fecha}${badge}</td>
-        <td style="color:var(--text-secondary)">${fmtNum(r.mm1,1)}</td>
-        <td style="color:var(--text-secondary)">${fmtNum(r.mm2,1)}</td>
-        <td style="color:var(--text-secondary)">${fmtNum(r.mm3,1)}</td>
+        <td style="color:var(--text-secondary)">${fmtMedida(r.mm1)}</td>
+        <td style="color:var(--text-secondary)">${fmtMedida(r.mm2)}</td>
+        <td style="color:var(--text-secondary)">${fmtMedida(r.mm3)}</td>
         <td style="color:${rc};font-weight:400">${fmtNum(pa,1)}</td>
       </tr>`;
     })));

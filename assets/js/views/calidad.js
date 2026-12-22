@@ -81,7 +81,7 @@ export async function load() {
   setHtml(cont, estadoCarga('Cargando…'));
   const { data, error } = await db.from('mediciones').select(SEL_CALIDAD).in('calidad', ['sospechosa', 'invalidada'])
     .order('created_at', { ascending: false }).limit(1000);
-  if (error) { showToast(userError(error), true); setHtml(cont, estadoError('', 'calidad-recargar')); return; }
+  if (error) { console.error(error); setHtml(cont, estadoError('', 'calidad-recargar')); return; }
   filas = soloObservadas(filtrarFilas(data || []));
   pintar();
 }

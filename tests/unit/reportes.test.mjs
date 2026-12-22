@@ -2,7 +2,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BOM, csvCell, buildCsv, medicionesCsv, medicionesToCsvRows, safeFilename, resumenFlota, rangoFechas, fetchAll, CSV_HEADER
+  BOM, csvCell, buildCsv, medicionesCsv, medicionesToCsvRows, safeFilename, resumenFlota, filasDeEstado, rangoFechas, fetchAll, CSV_HEADER
 } from '../../assets/js/domain/reportes.js';
 
 const m = (vid, pos, prom, day = 1, extra = {}) => ({ vehiculo_id: vid, posicion: pos, mm1: prom, mm2: prom, mm3: prom, promedio: prom, created_at: `2026-01-${String(day).padStart(2, '0')}T10:00:00Z`, vehiculos: { nombre: 'V' + vid, patente: 'P' + vid }, ...extra });
@@ -128,4 +128,14 @@ describe('fetchAll (paginación por lotes)', () => {
     const r = await fetchAll(async () => ({ data: null, error: new Error('x') }));
     assert.ok(r.error);
   });
+});
+
+test('reporte sin rango: cuenta las filas de estado (también sin medir) y respeta el estado que calculó la base', () => {
+  const r = resumenFlota(filasDeEstado([
+    { vehiculo_id: 1, posicion: 1, mm1: 4, mm2: 4, mm3: 4, estado: 'desgaste_limite', vehiculo_nombre: 'V1' },
+    { vehiculo_id: 1, posicion: 2, mm1: null, mm2: null, mm3: null, estado: 'desconocido', vehiculo_nombre: 'V1' },
+  ]));
+  assert.equal(r.neumaticos.length, 2);
+  assert.equal(r.limite, 1); // con los umbrales de la empresa 4 mm puede ser límite
+  assert.equal(r.desconocido, 1);
 });

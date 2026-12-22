@@ -117,7 +117,9 @@ describe('presentación de cada tipo', () => {
     }
   });
   test('detalleAlerta quita el prefijo «<etiqueta>:» que trae la base: el chip ya nombra el tipo', () => {
-    assert.equal(detalleAlerta({ tipo: 'limite', mensaje: 'Desgaste límite: 2,9 mm' }), '2,9 mm');
+    // «mide»: un valor suelto se leía como el umbral configurado.
+    assert.equal(detalleAlerta({ tipo: 'limite', mensaje: 'Desgaste límite: 2,9 mm' }), 'mide 2,9 mm');
+    assert.equal(detalleAlerta({ tipo: 'direccion_aviso', mensaje: 'Pasar a tracción o eje loco: 2,9 mm' }), 'mide 2,9 mm');
   });
   test('detalleAlerta deja igual un mensaje sin prefijo', () => {
     assert.equal(detalleAlerta({ tipo: 'limite', mensaje: '2,9 mm' }), '2,9 mm');

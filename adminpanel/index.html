@@ -41,7 +41,8 @@
     <div class="login-error" id="login-error"></div>
     <form class="login-form" id="login-form">
       <div class="field"><label for="login-email">Email</label><input type="email" id="login-email" placeholder="correo@empresa.com" required autocomplete="email"/></div>
-      <div class="field"><label for="login-password">Contraseña</label><input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password"/></div>
+      <div class="field"><label for="login-password">Contraseña</label><input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password"/>
+        <button type="button" class="login-ver" id="login-ver" aria-pressed="false" aria-controls="login-password">Mostrar contraseña</button></div>
       <button type="submit" class="login-btn" id="login-btn">Iniciar sesión</button>
     </form>
   </div>
@@ -156,7 +157,7 @@
       <form class="busq busq-barra" id="busq-global" role="search" data-buscador autocomplete="off">
         <label class="sr-only" for="busq-global-input">Buscar vehículo por matrícula, número de coche o número de quema</label>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="busq-global-input" type="search" placeholder="Matrícula, número de coche o quema" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-controls="busq-global-res" aria-expanded="false"/>
+        <input id="busq-global-input" type="search" placeholder="Matrícula, coche o quema" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-controls="busq-global-res" aria-expanded="false"/>
         <kbd class="busq-atajo" aria-hidden="true">/</kbd>
         <ul class="busq-resultados" id="busq-global-res" hidden></ul>
       </form>
@@ -356,6 +357,13 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
               <input id="search-vehiculos" type="search" placeholder="Matrícula o número de coche" aria-label="Matrícula o número de coche" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search"/>
             </div>
+            <select id="filter-estado-veh" class="flota-select" data-cliente-only style="display:none" aria-label="Filtrar por estado">
+              <option value="">Todos los estados</option>
+              <option value="desgaste_limite">Desgaste límite</option>
+              <option value="mayor_desgaste">Mayor desgaste</option>
+              <option value="poco_desgaste">Poco desgaste</option>
+              <option value="nuevo">Buen estado</option>
+            </select>
             <select id="filter-cliente-veh" aria-label="Filtrar por cliente" style="background:var(--surface);border:1px solid var(--border-strong);border-radius:9px;padding:7px 12px;font-size:var(--t-texto);font-family:var(--font);color:var(--text-primary);outline:none;cursor:pointer;">
               <option value="">Todos los clientes</option>
             </select>
@@ -879,13 +887,17 @@
           <div>
             <div class="page-title">Alertas</div>
           </div>
-          <button class="btn ghost" data-action="loadAlertas">Actualizar</button>
+          <div class="ficha-actions">
+            <button type="button" class="btn ghost" data-action="irA" data-args='["calidad"]'>Mediciones a revisar</button>
+            <button class="btn ghost" data-action="loadAlertas">Actualizar</button>
+          </div>
         </div>
         <div class="ficha-sub" id="alert-umbral-aviso" hidden>Los umbrales de las alertas se ajustan en Empresa &gt; Umbrales.</div>
-        <div class="ficha-sub" id="alert-ayuda">Desgaste límite: la huella mínima está bajo el umbral de retiro de la empresa.</div>
+        <div class="ficha-sub" id="alert-ayuda">Desgaste límite: la huella mínima está bajo el umbral de retiro de la empresa. La alerta se cierra cuando la huella vuelve a superarlo con margen.</div>
         <div class="alert-chips" id="alert-chips"></div>
         <div class="toolbar">
           <select id="alert-cliente" class="flota-select" data-admin-only aria-label="Cliente"><option value="">Todos los clientes</option></select>
+          <select id="alert-tipo" class="flota-select" aria-label="Filtrar por problema"><option value="">Todos los problemas</option></select>
           <span class="flota-meta" id="alert-count"></span>
         </div>
         <div class="rep-progress" id="alert-msg" role="status" aria-live="polite"></div>
@@ -1162,7 +1174,7 @@
           <div class="field"><label for="cambio-quema">Número de quema <span class="label-opt">(opcional)</span></label>
             <input id="cambio-quema" type="text" maxlength="40" data-change="neumatico-cambiar-resumen" autocomplete="off"/></div>
           <div class="field"><label for="cambio-km-previos">Km que ya traía el neumático</label>
-            <input id="cambio-km-previos" type="number" inputmode="numeric" min="0" step="1" value="0" data-change="neumatico-cambiar-resumen"/>
+            <input id="cambio-km-previos" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="0" data-change="neumatico-cambiar-resumen"/>
             <div class="field-hint">Dejar vacío si es nuevo o no se sabe.</div></div>
         </div>
       </fieldset>
@@ -1266,7 +1278,7 @@
             <input id="mont-quema" type="text" maxlength="40" data-change="neumatico-montar-resumen" autocomplete="off"/>
             <div class="field-hint">Único por cliente.</div></div>
           <div class="field"><label for="mont-km-previos">Km que ya traía el neumático</label>
-            <input id="mont-km-previos" type="number" inputmode="numeric" min="0" step="1" data-change="neumatico-montar-resumen"/>
+            <input id="mont-km-previos" type="number" inputmode="numeric" min="0" max="1000000" step="1" data-change="neumatico-montar-resumen"/>
             <div class="field-hint">Dejar vacío si es nuevo o no se sabe.</div></div>
         </div>
         <div class="field-row">

@@ -37,6 +37,7 @@
   .login-form input:focus { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); background: var(--surface); }
   .login-error { background: var(--danger-bg); border: 1px solid var(--danger-border); border-radius: 8px; padding: 9px 12px; color: var(--danger); font-size: var(--t-nota); margin-bottom: 12px; display: none; }
   .login-error.show { display: block; }
+  .login-ver { background: none; border: none; padding: 8px 0 0; color: var(--text-secondary); font-family: var(--font); font-size: var(--t-nota); text-decoration: underline; cursor: pointer; }
   .login-btn { width: 100%; padding: 11px; border-radius: 10px; border: none; background: var(--accent-dark); color: var(--n-blanco); font-family: var(--font); font-size: var(--t-texto); font-weight: 400; cursor: pointer; transition: all .15s; margin-top: 6px; letter-spacing: -0.01em; }
   .login-btn:hover:not(:disabled) { background: var(--accent-dark-hover); }
   .login-btn:active:not(:disabled) { transform: scale(0.99); }
@@ -442,6 +443,7 @@
   .flota-meta { font-size:var(--t-nota); color:var(--text-secondary); line-height:1.5; }
   .flota-link { align-self:flex-start; padding-left:0; color:var(--accent-dark); text-decoration:underline; }
   .flota-vacio { padding:24px; text-align:center; color:var(--text-tertiary); font-size:var(--t-texto); }
+  [aria-busy="true"] { opacity:.6; }
   .alert-chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
   .alert-chip { display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border-strong); border-radius:999px; padding:5px 12px 5px 6px; font:inherit; font-size:var(--t-texto); font-weight:700; color:var(--text-primary); cursor:pointer; }
   .alert-chip.active { border-color:var(--accent-dark); box-shadow:0 0 0 3px var(--accent-light); }
@@ -557,6 +559,7 @@
 .vd-cab-acciones .btn:not(.primary) { border: 1.5px solid var(--n-oliva); background: transparent; color: var(--n-oscuro); }
 .vd-cab-acciones .vd-cab-peligro { margin-left: 12px; border-color: var(--est-limite-stroke); color: var(--est-limite-sym); }
 .vd-cab-acciones .vd-cab-peligro:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger); }
+.sec-acciones .suc-peligro { margin-left: 16px; color: var(--danger); }
 .vd-cab-titulo .btn:focus-visible { outline: 3px solid var(--n-oscuro); outline-offset: 2px; }
 .vd-cab h2 { font-size: var(--t-titulo); font-weight: 700; margin: 0; font-family: var(--font); overflow-wrap: anywhere; }
 .vd-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 20px; margin: 12px 0 0; }

@@ -30,11 +30,11 @@ export async function loadDispositivos(){
       :db.from('clientes').select('id,nombre').is('deleted_at',null).order('nombre'),
     cliente?Promise.resolve({data:[]}):db.rpc('get_unregistered_devices')
   ]);
-  if(error){ setStatus(false); showToast(userError(error),true); setHtml($('tbody-dispositivos'), filaEstado(8, estadoError('', 'loadDispositivos'))); return; }
+  if(error){ setStatus(false); console.error(error); setHtml($('tbody-dispositivos'), filaEstado(8, estadoError('', 'loadDispositivos'))); return; }
   filas=data||[];
   if(hayFiltroSeccional()){ // la vista no trae la sucursal: se cruza con los dispositivos de la sucursal elegida
     const {data:ds,error:e2}=await filtrarConsulta(db.from('dispositivos').select('id').eq('cliente_id',currentClienteId));
-    if(e2){ setStatus(false); showToast(userError(e2),true); setHtml($('tbody-dispositivos'), filaEstado(8, estadoError('', 'loadDispositivos'))); return; }
+    if(e2){ setStatus(false); console.error(e2); setHtml($('tbody-dispositivos'), filaEstado(8, estadoError('', 'loadDispositivos'))); return; }
     const ok=new Set((ds||[]).map(d=>String(d.id)));
     filas=filas.filter(f=>ok.has(String(f.dispositivo_id)));
   }

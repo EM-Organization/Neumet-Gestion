@@ -178,12 +178,20 @@ let oyenteRegistrado=false;
 export function initAuth(){
   if(oyenteRegistrado) return;
   oyenteRegistrado=true;
+  const ver=document.getElementById('login-ver');
+  const mostrarClave=visible=>{
+    document.getElementById('login-password').type=visible?'text':'password';
+    ver.setAttribute('aria-pressed',String(visible));
+    ver.textContent=visible?'Ocultar contraseña':'Mostrar contraseña';
+  };
+  ver?.addEventListener('click',()=>mostrarClave(ver.getAttribute('aria-pressed')!=='true'));
   document.getElementById('login-form').addEventListener('submit',async e=>{
     e.preventDefault();
     const email=document.getElementById('login-email').value.trim();
     const pass=document.getElementById('login-password').value;
     const btn=document.getElementById('login-btn');
     const err=document.getElementById('login-error');
+    if(ver) mostrarClave(false); // nunca queda a la vista al enviar
     btn.disabled=true; btn.textContent='Iniciando…'; err.classList.remove('show');
     const {data,error}=await db.auth.signInWithPassword({email,password:pass});
     btn.disabled=false; btn.textContent='Iniciar sesión';

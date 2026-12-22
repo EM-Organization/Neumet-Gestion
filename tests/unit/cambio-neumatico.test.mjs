@@ -98,7 +98,7 @@ test('km previos vacío o ausente vale 0; acepta enteros y los pasa a la RPC', (
   assert.equal(validarCambio({ ...base, kmPrevios: '' }).params.p_km_previos, 0);
   assert.equal(validarCambio({ ...base, kmPrevios: undefined }).params.p_km_previos, 0);
   assert.equal(validarCambio({ ...base, kmPrevios: ' 45000 ' }).params.p_km_previos, 45000);
-  assert.equal(validarCambio({ ...base, kmPrevios: '999999999' }).ok, true);
+  assert.equal(validarCambio({ ...base, kmPrevios: '1000000' }).ok, true);
 });
 
 test('km previos inválidos: negativo, decimal, notación científica, texto y demasiado grande', () => {
@@ -241,10 +241,10 @@ test('validarRotacion: el aviso nombra el intercambio con nombres de posición',
   assert.doesNotMatch(validarRotacion(ns, 10, 1, 2, 10).aviso, /\bP\d/);
 });
 
-test('etiquetaVida: vida 0 es neumático nuevo, sin el código «vida»', () => {
-  assert.equal(etiquetaVida(0), 'Neumático nuevo');
-  assert.equal(etiquetaVida(undefined), 'Neumático nuevo');
-  assert.equal(etiquetaVida(2), 'recauchutado 2');
+test('etiquetaVida: vida 0 es «Sin recauchutar» (puede estar usado), sin el código «vida»', () => {
+  assert.equal(etiquetaVida(0), 'Sin recauchutar');
+  assert.equal(etiquetaVida(undefined), 'Sin recauchutar');
+  assert.equal(etiquetaVida(2), 'Recauchutado 2');
 });
 
 test('avisoRotacion: lo que informó la RPC manda sobre lo leído antes', () => {
@@ -360,3 +360,9 @@ test('traducirErrorAlineacion: el respaldo habla de alineación, no de rotación
   assert.equal(traducirErrorAlineacion({ code: 'XX000', message: 'boom' }), 'No se pudo registrar la alineación. No se guardó nada');
   assert.doesNotMatch(traducirErrorAlineacion({ code: 'XX000', message: 'boom' }), /rotación/);
 });
+
+test('km previos: más de un millón se rechaza como número mal escrito', () => {
+  assert.equal(validarCambio({ ...base, kmPrevios: '1000000' }).ok, true);
+  assert.match(validarCambio({ ...base, kmPrevios: '2393517' }).error, /no pueden superar 1\.000\.000/);
+});
+

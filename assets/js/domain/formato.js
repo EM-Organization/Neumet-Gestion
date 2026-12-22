@@ -13,7 +13,15 @@ export function fmtNum(v, decimales = 0) {
 export const comaDecimal = t => String(t ?? '').replace(/(\d)\.(\d)/g, '$1,$2');
 
 // Milímetros con un decimal: 6.25 -> "6,3 mm".
-export const fmtMm = v => (noNum(v) ? '—' : `${fmtNum(v, 1)} mm`);
+// Toda huella se MUESTRA TRUNCADA a un decimal (7,97 -> «7,9»): lo que se ve coincide con lo que se decide, y dos
+// pantallas no muestran números distintos de la misma medición (decisión del 2026-11-21, docs/21).
+export function truncar1(v) {
+  if (noNum(v)) return null;
+  // Primero a 2 decimales (la precisión de la base) para que el error de coma flotante no mueva el corte (2,3*10 = 22,999…).
+  return Math.floor(Math.round(Number(v) * 100) / 10) / 10;
+}
+export const fmtMedida = v => (noNum(v) ? '—' : fmtNum(truncar1(v), 1));
+export const fmtMm = v => (noNum(v) ? '—' : `${fmtMedida(v)} mm`);
 
 // Pesos argentinos sin decimales: 50000 -> "$ 50.000".
 export const fmtPesos = v => (noNum(v) ? '—' : `$ ${fmtNum(v, 0)}`);

@@ -54,10 +54,17 @@ export function setTitulo(actual,padre=null){
 // ── Historial del navegador (domain/historial.js) ──
 // `usuario` null = todavía sin sesión: no se toca el historial. `actual` = entrada del panel que está en pantalla.
 let usuario=null, actual=null;
+// Secciones que se abren solas desde su dirección. Las que necesitan un vehículo o un cliente llevan la suya (PANTALLAS).
+export const VISTAS_CON_URL=new Set(['trabajos','inspecciones','inspeccionados','vehiculos','stock','recauchutado','alertas','calidad','reportes','sucursales','empresa-usuarios','empresa-umbrales','dispositivos','mediciones','clientes','flota']);
+// Vista pedida por la dirección, o null. switchView sigue aplicando los permisos de cada rol.
+export function vistaDeUrl(){
+  const v=new URLSearchParams(location.search).get('vista');
+  return VISTAS_CON_URL.has(v)?v:null;
+}
 // En iframes con srcdoc (smoke) el historial rechaza una URL distinta a about:srcdoc: ahí se guarda solo el estado.
 function escribirHistorial(modo,entrada){
   actual=entrada;
-  const query=PANTALLAS[entrada.vista]?.query?.(entrada.estado)||'';
+  const query=PANTALLAS[entrada.vista]?.query?.(entrada.estado)||(VISTAS_CON_URL.has(entrada.vista)?`?vista=${entrada.vista}`:'');
   const url=location.protocol==='about:'?undefined:`${location.pathname}${query}`;
   history[modo==='nueva'?'pushState':'replaceState'](entrada,'',url);
 }

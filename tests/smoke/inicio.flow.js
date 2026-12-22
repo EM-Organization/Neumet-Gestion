@@ -113,7 +113,7 @@ window.inicioFlow = async function(w, d, sleep, fail, log, cliMode){
   var bi = $('#busq-global-input');
   if(!bi || !visible(bi)) fail('inicio('+rol+'): falta el buscador de la barra');
   else {
-    if(bi.placeholder !== 'Matrícula, número de coche o quema') fail('inicio: placeholder del buscador: '+bi.placeholder);
+    if(bi.placeholder !== 'Matrícula, coche o quema') fail('inicio: placeholder del buscador: '+bi.placeholder);
     var escribirB = async function(inp, v){ inp.value = v; inp.dispatchEvent(new w.Event('input',{bubbles:true})); await sleep(350); };
     var enviar = async function(inp){ inp.form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true})); await sleep(700); };
     await escribirB(bi, 'cam'); await enviar(bi);

@@ -38,6 +38,7 @@ let ocupado = false;
 function filtros() {
   return {
     estado: estadoSel,
+    tipo: $('alert-tipo')?.value || '',
     clienteId: isClienteMode() ? '' : ($('alert-cliente')?.value || ''),
   };
 }
@@ -117,7 +118,9 @@ export function render() {
     // Un cero no informa nada: el filtro queda disponible sin la cifra.
     return html`<button type="button" class="alert-chip ${on ? 'active' : ''}" aria-pressed="${String(on)}" data-action="alertasEstado" data-args="${JSON.stringify([e])}">${ETIQUETA_FILTRO[e]}${n ? ` ${fmtNum(n)}` : ''}</button>`;
   })));
-  const lista = ordenarAlertas(filtrarPorEstadoAlerta(base, f.estado));
+  const delEstado = filtrarPorEstadoAlerta(base, f.estado);
+  pintarTipos(delEstado, f.tipo);
+  const lista = ordenarAlertas(filtrarAlertas(delEstado, { tipo: f.tipo }));
   $('alert-count').textContent = plural(lista.length, 'alerta');
   const mostrarCliente = !isClienteMode() && !f.clienteId;
   setHtml($('alert-tbody'), lista.length
@@ -126,6 +129,18 @@ export function render() {
       ? estadoVacio('Ninguna alerta coincide con el filtro')
       : hayFiltroSeccional() ? estadoVacio(enSucursal('Sin alertas de desgaste límite abiertas', nombreSucursal(sucursalSeleccionada())), AYUDA_TODAS_SUCURSALES)
       : estadoVacio('Sin alertas de desgaste límite abiertas')));
+}
+
+// Filtro por problema, con la cantidad de cada uno dentro del estado elegido. El elegido no desaparece al quedar en cero.
+function pintarTipos(lista, elegido) {
+  const n = new Map();
+  lista.forEach(a => n.set(a.tipo, (n.get(a.tipo) || 0) + 1));
+  if (elegido && !n.has(elegido)) n.set(elegido, 0);
+  const etiqueta = t => presentacionAlerta({ tipo: t }).etiqueta;
+  const tipos = [...n.keys()].sort((x, y) => (x === 'limite' ? -1 : y === 'limite' ? 1 : etiqueta(x).localeCompare(etiqueta(y), 'es')));
+  setHtml($('alert-tipo'), joinHtml([html`<option value="">Todos los problemas</option>`,
+    ...tipos.map(t => html`<option value="${t}">${etiqueta(t)} (${fmtNum(n.get(t))})</option>`)]));
+  $('alert-tipo').value = elegido;
 }
 
 function fillFiltros() {
@@ -147,10 +162,19 @@ const pintarAviso = () => {
   aviso.hidden = !esAdminEmpresa();
 };
 
+let carga = 0, claveCargada = null;
 export async function load() {
+  const mia = ++carga;
   $('alert-msg').textContent = '';
-  setHtml($('alert-tbody'), filaEstado(5, estadoCarga('Cargando alertas…')));
   await contextoListo();
+  if (mia !== carga) return;
+  // Al actualizar la misma sucursal la lista se queda; si cambió, se borran filas y cifras de la anterior.
+  const clave = hayFiltroSeccional() ? String(sucursalSeleccionada()) : '';
+  if (clave !== claveCargada) {
+    $('alert-count').textContent = '';
+    setHtml($('alert-chips'), html``);
+    setHtml($('alert-tbody'), filaEstado(5, estadoCarga('Cargando alertas…')));
+  }
   const [al, res, est, vtp] = await Promise.all([
     fetchAll((from, to) => db.from('v_alertas').select('*').order('vehiculo_id').order('posicion').range(from, to),
       { pageSize: PAGE_SIZE, max: MAX_FILAS }),
@@ -159,8 +183,10 @@ export async function load() {
     fetchAll((from, to) => db.from('v_estado_neumaticos').select('*').order('vehiculo_id').order('posicion').range(from, to), { pageSize: PAGE_SIZE, max: MAX_FILAS * 2 }),
     fetchAll((from, to) => filtrarConsulta(db.from('vehiculos').select('id,tipo_ruedas,distribucion')).order('id').range(from, to), { pageSize: PAGE_SIZE, max: MAX_FILAS * 2 }),
   ]);
+  if (mia !== carga) return;
   pintarAviso(); // antes del retorno por error: el aviso no depende de que la lista cargue
-  if (al.error || res.error) { showToast(userError(al.error || res.error), true); setHtml($('alert-tbody'), filaEstado(5, estadoError('', 'loadAlertas'))); return; }
+  if (al.error || res.error) { console.error(al.error || res.error); claveCargada = null; setHtml($('alert-tbody'), filaEstado(5, estadoError('', 'loadAlertas'))); return; }
+  claveCargada = clave;
   alertas = filtrarFilas(al.rows);
   tipos = vtp.error ? new Map() : new Map(vtp.rows.map(v => [v.id, tipoLayout(v)]));
   porVeh = est.error ? new Map() : agruparPorVehiculo(est.rows);
@@ -229,7 +255,8 @@ registerActions({
 
 export function init() {
   // Cambiar de cliente vuelve al filtro «Abiertas».
-  $('alert-cliente').addEventListener('change', () => { estadoSel = 'abierta'; render(); });
+  $('alert-cliente').addEventListener('change', () => { estadoSel = 'abierta'; $('alert-tipo').value = ''; render(); });
+  $('alert-tipo').addEventListener('change', render);
   $('alert-tbody').addEventListener('click', abrirFila);
 }
 

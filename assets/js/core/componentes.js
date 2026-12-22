@@ -37,7 +37,7 @@ export function estadoCarga(texto = 'Cargando…') {
 
 // Estado de error con acción de reintentar: reintentar = nombre de la acción (data-action) que vuelve a cargar la vista.
 export function estadoError(mensaje, reintentar) {
-  return html`<div class="empty-state error-state" role="alert"><div class="empty-title">No se pudieron cargar los datos</div><div class="empty-sub">${mensaje || 'Revisar la conexión y reintentar.'}</div>${reintentar ? html`<div class="empty-action">${boton({ label: 'Reintentar', action: reintentar, primaria: true })}</div>` : ''}</div>`;
+  return html`<div class="empty-state error-state" role="alert"><div class="empty-title">No se pudieron cargar los datos</div><div class="empty-sub">${mensaje || (globalThis.navigator?.onLine === false ? 'Revisar la conexión y reintentar.' : 'Reintentar. Si el problema sigue, avisar a Neumet.')}</div>${reintentar ? html`<div class="empty-action">${boton({ label: 'Reintentar', action: reintentar, primaria: true })}</div>` : ''}</div>`;
 }
 
 // Mini vehículo (SVG liviano): ruedas coloreadas por desgaste y las señaladas con trazo oscuro. El nombre de la

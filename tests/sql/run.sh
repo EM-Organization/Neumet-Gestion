@@ -244,6 +244,10 @@ echo "== migración inspeccionados del mes y búsqueda por número (1/2)"
 PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261221010000_inspeccionados_api.sql"
 echo "== migración inspeccionados del mes y búsqueda por número (2/2: idempotencia)"
 PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261221010000_inspeccionados_api.sql"
+echo "== migración rendimiento del plan de trabajo (1/2)"
+PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261222000000_plan_de_trabajo_rendimiento.sql"
+echo "== migración rendimiento del plan de trabajo (2/2: idempotencia)"
+PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261222000000_plan_de_trabajo_rendimiento.sql"
 
 # --- 3. Datos y aserciones ---------------------------------------------------
 echo "== fixtures"

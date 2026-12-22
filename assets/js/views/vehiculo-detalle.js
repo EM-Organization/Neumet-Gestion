@@ -17,7 +17,7 @@ import { ACTIONS, registerActions } from '../core/actions.js';
 import { esAdmin, esAdminEmpresa } from '../core/auth.js';
 import { contextoListo, filtrarFilas, nombreSucursal } from '../core/seccional.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
-import { fmtNum, fmtFecha, plural } from '../domain/formato.js';
+import { fmtNum, fmtMm, fmtFecha, plural } from '../domain/formato.js';
 import { avisoPanel, textoKmPrevios, itemsMasCabecera, textoSemanas, semanasHasta } from '../domain/panel-rueda.js';
 import { TIPO_LABEL } from '../domain/ciclo-vida.js';
 import { etiquetaMotivo } from '../domain/motivos.js';
@@ -100,6 +100,8 @@ function prepararVehiculo(id, pos) {
 const puedeOperar = () => !esAdmin();
 // Valor del select «Rotar con la posición» para la rotación en disco: lo lee cambio-neumatico.js (neumatico-rotar-pos).
 const DESTINO_DISCO = 'disco';
+// Pantallas que listan coches: solo a ellas vuelve la miga del detalle.
+const VISTAS_DE_ORIGEN = new Set(['inicio', 'vehiculos', 'alertas', 'trabajos', 'inspecciones', 'inspeccionados', 'flota', 'mediciones', 'calidad', 'stock', 'ficha']);
 const POSICION_AUXILIO = 99;
 
 export function abrirDetalle(id, pos = null, origenForzado = null, esUrl = false) {
@@ -107,7 +109,7 @@ export function abrirDetalle(id, pos = null, origenForzado = null, esUrl = false
   if (origenForzado) {
     origen = origenForzado;
   } else if (activa && activa !== 'vehiculo-detalle') {
-    origen = activa;
+    origen = VISTAS_DE_ORIGEN.has(activa) ? activa : 'vehiculos';
   } else if (!activa) {
     origen = 'inicio';
   }
@@ -434,7 +436,7 @@ function montada(fila) {
   if (!fila) return 'vacía';
   const mm = huellaMinima(fila);
   const quema = nulo(fila.neumatico_id) ? null : datos.neumPorId.get(fila.neumatico_id)?.numero_quema;
-  return [quema ? `quema ${quema}` : '', nulo(mm) ? 'sin medir' : `${fmtNum(mm, 1)} mm`].filter(Boolean).join(', ');
+  return [quema ? `quema ${quema}` : '', nulo(mm) ? 'sin medir' : fmtMm(mm)].filter(Boolean).join(', ');
 }
 
 // RN-08: bajo el límite de retiro (menos de 3 mm en una huella) la cubierta se retira ya y NO se rota a otro eje.
@@ -494,6 +496,7 @@ function renderPanel() {
         <button type="button" class="vd-cerrar" data-action="detalleCerrarPanel" aria-label="Cerrar detalle del neumático"><span aria-hidden="true">&times;</span></button>
       </div>
       ${seccionAviso(aviso)}
+      ${r && r.auxilio ? html`<p class="vd-p-nota">El auxilio no cambia el estado del vehículo ni genera avisos.</p>` : ''}
     </section>
     <div class="vd-p-scroll">
     <section class="vd-card">${seccionMedicion(fila)}</section>
@@ -533,7 +536,8 @@ async function cargarGrafico(pos) {
   if (!d) { setHtml(wrap, html`<p class="vd-p-nota">Sin mediciones para graficar.</p>`); return; }
   const lugar = nombrePos(pos, tipoLayout(datos.veh));
   const det = document.createElement('div');
-  setHtml(det, tablaDatos(d));
+  const sinRotulo = d.bandas.filter(b => b.rotulo && !b.rotuloVisible).map(b => b.rotulo);
+  setHtml(det, html`${sinRotulo.length ? html`<p class="vd-p-nota">Franjas sin rótulo en el gráfico: ${sinRotulo.join(' · ')}.</p>` : ''}${tablaDatos(d)}`);
   wrap.replaceChildren(construirGrafico(d, lugar), det);
 }
 
@@ -543,7 +547,7 @@ function tablaDatos(d) {
   const todas = [...d.puntos].reverse();
   const filas = todas.slice(0, ULTIMAS).map(p => html`<tr><td>${fmtFecha(p.fecha)}</td><td>${fmtMedida(p.mm1)}</td><td>${fmtMedida(p.mm2)}</td><td>${fmtMedida(p.mm3)}</td><td>${fmtMedida(p.valor)}</td></tr>`);
   return html`<div class="vd-datos-scroll"><table class="vd-datos-tabla"><caption class="sr-only">Últimas mediciones del neumático, en milímetros</caption>
-    <thead><tr><th scope="col">Fecha</th><th scope="col">Interna</th><th scope="col">Centro</th><th scope="col">Externa</th><th scope="col">Promedio</th></tr></thead>
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Interna</th><th scope="col">Centro</th><th scope="col">Externa</th><th scope="col">Mínimo</th></tr></thead>
     <tbody>${filas}</tbody></table></div>${todas.length > ULTIMAS ? html`<p class="vd-p-nota">Últimas ${ULTIMAS} de ${todas.length} mediciones.</p>` : ''}`;
 }
 
@@ -648,7 +652,7 @@ export async function load() {
       .order('created_at', { ascending: false }).limit(200),
   ]);
   if (miCarga !== tokenCarga) return;
-  if (v.error || est.error) { showToast(userError(v.error || est.error), true); setHtml($('vd-cab'), estadoError('', 'recargarVehiculoDetalle')); return; }
+  if (v.error || est.error) { console.error(v.error || est.error); setHtml($('vd-cab'), estadoError('', 'recargarVehiculoDetalle')); return; }
   if (!v.data) {
     if (entradaPorUrl) { switchView('inicio', { reemplazar: true }); return; }
     setHtml($('vd-cab'), estadoVacio('Vehículo no encontrado', 'Puede que ya no exista o que falte acceso.', { label: `Volver a ${etiquetaVista(origen)}`, action: 'irA', args: [origen], primaria: true }));

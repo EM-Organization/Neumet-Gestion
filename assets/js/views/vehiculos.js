@@ -24,11 +24,18 @@ let vehiculos=[], resumenes=new Map(), resumenesListos=false, estadoPendiente=fa
 
 // Sin búsqueda, la lista espera el estado de los neumáticos (consulta pesada) para ordenar por urgencia.
 // Con búsqueda, pinta en cuanto llegan las filas: el estado se agrega cuando llega, sin reordenar.
-let cargaId=0;
+let cargaId=0, sucursalCargada='';
 export async function loadVehiculos(){
   const mi=++cargaId;
   setStatus(true);
   await contextoListo();
+  if(mi!==cargaId) return;
+  const sel=hayFiltroSeccional()?sucursalSeleccionada():'';
+  if(sel!==sucursalCargada&&isClienteMode()){
+    sucursalCargada=sel;
+    document.getElementById('veh-contador').textContent='Cargando…';
+    setHtml(document.getElementById('veh-lista'), html`<li>${estadoCarga()}</li>`);
+  }
   const {rows,error}=await fetchAll((from,to)=>{
     let q=filtrarConsulta(db.from('vehiculos')
       .select('id,nombre,patente,numero,tipo_ruedas,distribucion,activo,cliente_id,sucursal_id,fecha_compra,ultimo_servicio,notas,clientes(nombre)')
@@ -40,7 +47,7 @@ export async function loadVehiculos(){
   // Llegar aquí implica carga vigente (la guarda de arriba). Un error deja de esperar el estado: si no, «Cargando…» quedaría pegado
   // al buscar sin texto, porque una carga anterior (A) seguía con estadoPendiente=true.
   if(error){
-    estadoPendiente=false; cargaFallida=true; setStatus(false); showToast(userError(error),true);
+    estadoPendiente=false; cargaFallida=true; setStatus(false); console.error(error);
     document.getElementById('veh-contador').textContent='';
     setHtml(document.getElementById('veh-lista'), estadoError('','loadVehiculos')); return;
   }
@@ -82,12 +89,15 @@ function renderLista(){
   if(estadoPendiente&&!q.trim()){ document.getElementById('veh-contador').textContent='Cargando…'; setHtml(lista, html`<li>${estadoCarga()}</li>`); return; }
   const activos=vehiculos.filter(v=>v.activo!==false);
   let res=buscarVehiculos(activos,q);
+  // El filtro por estado necesita el estado cargado; mientras tanto no oculta nada.
+  const estado=document.getElementById('filter-estado-veh').value;
+  if(estado&&resumenesListos) res=res.filter(v=>(resumenes.get(v.id)?.semaforo||'sinNeumaticos')===estado);
   // Sin búsqueda: los más urgentes primero.
   if(!q.trim()) res=res.sort((a,b)=>{ const ga=resumenes.get(a.id), gb=resumenes.get(b.id); return (ga?activosOrden(ga):9)-(gb?activosOrden(gb):9) || String(a.nombre).localeCompare(String(b.nombre),'es'); });
-  document.getElementById('veh-contador').textContent=activos.length?(q.trim()?`${plural(res.length,'coincidencia','coincidencias')} de ${activos.length}`:plural(activos.length,'vehículo','vehículos')):'';
+  document.getElementById('veh-contador').textContent=activos.length?(q.trim()||estado?`${plural(res.length,'coincidencia','coincidencias')} de ${activos.length}`:plural(activos.length,'vehículo','vehículos')):'';
   if(!res.length){
     setHtml(lista, html`<li>${activos.length
-      ?estadoVacio('Ningún vehículo coincide','Revisar la matrícula o el número de coche.')
+      ?estadoVacio('Ningún vehículo coincide',estado?'Elegir «Todos los estados» o revisar la búsqueda.':'Revisar la matrícula o el número de coche.')
       :hayFiltroSeccional()?estadoVacio(enSucursal('Sin vehículos',nombreSucursal(sucursalSeleccionada())),AYUDA_TODAS_SUCURSALES)
       :estadoVacio('Sin vehículos registrados')}</li>`);
     return;
@@ -96,7 +106,7 @@ function renderLista(){
     const g=resumenes.get(v.id), txt=resumenTexto(g);
     return html`<li><button type="button" class="veh-fila" data-action="verVehiculoDetalle" data-args="${JSON.stringify([v.id])}">
       <span class="veh-fila-main"><span class="veh-fila-nombre">${etiquetaCoche(v.nombre)}</span>
-        <span class="veh-fila-meta">${v.patente||'Sin matrícula'}</span></span>
+        <span class="veh-fila-meta">${v.patente||'Sin matrícula'}${!hayFiltroSeccional()&&nombreSucursal(v.sucursal_id)?` · ${nombreSucursal(v.sucursal_id)}`:''}</span></span>
       <span class="veh-fila-estado">${txt}${g?chipEstado(g.semaforo):(resumenesListos?chip('gray','Sin neumáticos','–'):'')}</span></button></li>`;
   })));
 }
@@ -210,6 +220,7 @@ export function init(){
     if(v){ e.preventDefault(); abrirDetalle(v.id); }
   });
   document.getElementById('filter-cliente-veh').addEventListener('change',renderVehiculos);
+  document.getElementById('filter-estado-veh').addEventListener('change',renderVehiculos);
   // Las tarjetas son radios: el catálogo es fijo, así que se pintan una sola vez.
   pintarDistribucion($('veh-nuevo-distribucion'));
   $('veh-nuevo-distribucion').addEventListener('change',()=>{ mostrarTipoRuedas(); errNuevo(''); });

@@ -18,7 +18,9 @@ test('fmtNum/fmtMm/fmtPesos: sin dato -> guion largo', () => {
 });
 
 test('fmtMm y fmtPesos', () => {
-  assert.equal(fmtMm(6.25), '6,3 mm');
+  assert.equal(fmtMm(6.25), '6,2 mm'); // truncado, nunca redondeado (docs/21)
+  assert.equal(fmtMm(0.19), '0,1 mm');
+  assert.equal(fmtMm(2.3), '2,3 mm');
   assert.equal(fmtMm('13'), '13,0 mm');
   assert.equal(fmtPesos(50000), '$ 50.000');
 });

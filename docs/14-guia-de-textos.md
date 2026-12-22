@@ -68,7 +68,7 @@ Reglas para todo texto visible: títulos, botones, estados vacíos, placeholders
 | Primera rotación (el primer cambio de posición de un neumático nuevo; «Primera rotación a 20.000 km» con el umbral de la empresa) | swap, «Swap» |
 | Margen para cerrar la alerta (sobre el umbral de retiro, de 0 a 3 mm) | histéresis |
 
-El buscador de la barra superior y el de Inicio usan el texto «Matrícula, número de coche o quema» (la quema abre el vehículo donde está montado el neumático o, si es una cubierta en stock, la pantalla Stock filtrada por esa quema). El filtro de la lista de Vehículos usa «Matrícula o número de coche».
+El buscador de la barra superior y el de Inicio usan el texto «Matrícula, coche o quema» (la quema abre el vehículo donde está montado el neumático o, si es una cubierta en stock, la pantalla Stock filtrada por esa quema). El filtro de la lista de Vehículos usa «Matrícula o número de coche».
 
 El campo `vehiculos.nombre` se presenta siempre como «Número de coche»: «Coche 106» cuando el nombre son solo dígitos; los nombres anteriores con texto se muestran tal cual.
 
