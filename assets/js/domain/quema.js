@@ -35,3 +35,7 @@ export function validarOdometroVehiculo(texto, actual = null) {
   }
   return { ok: true, valor: v };
 }
+
+// Un acumulado por encima del máximo que admite la carga es un dato importado sin control: se muestra señalado.
+export const kmDudoso = km => Number.isFinite(Number(km)) && Number(km) > MAX_KM_PREVIOS;
+

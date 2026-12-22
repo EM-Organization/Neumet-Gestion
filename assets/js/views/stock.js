@@ -9,6 +9,7 @@ import { sucursalSeleccionada } from '../core/seccional.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { fetchAll, PAGE_SIZE, MAX_ROWS, safeFilename } from '../domain/reportes.js';
 import { COLUMNAS_KM } from '../domain/km-cubierta.js';
+import { kmDudoso } from '../domain/quema.js';
 import { COLUMNAS_COSTO } from '../domain/costos.js';
 import { rendimientoFila, cubiertasCsv, SIN_DATO } from '../domain/rendimiento-cubierta.js';
 import { puedeVerCostos } from './costos.js';
@@ -129,7 +130,7 @@ function renderCubiertas(){
         <span class="stk-cond"><span class="badge ${claseCondicion(c.condicion)}">${etiquetaCondicion(c.condicion)}</span></span>
         <span class="stk-loc${c.sucursal_id===null&&!reca?' stk-sin':''}">${loc}</span>
         <span class="stk-compra">${c.fecha_compra?fmtFecha(new Date(c.fecha_compra+'T00:00:00')):'—'}${c.precio_unidad!==null?html`<span class="stk-sub">${fmtPesos(c.precio_unidad)}</span>`:''}${pm!==null?html`<span class="stk-sub">$ ${fmtNum(pm,2)} por mm</span>`:''}</span>
-        <span class="stk-rend" title="${rd.kmNota||''}">${rd.kmTexto}${rd.cpkTexto!==null&&rd.cpkTexto!==SIN_DATO?html`<span class="stk-sub">${rd.cpkTexto}</span>`:''}</span>
+        <span class="stk-rend" title="${rd.kmNota||''}">${rd.kmTexto}${kmDudoso(rendKm.get(c.id)?.km_totales??rendKm.get(c.id)?.km_previos)?html`<span class="stk-sub">Km a verificar</span>`:''}${rd.cpkTexto!==null&&rd.cpkTexto!==SIN_DATO?html`<span class="stk-sub">${rd.cpkTexto}</span>`:''}</span>
         <span class="stk-acc">${alta?html`
           ${reca||!puedeReca||c.condicion==='nuevo'?'':html`<button type="button" class="btn stk-btn stk-primaria" data-action="recaEnviar" data-args="[${c.id}]" aria-label="Enviar a recauchutar el neumático ${etq}">Enviar a recauchutar</button>`}
           ${menuMas({ etiqueta: `Más acciones del neumático ${etq}`, items: [
@@ -477,8 +478,8 @@ ACTIONS.cubiertaEditar=function(id){
   const c=cubiertas.find(x=>String(x.id)===String(id)); if(!c||!puedeGestionar()) return;
   cubiertaModal={cubierta:c};
   $('cubierta-title').textContent='Editar neumático';
-  $('cb-quema').value=c.numero_quema||''; $('cb-quema').disabled=true;
-  $('cb-quema-hint').textContent='La quema identifica al neumático y no se edita.';
+  $('cb-quema').value=c.numero_quema||''; $('cb-quema').disabled=!!c.numero_quema;
+  $('cb-quema-hint').textContent=c.numero_quema?'La quema identifica al neumático y no se edita.':'Sin cargar. Una vez guardada no se puede cambiar.';
   $('cb-marca').value=c.marca||''; $('cb-modelo').value=c.modelo||'';
   $('cb-medida').value=c.medida||''; $('cb-dot').value=c.dot||''; $('cb-mm').value=c.profundidad_inicial_mm??'';
   $('cb-fecha').value=c.fecha_compra||'';
@@ -490,7 +491,7 @@ ACTIONS.cubiertaEditar=function(id){
   err('cb-error','');
   $('cb-guardar').textContent='Guardar';
   $('modal-cubierta').classList.add('show');
-  setTimeout(()=>$('cb-marca').focus(),60);
+  setTimeout(()=>$(c.numero_quema?'cb-marca':'cb-quema').focus(),60);
 };
 ACTIONS.cubiertaCerrar=function(){ $('modal-cubierta').classList.remove('show'); cubiertaModal=null; };
 
@@ -499,6 +500,7 @@ ACTIONS.cubiertaGuardar=async function(){
   const btn=$('cb-guardar');
   // Solo se envían los campos cambiados (validarEdicion); lo que se vacía va como null y la base lo borra.
   const r=validarEdicion(cubiertaModal.cubierta,{
+    quema:$('cb-quema').value,
     marca:$('cb-marca').value, modelo:$('cb-modelo').value, fechaCompra:$('cb-fecha').value,
     precio:puedeVerCostos()?$('cb-precio').value:'', medida:$('cb-medida').value, dot:$('cb-dot').value,
     mmIniciales:$('cb-mm').value, proveedor:$('cb-proveedor').value, factura:$('cb-factura').value,

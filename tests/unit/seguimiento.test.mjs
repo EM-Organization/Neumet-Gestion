@@ -83,3 +83,13 @@ test('alertas: filtro por urgencia y agrupado por coche, primero el que más tie
   assert.equal(filtrarPorProblema(lista, 'irregular').length, 1);
 });
 
+test('stock: la quema se envía solo si el neumático no tenía; km imposibles señalados', async () => {
+  const { validarEdicion, traducirErrorStock } = await import('../../assets/js/domain/stock-cubiertas.js');
+  const { kmDudoso } = await import('../../assets/js/domain/quema.js');
+  const form = { marca: 'M', modelo: '', fechaCompra: '', precio: '', medida: '', dot: '', mmIniciales: '', proveedor: '', factura: '', soporte: '', condicion: '', quema: ' A-77 ' };
+  assert.equal(validarEdicion({ id: 1, marca: 'M', numero_quema: null }, form).args.p_datos.numero_quema, 'A-77');
+  assert.equal(validarEdicion({ id: 1, marca: 'M', numero_quema: 'B-1' }, form).ok, false); // nada que guardar
+  assert.match(traducirErrorStock({ code: '22023', message: 'el neumático ya tiene número de quema y no se edita' }), /ya tiene número de quema/);
+  assert.deepEqual([kmDudoso(2393517), kmDudoso(1000000), kmDudoso(null)], [true, false, false]);
+});
+

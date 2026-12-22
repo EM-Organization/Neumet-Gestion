@@ -91,7 +91,7 @@ export function validarCubierta(f, { esAdmin = false, hoy } = {}) {
 }
 
 // Formulario «Editar neumático» -> {p_id, p_datos}. Solo se envía lo que cambió respecto de `actual`
-// (la condición solo si el usuario la cambió; la quema y la sucursal no se editan aquí).
+// (la condición solo si el usuario la cambió; la quema solo si no tenía; la sucursal no se edita aquí).
 export function validarEdicion(actual, f, { hoy } = {}) {
   const x = f || {};
   const datos = {};
@@ -106,6 +106,11 @@ export function validarEdicion(actual, f, { hoy } = {}) {
   const prev = actual || {};
   if (marca.valor !== (prev.marca ?? null)) datos.marca = marca.valor;
   if (modelo.valor !== (prev.modelo ?? null)) datos.modelo = modelo.valor;
+  if (!prev.numero_quema && !vacio(x.quema)) {
+    const q = normalizarQuema(x.quema);
+    if (!q.ok) return q;
+    datos.numero_quema = q.valor;
+  }
   if (fecha.valor !== (prev.fecha_compra ?? null)) datos.fecha_compra = fecha.valor;
   const precioPrev = prev.precio_unidad === null || prev.precio_unidad === undefined ? null : Number(prev.precio_unidad);
   if (precio.valor !== precioPrev) datos.precio = precio.valor;
@@ -332,6 +337,7 @@ export function traducirErrorStock(err) {
   if (code === '42501' || msg.includes('permiso denegado') || msg.includes('permission denied') || msg.includes('row-level security')) {
     return 'Sin permiso para gestionar el stock';
   }
+  if (msg.includes('ya tiene número de quema')) return 'El neumático ya tiene número de quema y no se edita. Actualizar la lista';
   if (code === '23505' || msg.includes('quema ya')) return 'Ese número de quema ya está registrado en otro neumático';
   if (code === 'P0002' || msg.includes('inexistente')) return 'El neumático ya no existe. Actualizar la lista';
   if (code === '55000' && msg.includes('montada')) return 'El neumático está montado en un vehículo. Gestionarlo desde el vehículo';
