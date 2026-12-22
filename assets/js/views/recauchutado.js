@@ -85,7 +85,7 @@ function render() {
   const lista = $('reca-lista');
   $('btn-reca-enviar').style.display = puedeGestionar() ? '' : 'none';
   if (!procesos.length) {
-    setHtml(lista, html`<div class="empty-state"><div class="empty-title">Sin recauchutados registrados</div><div class="empty-sub">${puedeGestionar() ? 'Usar «Enviar a recauchutar» con una cubierta del stock.' : 'Los procesos los registra el administrador de empresa.'}</div></div>`);
+    setHtml(lista, html`<div class="empty-state"><div class="empty-title">Sin recauchutados registrados</div><div class="empty-sub">${puedeGestionar() ? 'Usar «Enviar a recauchutar» con una cubierta del stock.' : 'Los procesos los registra el administrador de empresa.'} Las cubiertas que ya estaban recauchutadas al cargarlas figuran en Stock.</div></div>`);
     return;
   }
   // El equipo Neumet ve procesos de varios clientes: el cliente va bajo la cubierta (como en Stock) para no tocar la grilla de 6 columnas.

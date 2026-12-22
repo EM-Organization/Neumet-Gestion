@@ -14,10 +14,13 @@ export function normalizarQuema(texto) {
 export const claveQuema = q => String(q ?? '').trim().toLowerCase();
 
 // Km que ya traía el neumático: vacío = 0; entero >= 0 de hasta 9 dígitos. Rechaza decimales, signo y notación científica.
+export const MAX_KM_PREVIOS = 1000000;
 export function parseKmPrevios(texto) {
   const s = texto === null || texto === undefined ? '' : String(texto).trim();
   if (s === '') return { ok: true, valor: 0 };
   if (!/^\d{1,9}$/.test(s)) return { ok: false, error: 'Los km que ya traía el neumático deben ser un número entero mayor o igual a 0' };
+  // Un neumático no llega al millón de km ni con varios recauchutados: casi siempre es un número mal escrito.
+  if (Number(s) > MAX_KM_PREVIOS) return { ok: false, error: 'Los km que ya traía el neumático no pueden superar 1.000.000: revisar el número' };
   return { ok: true, valor: Number(s) };
 }
 

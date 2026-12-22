@@ -98,7 +98,7 @@ test('km previos vacío o ausente vale 0; acepta enteros y los pasa a la RPC', (
   assert.equal(validarCambio({ ...base, kmPrevios: '' }).params.p_km_previos, 0);
   assert.equal(validarCambio({ ...base, kmPrevios: undefined }).params.p_km_previos, 0);
   assert.equal(validarCambio({ ...base, kmPrevios: ' 45000 ' }).params.p_km_previos, 45000);
-  assert.equal(validarCambio({ ...base, kmPrevios: '999999999' }).ok, true);
+  assert.equal(validarCambio({ ...base, kmPrevios: '1000000' }).ok, true);
 });
 
 test('km previos inválidos: negativo, decimal, notación científica, texto y demasiado grande', () => {
@@ -360,3 +360,9 @@ test('traducirErrorAlineacion: el respaldo habla de alineación, no de rotación
   assert.equal(traducirErrorAlineacion({ code: 'XX000', message: 'boom' }), 'No se pudo registrar la alineación. No se guardó nada');
   assert.doesNotMatch(traducirErrorAlineacion({ code: 'XX000', message: 'boom' }), /rotación/);
 });
+
+test('km previos: más de un millón se rechaza como número mal escrito', () => {
+  assert.equal(validarCambio({ ...base, kmPrevios: '1000000' }).ok, true);
+  assert.match(validarCambio({ ...base, kmPrevios: '2393517' }).error, /no pueden superar 1\.000\.000/);
+});
+

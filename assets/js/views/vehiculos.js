@@ -89,12 +89,15 @@ function renderLista(){
   if(estadoPendiente&&!q.trim()){ document.getElementById('veh-contador').textContent='Cargando…'; setHtml(lista, html`<li>${estadoCarga()}</li>`); return; }
   const activos=vehiculos.filter(v=>v.activo!==false);
   let res=buscarVehiculos(activos,q);
+  // El filtro por estado necesita el estado cargado; mientras tanto no oculta nada.
+  const estado=document.getElementById('filter-estado-veh').value;
+  if(estado&&resumenesListos) res=res.filter(v=>(resumenes.get(v.id)?.semaforo||'sinNeumaticos')===estado);
   // Sin búsqueda: los más urgentes primero.
   if(!q.trim()) res=res.sort((a,b)=>{ const ga=resumenes.get(a.id), gb=resumenes.get(b.id); return (ga?activosOrden(ga):9)-(gb?activosOrden(gb):9) || String(a.nombre).localeCompare(String(b.nombre),'es'); });
-  document.getElementById('veh-contador').textContent=activos.length?(q.trim()?`${plural(res.length,'coincidencia','coincidencias')} de ${activos.length}`:plural(activos.length,'vehículo','vehículos')):'';
+  document.getElementById('veh-contador').textContent=activos.length?(q.trim()||estado?`${plural(res.length,'coincidencia','coincidencias')} de ${activos.length}`:plural(activos.length,'vehículo','vehículos')):'';
   if(!res.length){
     setHtml(lista, html`<li>${activos.length
-      ?estadoVacio('Ningún vehículo coincide','Revisar la matrícula o el número de coche.')
+      ?estadoVacio('Ningún vehículo coincide',estado?'Elegir «Todos los estados» o revisar la búsqueda.':'Revisar la matrícula o el número de coche.')
       :hayFiltroSeccional()?estadoVacio(enSucursal('Sin vehículos',nombreSucursal(sucursalSeleccionada())),AYUDA_TODAS_SUCURSALES)
       :estadoVacio('Sin vehículos registrados')}</li>`);
     return;
@@ -103,7 +106,7 @@ function renderLista(){
     const g=resumenes.get(v.id), txt=resumenTexto(g);
     return html`<li><button type="button" class="veh-fila" data-action="verVehiculoDetalle" data-args="${JSON.stringify([v.id])}">
       <span class="veh-fila-main"><span class="veh-fila-nombre">${etiquetaCoche(v.nombre)}</span>
-        <span class="veh-fila-meta">${v.patente||'Sin matrícula'}</span></span>
+        <span class="veh-fila-meta">${v.patente||'Sin matrícula'}${!hayFiltroSeccional()&&nombreSucursal(v.sucursal_id)?` · ${nombreSucursal(v.sucursal_id)}`:''}</span></span>
       <span class="veh-fila-estado">${txt}${g?chipEstado(g.semaforo):(resumenesListos?chip('gray','Sin neumáticos','–'):'')}</span></button></li>`;
   })));
 }
@@ -217,6 +220,7 @@ export function init(){
     if(v){ e.preventDefault(); abrirDetalle(v.id); }
   });
   document.getElementById('filter-cliente-veh').addEventListener('change',renderVehiculos);
+  document.getElementById('filter-estado-veh').addEventListener('change',renderVehiculos);
   // Las tarjetas son radios: el catálogo es fijo, así que se pintan una sola vez.
   pintarDistribucion($('veh-nuevo-distribucion'));
   $('veh-nuevo-distribucion').addEventListener('change',()=>{ mostrarTipoRuedas(); errNuevo(''); });

@@ -100,6 +100,8 @@ function prepararVehiculo(id, pos) {
 const puedeOperar = () => !esAdmin();
 // Valor del select «Rotar con la posición» para la rotación en disco: lo lee cambio-neumatico.js (neumatico-rotar-pos).
 const DESTINO_DISCO = 'disco';
+// Pantallas que listan coches: solo a ellas vuelve la miga del detalle.
+const VISTAS_DE_ORIGEN = new Set(['inicio', 'vehiculos', 'alertas', 'trabajos', 'inspecciones', 'inspeccionados', 'flota', 'mediciones', 'calidad', 'stock', 'ficha']);
 const POSICION_AUXILIO = 99;
 
 export function abrirDetalle(id, pos = null, origenForzado = null, esUrl = false) {
@@ -107,7 +109,7 @@ export function abrirDetalle(id, pos = null, origenForzado = null, esUrl = false
   if (origenForzado) {
     origen = origenForzado;
   } else if (activa && activa !== 'vehiculo-detalle') {
-    origen = activa;
+    origen = VISTAS_DE_ORIGEN.has(activa) ? activa : 'vehiculos';
   } else if (!activa) {
     origen = 'inicio';
   }
@@ -494,6 +496,7 @@ function renderPanel() {
         <button type="button" class="vd-cerrar" data-action="detalleCerrarPanel" aria-label="Cerrar detalle del neumático"><span aria-hidden="true">&times;</span></button>
       </div>
       ${seccionAviso(aviso)}
+      ${r && r.auxilio ? html`<p class="vd-p-nota">El auxilio no cambia el estado del vehículo ni genera avisos.</p>` : ''}
     </section>
     <div class="vd-p-scroll">
     <section class="vd-card">${seccionMedicion(fila)}</section>
@@ -533,7 +536,8 @@ async function cargarGrafico(pos) {
   if (!d) { setHtml(wrap, html`<p class="vd-p-nota">Sin mediciones para graficar.</p>`); return; }
   const lugar = nombrePos(pos, tipoLayout(datos.veh));
   const det = document.createElement('div');
-  setHtml(det, tablaDatos(d));
+  const sinRotulo = d.bandas.filter(b => b.rotulo && !b.rotuloVisible).map(b => b.rotulo);
+  setHtml(det, html`${sinRotulo.length ? html`<p class="vd-p-nota">Franjas sin rótulo en el gráfico: ${sinRotulo.join(' · ')}.</p>` : ''}${tablaDatos(d)}`);
   wrap.replaceChildren(construirGrafico(d, lugar), det);
 }
 

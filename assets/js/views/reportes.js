@@ -8,9 +8,9 @@ import { filasCpk, cpkCsv, fmtMonto, MUESTRA_MINIMA, GRUPOS, NOTA_CPK_BASE, NOTA
 import { fmtNum } from '../domain/formato.js';
 import { registerView } from '../core/nav.js';
 import { ACTIONS } from '../core/actions.js';
-import { PAGE_SIZE, MAX_ROWS, medicionesCsv, resumenFlota, rangoFechas, safeFilename, fetchAll } from '../domain/reportes.js';
+import { PAGE_SIZE, MAX_ROWS, medicionesCsv, resumenFlota, filasDeEstado, rangoFechas, safeFilename, fetchAll } from '../domain/reportes.js';
 import { printDoc } from './report.js';
-import { contextoListo, hayFiltroSeccional, sucursalSeleccionada, filtrarConsulta } from '../core/seccional.js';
+import { contextoListo, hayFiltroSeccional, sucursalSeleccionada, filtrarConsulta, filtrarFilas } from '../core/seccional.js';
 import { fmtMm } from '../domain/formato.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { ESTADOS } from '../domain/estado-desgaste.js';
@@ -167,13 +167,28 @@ async function fetchMediciones() {
   return res;
 }
 
-async function run(btnId, fn) {
+// Neumáticos montados hoy (la misma fuente que Inicio), del alcance elegido.
+async function fetchEstado() {
+  const cid = isClienteMode() ? currentClienteId : $('rep-cliente').value;
+  const vid = $('rep-vehiculo').value;
+  const res = await fetchAll((from, to) => {
+    let q = db.from('v_estado_neumaticos').select('*');
+    if (cid) q = q.eq('cliente_id', cid);
+    if (vid) q = q.eq('vehiculo_id', vid);
+    return q.order('vehiculo_id').order('posicion').range(from, to);
+  }, { pageSize: PAGE_SIZE, max: MAX_ROWS });
+  if (res.error) { showToast(userError(res.error), true); setProgress(''); return null; }
+  setProgress('');
+  return { rows: filasDeEstado(filtrarFilas(res.rows)), truncated: res.truncated };
+}
+
+async function run(btnId, fn, fuente = fetchMediciones) {
   if (busy) return;
   busy = true;
   const btns = ['rep-csv-btn', 'rep-print-btn'].map($);
   btns.forEach(b => { b.disabled = true; });
   try {
-    const res = await fetchMediciones();
+    const res = await fuente();
     if (!res) return;
     if (!res.rows.length) { setProgress('No hay mediciones para ese alcance y rango', true); showToast('No hay mediciones para el alcance elegido', true); return; }
     fn(res);
@@ -205,7 +220,7 @@ function exportCsv() {
 
 const fmtDate = s => s ? new Date(s).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
 
-function buildDoc(rows, truncated) {
+function buildDoc(rows, truncated, actual) {
   const r = resumenFlota(rows);
   const n = scopeNames();
   const titulo = n.vehiculo ? `Vehículo: ${n.vehiculo}` : `Flota${n.cliente ? ': ' + n.cliente : ''}`;
@@ -235,7 +250,7 @@ function buildDoc(rows, truncated) {
   .footer{margin-top:28px;padding-top:12px;border-top:1px solid #e5e5ea;font-size:13px;color:#615A3F}
 </style></head><body>
 <div class="header"><div class="brand">NEU<span>MET</span></div>
-<div class="meta"><strong>${titulo}</strong><br>Última medición de cada neumático · Generado el ${fmtDate(new Date().toISOString())}</div></div>
+<div class="meta"><strong>${titulo}</strong><br>${actual ? 'Neumáticos montados hoy' : 'Última medición de cada posición en el rango'} · Generado el ${fmtDate(new Date().toISOString())}</div></div>
 ${truncated ? html`<div class="warn">Datos incompletos: se alcanzó el tope de ${MAX_ROWS} mediciones.</div>` : ''}
 <div class="kpis">${kpi('total', r.neumaticos.length, 'Neumáticos')}${kpi('nuevo', r.nuevo, `${ESTADOS.bueno.texto} (≥8mm)`)}${kpi('poco', r.pocoDesgaste, `${ESTADOS.poco.texto} (5–7.9mm)`)}${kpi('mayor', r.mayorDesgaste, `${ESTADOS.mayor.texto} (3–4.9mm)`)}${kpi('limite', r.limite, `${ESTADOS.limite.texto} (<3mm)`)}</div>
 ${n.vehiculo ? '' : html`<h3>Resumen por vehículo</h3><table><thead><tr><th>Vehículo</th><th>Matrícula</th><th>Neumáticos</th><th>${ESTADOS.bueno.texto}</th><th>${ESTADOS.poco.texto}</th><th>${ESTADOS.mayor.texto}</th><th>${ESTADOS.limite.texto}</th><th>${ESTADOS.sinDatos.texto}</th></tr></thead><tbody>${porVeh}</tbody></table>`}
@@ -246,7 +261,9 @@ ${n.vehiculo ? '' : html`<h3>Resumen por vehículo</h3><table><thead><tr><th>Veh
 }
 
 function printReport() {
-  return run('rep-print-btn', ({ rows, truncated }) => { printDoc(buildDoc(rows, truncated)); });
+  const actual = !$('rep-desde').value && !$('rep-hasta').value;
+  return run('rep-print-btn', ({ rows, truncated }) => { printDoc(buildDoc(rows, truncated, actual)); },
+    actual ? fetchEstado : fetchMediciones);
 }
 
 ACTIONS.repExportCsv = exportCsv;

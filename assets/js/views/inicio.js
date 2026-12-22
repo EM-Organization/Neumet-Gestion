@@ -46,7 +46,7 @@ function filaMini(v, filas, { destacadas = [], detalle, pos = '', dato = '', ext
   return html`<li class="inicio-fila inicio-fila-mini ${cls}">
     ${miniDe(filas, destacadas, v.vehiculo_id)}
     <div class="inicio-fila-txt"><span class="inicio-fila-nom">${nivel === 'limite' ? html`<span class="inicio-punto limite" aria-hidden="true"></span>` : ''}${etiquetaCoche(v.nombre)} ${matricula(v.patente)}</span>
-      ${detalle ? html`<span class="inicio-fila-causa">${nivel === 'limite' ? html`<span class="sr-only">${ESTADOS.limite.texto}: </span>` : ''}${detalle}</span>` : ''}
+      ${detalle ? html`<span class="inicio-fila-causa">${nivel === 'limite' && !String(detalle).includes(ESTADOS.limite.texto.toLowerCase()) ? html`<span class="sr-only">${ESTADOS.limite.texto}: </span>` : ''}${detalle}</span>` : ''}
       ${pos ? html`<span class="inicio-fila-pos">${pos}</span>` : ''}${extra}</div>
     ${dato}${botonVer(v, destacadas.length ? destacadas[0] : null)}</li>`;
 }

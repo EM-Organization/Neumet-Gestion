@@ -4,7 +4,7 @@ import { initActions } from './core/actions.js';
 import { initNav } from './core/nav.js';
 import { initConexion } from './core/conexion.js';
 import { initAuth, checkAuth, onLogin } from './core/auth.js';
-import { switchView, iniciarHistorial } from './core/nav.js';
+import { switchView, iniciarHistorial, vistaDeUrl } from './core/nav.js';
 import { leerUrl, abrirDetalle } from './views/vehiculo-detalle.js';
 import './core/seccional.js'; // sus hooks de login deben registrarse antes que los de las vistas
 import { initModales } from './core/modal-a11y.js';
@@ -51,6 +51,6 @@ onLogin(({ user }) => {
   if (iniciarHistorial(user.id)) return; // recarga: sigue en la pantalla en la que estaba
   const { vehiculo, pos } = leerUrl();
   if (vehiculo) abrirDetalle(Number(vehiculo), pos, 'inicio', true);
-  else switchView('inicio');
+  else switchView(vistaDeUrl() || 'inicio');
 });
 checkAuth();

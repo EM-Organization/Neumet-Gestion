@@ -20,13 +20,13 @@ export const CAMPOS_UMBRAL = [
   { key: 'irregularidad_mm', lbl: 'Irregularidad máxima (mm)', ayuda: 'Diferencia máxima tolerada entre huellas', mm: true, avanzado: true },
   // Pasar atrás (cubiertas de dirección) va en mm, pero fuera de las reglas de los umbrales de desgaste: mm: false y dirMm: true
   // (mayor que 0 y hasta 99,9, igual que el check de la base; ver validarUmbrales). Se mide en la huella mínima, como el resto (RN-01).
-  { key: 'direccion_aviso_mm', lbl: 'Pasar atrás desde (mm)', ayuda: 'Cubiertas de dirección con esta huella mínima o menos', mm: false, dirMm: true, avanzado: true },
-  { key: 'direccion_limite_mm', lbl: 'Pasar atrás ya bajo (mm)', ayuda: 'Cubiertas de dirección por debajo de esta huella mínima: pasarlas atrás ya', mm: false, dirMm: true, avanzado: true },
+  { key: 'direccion_aviso_mm', lbl: 'Pasar atrás desde (mm)', ayuda: 'Neumáticos de dirección con esta huella mínima o menos', mm: false, dirMm: true, avanzado: true },
+  { key: 'direccion_limite_mm', lbl: 'Pasar atrás ya bajo (mm)', ayuda: 'Neumáticos de dirección por debajo de esta huella mínima: pasarlos atrás ya', mm: false, dirMm: true, avanzado: true },
   // Caída brusca (RN-09): baja de la huella mínima entre dos mediciones que deja la nueva como sospechosa. Va en mm, de 0 a 30
   // (el check de la base), pero fuera de las reglas de los umbrales de desgaste: mm: false y caida: true (ver validarUmbrales).
   { key: 'caida_brusca_mm', lbl: 'Caída brusca desde (mm)', ayuda: 'Baja de la huella mínima entre dos mediciones que deja la nueva como sospechosa', mm: false, caida: true, avanzado: true },
   // Swap: kilómetros de la primera rotación de una cubierta nueva (RN-05, 20.000 por defecto). Entero, no mm.
-  { key: 'swap_km', lbl: 'Primera rotación a los (km)', ayuda: 'Kilómetros desde el montaje de una cubierta nueva', mm: false, avanzado: true }
+  { key: 'swap_km', lbl: 'Primera rotación a los (km)', ayuda: 'Kilómetros desde el montaje de un neumático nuevo', mm: false, avanzado: true }
 ];
 
 // Los tres umbrales de desgaste y el resto de ajustes.

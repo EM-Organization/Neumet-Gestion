@@ -28,7 +28,7 @@ export function registrar(env) {
       assert.match(await p.eval('location.search'), new RegExp(`vehiculo=${a.id}\\b`));
 
       await atras(p); await enVista(p, 'vehiculos');
-      assert.equal(await p.eval('location.search'), '', 'fuera del detalle la URL no arrastra el vehículo');
+      assert.equal(await p.eval('location.search'), '?vista=vehiculos', 'fuera del detalle la URL no arrastra el vehículo');
       await atras(p); await enVista(p, 'inicio');
       await adelante(p); await enVista(p, 'vehiculos');
       await adelante(p); await detalleDe(p, a.patente);

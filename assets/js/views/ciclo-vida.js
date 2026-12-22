@@ -103,7 +103,7 @@ function renderTimeline(){
     <td class="mono-cell" data-label="Km totales">${km(k.totales)}</td>`:html`<td class="mono-cell" data-label="Km recorridos">—</td><td class="mono-cell" data-label="En el tramo actual">—</td><td class="mono-cell" data-label="Km totales">—</td>`}</tr>
     ${k.nota?html`<tr class="ciclo-km-nota"><td colspan="8">${k.nota}</td></tr>`:''}`; });
   setHtml($('ciclo-km'), kmRows.length?html`<table class="ciclo-tabla"><thead><tr><th>Posición</th><th>Neumático</th><th>N.º de quema</th><th>Vida</th><th>Km previos</th><th>Km recorridos</th><th>En el tramo actual</th><th>Km totales</th></tr></thead><tbody>${kmRows}</tbody></table>`
-    :html`<div class="ciclo-sub">Sin km registrados.</div>`);
+    :html`<div class="ciclo-sub">Sin km registrados. Se calculan cuando las mediciones y los cambios llevan el odómetro.</div>`);
   // Costo y costo por km por neumático (v_costo_cubierta): sin fila (perfil de sucursal) la sección no se muestra.
   const ver=puedeVerCostos();
   $('ciclo-costo-wrap').hidden=!ver;
