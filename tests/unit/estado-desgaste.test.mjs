@@ -159,10 +159,10 @@ describe('eje y bandas del gráfico', () => {
   test('el eje siempre deja margen sobre «buen» con otros umbrales', () => {
     assert.equal(ejeY(2, { buen: 10, poco: 6, mayor: 4 }).max, 14);
   });
-  test('bandas: 0..mayor con estilo limite y sin rótulo; mayor..poco con estilo mayor; las otras con «Nombre · rango»', () => {
+  test('bandas: cada una con su «Nombre · rango», también la de 0 a mayor (estilo limite)', () => {
     const b = bandasGrafico(th, 12);
     assert.deepEqual(b.map(x => [x.id, x.estilo, x.desde, x.hasta]), [['limite', 'limite', 0, 3], ['mayor', 'mayor', 3, 5], ['poco', 'poco', 5, 8], ['bueno', 'bueno', 8, 12]]);
-    assert.equal(b[0].rotulo, null);
+    assert.equal(b[0].rotulo, 'Desgaste límite · < 3 mm');
     assert.equal(b[1].rotulo, 'Mayor desgaste · 3–5 mm');
     assert.equal(b[3].rotulo, 'Buen estado · ≥ 8 mm');
   });
@@ -202,9 +202,9 @@ describe('datosGrafico', () => {
     for (let i = 1; i < orden.length; i++) assert.ok(Math.abs(orden[i].y - (orden[i - 1].y + orden[i - 1].alto)) < 0.01);
     assert.ok(Math.abs(orden[orden.length - 1].y + orden[orden.length - 1].alto - d.area.y1) < 0.01);
   });
-  test('rótulo oculto si la banda es más baja que el mínimo o no cabe en el ancho; la banda inferior nunca lleva rótulo', () => {
+  test('rótulo oculto si la banda es más baja que el mínimo o no cabe en el ancho', () => {
     const ancho = datosGrafico(serieDesgaste([med(0, 6)]), th, { ancho: 600 });
-    assert.equal(ancho.bandas.find(b => b.id === 'limite').rotuloVisible, false);
+    assert.equal(ancho.bandas.find(b => b.id === 'limite').rotuloVisible, true);
     assert.equal(ancho.bandas.find(b => b.id === 'bueno').rotuloVisible, true);
     const angosto = datosGrafico(serieDesgaste([med(0, 6)]), th, { ancho: 120 });
     assert.ok(angosto.bandas.every(b => !b.rotuloVisible));

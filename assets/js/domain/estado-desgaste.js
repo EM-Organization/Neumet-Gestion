@@ -147,12 +147,11 @@ export function ejeY(lecturaMax, th) {
   return { min: 0, max, marcas };
 }
 
-// Bandas del gráfico, de abajo hacia arriba: son las del modelo de estados. La inferior (0 a `mayor`) usa el estilo
-// de `limite` y no lleva rótulo propio (TODO-BELOW-MAYOR): el chip «Desgaste límite» la nombra.
+// Bandas del gráfico, de abajo hacia arriba: son las del modelo de estados, cada una con su nombre y su rango.
 export function bandasGrafico(th, max) {
   const rotulo = id => `${ESTADOS[id].texto} · ${rangoEstado(id, th)}`;
   return [
-    { id: 'limite', estilo: 'limite', desde: 0, hasta: th.mayor, rotulo: null },
+    { id: 'limite', estilo: 'limite', desde: 0, hasta: th.mayor, rotulo: rotulo('limite') },
     { id: 'mayor', estilo: 'mayor', desde: th.mayor, hasta: th.poco, rotulo: rotulo('mayor') },
     { id: 'poco', estilo: 'poco', desde: th.poco, hasta: th.buen, rotulo: rotulo('poco') },
     { id: 'bueno', estilo: 'bueno', desde: th.buen, hasta: max, rotulo: rotulo('bueno') },

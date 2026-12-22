@@ -768,6 +768,7 @@
   .vd-svg { width: auto; max-width: 100%; max-height: max(310px, calc(100vh - 405px)); }
   .vd-pie { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 10px 20px 12px; position: relative; }
   .vd-pie .vd-rotar { margin-top: 0; flex: 1 1 220px; flex-wrap: nowrap; }
+  .vd-pie-largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .vd-pie .vd-rotar label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
