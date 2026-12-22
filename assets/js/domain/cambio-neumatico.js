@@ -75,11 +75,11 @@ export function validarCambio(f) {
   // Nada viene preseleccionado (H3): sin cubierta ni lote elegidos, el mensaje dice qué falta. Un lote o una cubierta
   // que existen pero no están disponibles mantienen su mensaje de siempre.
   if (f.origen === 'cubierta') {
-    if (f.cubiertaId === null || f.cubiertaId === undefined || String(f.cubiertaId) === '') return { ok: false, error: 'Elegir la cubierta que se colocó' };
+    if (f.cubiertaId === null || f.cubiertaId === undefined || String(f.cubiertaId) === '') return { ok: false, error: 'Elegir el neumático que se colocó' };
     const c = cubiertasMontables(f.cubiertas).find(x => String(x.id) === String(f.cubiertaId));
-    if (!c) return { ok: false, error: 'Elegir una cubierta del stock disponible' };
+    if (!c) return { ok: false, error: 'Elegir un neumático del stock disponible' };
     cubiertaId = Number(c.id);
-    nuevoTxt = `${[c.marca, c.modelo].filter(Boolean).join(' ') || 'cubierta'} (cubierta ${c.numero_quema} del stock)`;
+    nuevoTxt = `${[c.marca, c.modelo].filter(Boolean).join(' ') || 'neumático'} (neumático ${c.numero_quema} del stock)`;
   } else if (f.origen === 'stock') {
     if (f.stockId === null || f.stockId === undefined || String(f.stockId) === '') return { ok: false, error: 'Elegir el lote del stock' };
     const s = stockDisponible(f.stock).find(x => String(x.id) === String(f.stockId));
@@ -151,7 +151,7 @@ export function traducirErrorCambio(err) {
   if (msg.includes('stock lo gestiona')) return 'Este usuario no puede usar el stock. Cargar el neumático nuevo a mano';
   if (code === '55000' || msg.includes('sin unidades')) return 'No quedan unidades de ese neumático en el stock';
   if (code === 'P0002') {
-    if (msg.includes('cubierta')) return 'Esa cubierta ya no está disponible en el stock. Actualizar la lista y elegir otra';
+    if (msg.includes('cubierta')) return 'Ese neumático ya no está disponible en el stock. Actualizar la lista y elegir otro';
     if (msg.includes('stock')) return 'Ese neumático ya no está en el stock. Actualizar la lista y elegir otro';
     if (msg.includes('neumático')) return 'Ya no hay un neumático montado en esa posición. Actualizar la pantalla';
     return 'No se encontró el vehículo o el neumático. Actualizar la pantalla';

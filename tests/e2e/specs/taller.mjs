@@ -162,7 +162,7 @@ export function registrar(env) {
       await seleccionarRueda(p, 3);
       await p.click('#vd-panel [data-action="neumatico-cambiar"]');
       await p.esperar(`document.querySelector('#modal-cambio').classList.contains('show') && document.querySelector('#cambio-actual').textContent.includes(${JSON.stringify('Neumático actual en ' + posDe(env, id, 3))})`, { que: 'modal de cambio de la posición 3' });
-      assert.ok(await p.eval(`!!document.querySelector('input[name="cambio-origen"][value="stock"]') && !!document.querySelector('input[name="cambio-origen"][value="cubierta"]')`), 'el perfil global puede elegir un lote o una cubierta del stock');
+      assert.ok(await p.eval(`!!document.querySelector('input[name="cambio-origen"][value="stock"]') && !!document.querySelector('input[name="cambio-origen"][value="cubierta"]')`), 'el perfil global puede elegir un lote o un neumático del stock');
       await p.eval(`document.querySelector('input[name="cambio-origen"][value="stock"]').click()`);   // lote anterior (la cubierta individual es la opción por defecto)
       await p.eval(`document.querySelector('input[name="cambio-destino"][value="baja"]').click()`);
       await p.eval(`(() => { const m = document.querySelector('#cambio-motivo'); m.value = 'desgaste'; m.dispatchEvent(new Event('change', { bubbles: true })); })()`);

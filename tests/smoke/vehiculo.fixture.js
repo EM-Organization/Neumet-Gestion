@@ -53,7 +53,7 @@
       mediciones.push({id:f.posicion*100+k, medicion_id:f.posicion*100+k, estado_montaje:'montado', posicion_actual:f.posicion, vehiculo_id:10, cliente_id:1, posicion:f.posicion, mm1:mm+0.2, mm2:mm, mm3:mm-0.2, promedio:mm, created_at:D(k*7+2)});
     }
   });
-  // Cubiertas del stock del cliente 1 (neumáticos sin vehículo): las ofrece el cambio de neumático al perfil global y al admin.
+  // Neumáticos del stock del cliente 1 (neumáticos sin vehículo): las ofrece el cambio de neumático al perfil global y al admin.
   neumaticos.push(
     {id:3101,vehiculo_id:null,cliente_id:1,posicion:null,numero_quema:'S-001',marca:'Michelin',modelo:'X Multi Z',condicion:'nuevo',sucursal_id:1,estado:'almacenado'},
     {id:3102,vehiculo_id:null,cliente_id:1,posicion:null,numero_quema:'S-002',marca:'Pirelli',modelo:null,condicion:'usado',sucursal_id:null,estado:'almacenado'},

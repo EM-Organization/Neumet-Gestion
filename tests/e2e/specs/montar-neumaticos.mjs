@@ -1,5 +1,5 @@
 // Montar y retirar neumáticos con base real (neumatico_montar / neumatico_desmontar): un coche creado sin neumáticos se
-// carga desde el detalle (cubierta del stock y cubierta nueva, posición por posición), se retira un neumático para
+// carga desde el detalle (cubierta del stock y neumático nuevo, posición por posición), se retira un neumático para
 // corregir un montaje, la API de proveedor deja de responder «sin_neumaticos», el perfil de sucursal solo opera en su
 // sucursal y sin stock, «Otra Empresa SA» no puede tocar nada de Demo Transportes y los montajes simultáneos en la
 // misma posición se serializan (uno confirma y el otro falla con error claro).
@@ -47,7 +47,7 @@ const enEstado = (p, re) => p.esperar(`${re}.test(document.querySelector('#mont-
 const toast = (p, re) => p.esperar(`${re}.test(document.querySelector('#toast-msg').textContent)`, { que: `aviso ${re}` });
 
 export function registrar(env) {
-  test('Montar (global): coche sin neumáticos, estado vacío, montar del stock y cubierta nueva seguidas, retirar y API', async () => {
+  test('Montar (global): coche sin neumáticos, estado vacío, montar del stock y neumático nuevo seguidas, retirar y API', async () => {
     const vid = nuevoVehiculo(env, 'E2EM001', { odometro: 1000 });
     const salto = sucDemo(env, 'Salto');
     const s1 = nuevaCubierta(env, 'E2EM-S1', { sucursal: salto }), s2 = nuevaCubierta(env, 'E2EM-S2', { condicion: 'reparado' });
@@ -77,12 +77,12 @@ export function registrar(env) {
       await p.esperar(`document.querySelectorAll('#mont-lista .mont-fila').length === 1`, { que: 'una cubierta filtrada' });
       assert.deepEqual(await lista(), ['E2EM-S1']);
       await p.click('#mont-lista input[name="mont-cubierta"]');
-      await p.esperar(`/^Delantera izquierda: entra cubierta E2EM-S1/.test(document.querySelector('#mont-resumen').textContent)`, { que: 'resumen' });
+      await p.esperar(`/^Delantera izquierda: entra neumático E2EM-S1/.test(document.querySelector('#mont-resumen').textContent)`, { que: 'resumen' });
       await p.click('#mont-confirmar');
       await enEstado(p, /Montado: Delantera izquierda\. Siguiente posición libre: Delantera derecha/);
       assert.equal(await p.eval(`document.querySelector('#mont-pos').value`), '2', 'ofrece la siguiente libre sin cerrar el flujo');
       assert.equal(await p.eval(`document.querySelector('#modal-montar').classList.contains('show')`), true);
-      // Cubierta nueva en P2 (con quema, km previos, vida y odómetro)
+      // Neumático nuevo en P2 (con quema, km previos, vida y odómetro)
       await p.click('#mont-tab-nuevo');
       await p.escribir('#mont-marca', 'Goodyear'); await p.escribir('#mont-modelo', 'G661'); await p.escribir('#mont-quema', 'E2EM-N1');
       assert.equal(await visible(p, '#mont-tabs'), true, 'con stock hay dos orígenes: se ven las pestañas');
@@ -110,7 +110,7 @@ export function registrar(env) {
     assert.equal(m[0].id, s1, 'la cubierta del stock es la misma fila (Nuevo -> Usado)');
     assert.equal(m[0].idneumatico, 'CB-E2EM-E2EM-S1');
     assert.equal(m[2].id, s2);
-    assert.match(m[1].idneumatico, /^CN-\d+-2-[0-9a-f]{8}$/, 'la cubierta nueva recibe un idneumatico único');
+    assert.match(m[1].idneumatico, /^CN-\d+-2-[0-9a-f]{8}$/, 'la neumático nuevo recibe un idneumatico único');
     assert.deepEqual([m[1].marca, m[1].vida, m[1].km_previos, m[1].auxilio], ['Goodyear', 1, 1500, false]);
     const ev = eventos(env, vid, 'montaje');
     assert.deepEqual(ev.map(e => [e.posicion_destino, e.odometro_km]), [[1, null], [2, 2500], [3, null]]);
@@ -122,7 +122,7 @@ export function registrar(env) {
     const m0 = med();
     assert.equal(motivos(guardarApi(env, 'E2EM001', items)), '1:true:-,2:true:-,3:true:-,4:false:posicion');
     assert.equal(med(), m0 + 3, 'las 3 mediciones quedaron guardadas');
-    assert.equal(Number(env.sql(`select count(*) from public.mediciones where idneumatico = 'CB-E2EM-E2EM-S1'`)), 1, 'la medición es de la cubierta (misma quema)');
+    assert.equal(Number(env.sql(`select count(*) from public.mediciones where idneumatico = 'CB-E2EM-E2EM-S1'`)), 1, 'la medición es del neumático (misma quema)');
 
     // Retirar: S1 vuelve al stock (Salto) y el neumático nuevo sale de baja, desde el panel de cada rueda
     await flujo(env, 'retirar', 'global', async p => {
@@ -137,7 +137,7 @@ export function registrar(env) {
       await p.click('#ret-confirmar');
       await toast(p, /Neumático retirado: Delantera izquierda/);
       await p.esperar(`!!document.querySelector('#vd-diagrama .vd-vacia[data-pos="1"]') && !document.querySelector('#vd-panel').classList.contains('abierto')`, { que: 'P1 vacía y panel cerrado' });
-      // P2 (cubierta nueva): baja con motivo del catálogo; «otro» pide el texto
+      // P2 (neumático nuevo): baja con motivo del catálogo; «otro» pide el texto
       await p.click('#vd-diagrama .vd-rueda[data-pos="2"]');
       await p.esperar(`!!document.querySelector('#vd-panel [data-action="neumatico-retirar"]')`, { que: 'panel de P2' });
       await p.click('#vd-panel [data-action="neumatico-retirar"]');
@@ -209,7 +209,7 @@ export function registrar(env) {
         for (const x of r) assert.equal(x.error && x.error.code, '42501', JSON.stringify(x));
       }, { http: RECHAZO });
       assert.equal(foto(env), antes, 'los rechazos no cambiaron nada');
-      // Por interfaz: sin pestaña «Del stock»; monta una cubierta nueva y la retira a baja
+      // Por interfaz: sin pestaña «Del stock»; monta un neumático nuevo y la retira a baja
       const pat = `E2ET${rol.slice(0, 3).toUpperCase()}`;
       await flujo(env, 'montar-nueva', rol, async p => {
         await abrirDetalleDe(p, pat);
@@ -218,7 +218,7 @@ export function registrar(env) {
         await p.esperar(`document.querySelector('#modal-montar').classList.contains('show')`, { que: 'modal de montar' });
         assert.equal(await visible(p, '#mont-tab-stock'), false, 'el perfil de sucursal no usa el stock');
         assert.equal(await visible(p, '#mont-tabs'), false, 'con un solo origen no hay pestañas');
-        assert.equal(await visible(p, '#mont-panel-nuevo'), true, 'empieza en «Cubierta nueva»');
+        assert.equal(await visible(p, '#mont-panel-nuevo'), true, 'empieza en «Neumático nuevo»');
         await p.escribir('#mont-marca', 'Pirelli');
         await p.click('#mont-confirmar');
         await enEstado(p, /Montado: Delantera izquierda\. Siguiente posición libre: Delantera derecha/);

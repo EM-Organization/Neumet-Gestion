@@ -49,7 +49,7 @@ export function proveedoresUsados(procesos) {
 }
 
 // Aviso tras enviar: dice qué cubierta y a quién, en lugar de un genérico «actualizado».
-export const avisoEnvio = (cubierta, proveedor) => `${identificadorCubierta(cubierta)} enviada a ${String(proveedor).trim()}`;
+export const avisoEnvio = (cubierta, proveedor) => `${identificadorCubierta(cubierta)} enviado a ${String(proveedor).trim()}`;
 
 const vacio = v => v === null || v === undefined || String(v).trim() === '';
 const txt = v => (vacio(v) ? null : String(v).trim());
@@ -66,7 +66,7 @@ function fecha(f, hoy) {
 const sucursal = v => (vacio(v) ? null : Number(v));
 
 export function validarEnvio({ neumaticoId, proveedor, fecha: f, notas } = {}, { hoy = hoyISO() } = {}) {
-  if (vacio(neumaticoId)) return { ok: false, error: 'Elegir la cubierta' };
+  if (vacio(neumaticoId)) return { ok: false, error: 'Elegir el neumático' };
   const p = txt(proveedor);
   if (!p) return { ok: false, error: 'Falta el proveedor' };
   if (p.length > MAX_PROVEEDOR) return { ok: false, error: `El proveedor admite hasta ${MAX_PROVEEDOR} caracteres` };
@@ -138,8 +138,8 @@ export function traducirErrorRecauchutado(err) {
   if (code === '42501' || msg.includes('permiso denegado') || msg.includes('permission denied')) return 'Sin permiso para gestionar el recauchutado';
   if (code === 'P0002' || msg.includes('inexistente')) return 'El registro ya no existe. Actualizar la lista';
   if (code === '55000') {
-    if (msg.includes('montada')) return 'La cubierta está montada. Retirarla del vehículo antes de enviarla';
-    if (msg.includes('ya está en recauchutado')) return 'La cubierta ya está en recauchutado';
+    if (msg.includes('montada')) return 'El neumático está montado. Retirarlo del vehículo antes de enviarlo';
+    if (msg.includes('ya está en recauchutado')) return 'El neumático ya está en recauchutado';
     return 'El proceso ya cambió de estado. Actualizar la lista';
   }
   if (msg.includes('fecha')) return 'La fecha no es válida';

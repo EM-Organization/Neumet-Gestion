@@ -66,7 +66,7 @@ function pintarLista() {
   const vistas = filtradas.slice(0, MAX_LISTA);
   if (mont.cubiertaId !== null && !filtradas.some(c => String(c.id) === String(mont.cubiertaId))) mont.cubiertaId = null;
   if (!vistas.length) {
-    setHtml($('mont-lista'), html`<div class="mont-vacio">${mont.cubiertas.length ? 'Ninguna cubierta coincide. Cambiar la búsqueda.' : 'Sin cubiertas en stock. Usar «Cubierta nueva».'}</div>`);
+    setHtml($('mont-lista'), html`<div class="mont-vacio">${mont.cubiertas.length ? 'Ningún neumático coincide. Cambiar la búsqueda.' : 'Sin neumáticos en stock. Usar «Neumático nuevo».'}</div>`);
     return;
   }
   setHtml($('mont-lista'), html`${vistas.map(c => html`<label class="mont-fila"><input type="radio" name="mont-cubierta" value="${c.id}" ${String(mont.cubiertaId) === String(c.id) ? 'checked' : ''} data-change="neumatico-montar-cubierta"/>
@@ -131,7 +131,7 @@ async function abrirMontar(vehiculoId, posicion) {
   const cubiertas = rc.error ? [] : (rc.data || []);
   mont = { veh, ocupadas, libres, cubiertas, sucursales: rs.error ? [] : (rs.data || []), puedeStock, origen: 'nuevo', cubiertaId: null, montados: 0, odometroObligatorio: motivos.odometroObligatorio };
   mont.origen = puedeStock && cubiertas.length ? 'stock' : 'nuevo';
-  // Con un solo origen posible («Cubierta nueva») las pestañas no aportan: se ocultan.
+  // Con un solo origen posible («Neumático nuevo») las pestañas no aportan: se ocultan.
   $('mont-tabs').hidden = !puedeStock;
   $('mont-tab-stock').hidden = !puedeStock;
   // Sin permiso de precios (usuario de sucursal) no se pide el precio: la base igualmente lo niega; esto solo evita un campo inútil.
@@ -170,7 +170,7 @@ const MSG_BLOQUEADO = 'Escribir la quema de esta posición o hacer clic en Monta
 // desbloquea el formulario sin editar nada (para una cubierta sin quema). Se exige que haya pasado un momento desde el montaje anterior.
 async function confirmarMontar({ viaClic = false } = {}) {
   if (!mont || ocupado || esAdmin()) return;
-  // Tras montar una «Cubierta nueva» el formulario conserva marca y modelo para la siguiente posición: un Enter mantenido, un doble
+  // Tras montar una «Neumático nuevo» el formulario conserva marca y modelo para la siguiente posición: un Enter mantenido, un doble
   // Enter o un clic seguido de Enter montaría neumáticos fantasma. Hasta que se edite algún campo (o se haga clic en Montar) no envía.
   if (mont.origen === 'nuevo' && mont.bloqueado) {
     if (!(viaClic && Date.now() - mont.montadoEn > ESPERA_CLIC_MS)) { $('mont-error').textContent = MSG_BLOQUEADO; enfocar('mont-quema'); return; }

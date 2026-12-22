@@ -45,7 +45,7 @@ const quemasUI = p => p.eval(`[...document.querySelectorAll('#stk-lista .stk-fil
 
 async function abrirStock(p, n) {
   await irA(p, 'stock');
-  await p.esperar(n === 0 ? `/Sin cubiertas en stock/.test(document.querySelector('#stk-lista').innerText)`
+  await p.esperar(n === 0 ? `/Sin neumáticos en stock/.test(document.querySelector('#stk-lista').innerText)`
     : `document.querySelectorAll('#stk-lista .stk-fila').length === ${n}`, { que: `${n} cubiertas en la lista de Stock` });
 }
 async function seleccionarRueda(p, pos) {
@@ -55,7 +55,7 @@ async function seleccionarRueda(p, pos) {
 
 export function registrar(env) {
   // ---- Lectura: cada rol ve lo suyo --------------------------------------------------------------------------------
-  test('Stock (global): la lista coincide con las cubiertas del cliente en la base y no incluye las de otro cliente', async () => {
+  test('Stock (global): la lista coincide con los neumáticos del cliente en la base y no incluye las de otro cliente', async () => {
     const esperadas = cubiertas(env, `n.cliente_id = ${DEMO}`);
     assert.equal(esperadas.length, 12, 'el demo trae 12 cubiertas individuales');
     await flujo(env, 'lista', 'global', async p => {
@@ -66,7 +66,7 @@ export function registrar(env) {
       assert.deepEqual(ui, esperadas.map(c => ({ quema: c.numero_quema, cond: ETQ[c.condicion], ubic: c.ubicacion, marca: c.marca })));
       const t = await texto(p, '#view-stock');
       assert.doesNotMatch(t, /MarcaAjena|OTRA-Q1|Modelo Z/);
-      assert.match(t, /12 cubiertas · Nuevo 6 · Usado 2 · Reparado 2 · Recauchutado 2/);
+      assert.match(t, /12 neumáticos · Nuevo 6 · Usado 2 · Reparado 2 · Recauchutado 2/);
       assert.equal(await p.eval(`!!document.querySelector('#btn-cubierta-nueva').offsetParent`), true, 'el perfil global puede agregar');
       assert.equal(await p.eval(`!!document.querySelector('#filter-cliente-stock').offsetParent`), false, 'sin filtro de cliente');
       assert.equal(await p.eval(`!!document.querySelector('#sec-selector').offsetParent`), false, 'el selector de vehículos no se muestra en Stock');
@@ -121,7 +121,7 @@ export function registrar(env) {
     });
   });
 
-  test('Stock (salto): la sucursal no pide costos de las cubiertas (v_costo_cubierta) y no ve el botón de exportar', async () => {
+  test('Stock (salto): la sucursal no pide costos de los neumáticos (v_costo_cubierta) y no ve el botón de exportar', async () => {
     await flujo(env, 'rendimiento-sucursal', 'salto', async p => {
       const desde = env.peticiones.length;
       await abrirStock(p, 0);
@@ -139,7 +139,7 @@ export function registrar(env) {
         assert.equal(await p.eval(`!!document.querySelector('#btn-cubierta-nueva').offsetParent`), false, 'sin botón de alta');
         assert.equal(await p.eval(`document.querySelectorAll('#stk-lista [data-action^="cubierta"]').length`), 0);
         assert.equal(await p.eval(`!!document.querySelector('#stock-lotes').offsetParent`), false, 'sin lotes');
-        // API directa: ninguna cubierta (neumáticos sin vehículo) ni sus eventos
+        // API directa: ningún neumático (neumáticos sin vehículo) ni sus eventos
         assert.deepEqual(await leerApi(p, 'neumaticos?select=id&vehiculo_id=is.null'), []);
         assert.deepEqual(await leerApi(p, 'eventos_neumatico?select=id&vehiculo_id=is.null'), []);
         // Escrituras: rechazadas con 42501
@@ -196,7 +196,7 @@ export function registrar(env) {
     await flujo(env, 'buscador-quema-stock', 'global', async p => {
       await irA(p, 'alertas');
       await p.escribir('#busq-global-input', 'S-005');
-      await p.esperar(`[...document.querySelectorAll('#busq-global-res .busq-op')].some(b => /Quema S-005/.test(b.textContent) && /En stock/.test(b.textContent) && /Salto/.test(b.textContent))`, { que: 'resultado de la cubierta S-005' });
+      await p.esperar(`[...document.querySelectorAll('#busq-global-res .busq-op')].some(b => /Quema S-005/.test(b.textContent) && /En stock/.test(b.textContent) && /Salto/.test(b.textContent))`, { que: 'resultado del neumático S-005' });
       await p.enter();
       await p.esperar(`document.querySelector('#view-stock').classList.contains('active') && document.querySelectorAll('#stk-lista .stk-fila').length === 1`, { que: 'Stock filtrado por la quema' });
       assert.equal(await p.eval(`document.querySelector('#search-stock').value`), 'S-005');
@@ -236,7 +236,7 @@ export function registrar(env) {
       await poner(p, '#lt-marca', 'Marca E2E'); await poner(p, '#lt-mm', '16');
       await ponerFila(p, 0, 'quema', 's-001'); await ponerFila(p, 0, 'dot', '0826');
       await p.click('#lt-guardar');
-      await p.esperar(`/Ya existe una cubierta con la quema s-001/i.test(document.querySelector('#lote-error').textContent)`, { que: 'aviso de quema repetida' });
+      await p.esperar(`/Ya existe un neumático con la quema s-001/i.test(document.querySelector('#lote-error').textContent)`, { que: 'aviso de quema repetida' });
       assert.equal(await p.eval(`document.querySelector('#modal-lote').classList.contains('show')`), true);
       assert.equal(cubiertas(env, `n.cliente_id = ${DEMO}`).length, antesN);
       // «OTRA-Q1» pertenece a otro cliente: para Demo es una quema libre (única por cliente)
@@ -248,7 +248,7 @@ export function registrar(env) {
       await poner(p, '#lt-fecha', '2026-02-03'); await poner(p, '#lt-precio', '123.45');
       await elegir(p, '#lt-sucursal', salto);
       await p.click('#lt-guardar');
-      await toast(p, /2 cubiertas agregadas al stock/);
+      await toast(p, /2 neumáticos agregados al stock/);
       await p.esperar(`document.querySelectorAll('#stk-lista .stk-fila').length === ${antesN + 2} && !document.querySelector('#modal-lote').classList.contains('show')`, { que: 'cubiertas nuevas en la lista' });
     }, { http: RECHAZO });
     const c = unaCubierta(env, 'OTRA-Q1');
@@ -276,7 +276,7 @@ export function registrar(env) {
       await p.esperar(`document.activeElement && document.activeElement.id === 'reca-proveedor'`, { que: 'foco en el proveedor' });
       await p.escribir('#reca-proveedor', 'Recauchutadora E2E');
       await p.enter(); await p.enter(); // doble Enter: un solo envío
-      await toast(p, /^S-011 enviada a Recauchutadora E2E$/);
+      await toast(p, /^S-011 enviado a Recauchutadora E2E$/);
       await p.esperar(`!document.querySelector('#modal-reca').classList.contains('show')`, { que: 'modal cerrado' });
       assert.equal(await p.eval(`!!document.querySelector('[data-cubierta="${c.id}"] [data-action="recaEnviar"]')`), false, 'la cubierta enviada ya no ofrece el envío');
     });
@@ -304,7 +304,7 @@ export function registrar(env) {
       await p.esperar(`document.querySelector('#reca-cubierta').value === ${JSON.stringify(String(c.id))}`, { que: 'S-012 seleccionada' });
       await p.escribir('#reca-proveedor', 'Recauchutadora E2E');
       await p.enter();
-      await toast(p, /^S-012 enviada a Recauchutadora E2E$/);
+      await toast(p, /^S-012 enviado a Recauchutadora E2E$/);
       await p.esperar(`!document.querySelector('#modal-reca').classList.contains('show')`, { que: 'modal cerrado' });
     });
     assert.equal(abiertos(), 1);
@@ -348,7 +348,7 @@ export function registrar(env) {
       assert.equal(await p.eval(`document.querySelector('#reca-cubierta-lista input:checked')`), null, 'ningún radio seleccionado');
       await p.escribir('#reca-proveedor', 'Recauchutadora E2E');
       await p.enter();
-      await p.esperar(`/Elegir la cubierta/.test(document.querySelector('#reca-error').textContent)`, { que: 'error de cubierta no elegida' });
+      await p.esperar(`/Elegir el neumático/.test(document.querySelector('#reca-error').textContent)`, { que: 'error de cubierta no elegida' });
       assert.equal(abiertos(), 0, 'no se creó proceso para la cubierta anterior');
     });
     assert.equal(abiertos(), 0);
@@ -371,7 +371,7 @@ export function registrar(env) {
       assert.deepEqual(await p.eval(`[...document.querySelectorAll('#cb-condicion option')].map(o => o.textContent)`), ['Nuevo (actual)', 'Reparado', 'Recauchutado']);
       await poner(p, '#cb-marca', 'Marca Editada'); await elegir(p, '#cb-condicion', 'reparado');
       await p.click('#cb-guardar');
-      await toast(p, /Cubierta actualizada/);
+      await toast(p, /Neumático actualizado/);
       await p.esperar(`document.querySelector(\`[data-cubierta="${c.id}"] .badge\`).textContent.trim() === 'Reparado'`, { que: 'badge Reparado' });
       // Mover de Salto a Montevideo
       await p.click(`[data-cubierta="${c.id}"] [data-action="cubiertaMover"]`);
@@ -394,7 +394,7 @@ export function registrar(env) {
       await p.click(`[data-cubierta="${c.id}"] [data-action="cubiertaEliminar"]`);
       await p.esperar(`document.querySelector('#modal-confirm').classList.contains('show')`, { que: 'confirmación de eliminar' });
       await p.click('#confirm-ok');
-      await toast(p, /Cubierta eliminada/);
+      await toast(p, /Neumático eliminado/);
       await p.esperar(`!document.querySelector('[data-cubierta="${c.id}"]')`, { que: 'cubierta fuera de la lista' });
     }, { http: RECHAZO });
     // Estado intermedio verificado en la base por los eventos y la auditoría
@@ -422,7 +422,7 @@ export function registrar(env) {
   });
 
   // ---- Taller: montar una cubierta y devolver el neumático retirado al stock -------------------------------------
-  test('Taller (global): montar una cubierta del stock y devolver el neumático retirado al stock conserva quema, mediciones y eventos', async () => {
+  test('Taller (global): montar un neumático del stock y devolver el neumático retirado al stock conserva quema, mediciones y eventos', async () => {
     const veh = Number(env.sql(`select id from public.vehiculos where patente = 'DEMO004'`));
     const cub = unaCubierta(env, 'S-003');
     assert.equal(cub.condicion, 'nuevo');
@@ -447,7 +447,7 @@ export function registrar(env) {
       assert.equal(await p.eval(`[...document.querySelectorAll('#cambio-lista .mont-fila')].some(f => /MarcaAjena/.test(f.textContent))`), false, 'no ofrece cubiertas de otro cliente');
       await p.eval(`document.querySelector('input[name="cambio-cubierta"][value="${cub.id}"]').click()`);
       await elegir(p, '#cambio-retorno-suc', salto);
-      await p.esperar(`/vuelve al stock, Salto/.test(document.querySelector('#cambio-resumen').textContent) && /cubierta S-003 del stock/.test(document.querySelector('#cambio-resumen').textContent)`, { que: 'resumen del cambio' });
+      await p.esperar(`/vuelve al stock, Salto/.test(document.querySelector('#cambio-resumen').textContent) && /neumático S-003 del stock/.test(document.querySelector('#cambio-resumen').textContent)`, { que: 'resumen del cambio' });
       await p.click('#cambio-confirmar');
       await p.esperar(`document.querySelector('#toast-msg').textContent === ${JSON.stringify('Cambio registrado en ' + etiquetaCoche(dv.nombre) + ', ' + nombrePos(5, dv.tipo_ruedas) + ': el neumático nuevo ya figura montado')} && !document.querySelector('#modal-cambio').classList.contains('show')`, { que: 'cambio registrado' });
     });
@@ -460,7 +460,7 @@ export function registrar(env) {
     assert.equal(med(), medAntes, 'las mediciones se conservan');
     assert.equal(Number(env.sql(`select count(*) from public.v_mediciones_neumatico where idneumatico = '${viejo.idneumatico}' and estado_montaje = 'almacenado'`)), medAntes, 'siguen en el historial por neumático');
     assert.equal(Number(env.sql(`select count(*) from public.v_estado_neumaticos where idneumatico = '${viejo.idneumatico}'`)), 0, 'ya no cuenta para el estado de la flota');
-    assert.equal(env.sql(`select estado from public.v_estado_neumaticos where idneumatico = '${cub.idneumatico}'`), 'desconocido', 'la cubierta nueva no hereda mediciones del viejo');
+    assert.equal(env.sql(`select estado from public.v_estado_neumaticos where idneumatico = '${cub.idneumatico}'`), 'desconocido', 'la neumático nuevo no hereda mediciones del viejo');
     assert.equal(Number(env.sql(`select count(*) from public.neumaticos where vehiculo_id = ${veh} and estado = 'montado'`)), montadosAntes, 'el vehículo conserva sus neumáticos montados');
     const ev = json(env, `select tipo, vehiculo_id, sucursal_origen_id, sucursal_destino_id from public.eventos_neumatico where neumatico_id in (${cub.id}, ${viejo.id}) and created_at > now() - interval '5 minutes' order by id`);
     assert.deepEqual(ev.map(e => e.tipo), ['desmontaje', 'montaje']);
@@ -507,7 +507,7 @@ export function registrar(env) {
     const malas = json(env, `select n.id from public.neumaticos n where n.vehiculo_id is null and (n.posicion is not null or n.estado <> 'almacenado' or n.auxilio
       or (n.sucursal_id is not null and not exists (select 1 from public.sucursales s where s.id = n.sucursal_id and s.cliente_id = n.cliente_id)))`);
     assert.deepEqual(malas, []);
-    assert.equal(Number(env.sql(`select count(*) from public.neumaticos where vehiculo_id is not null and condicion = 'nuevo'`)), 0, 'ninguna cubierta montada figura Nuevo');
+    assert.equal(Number(env.sql(`select count(*) from public.neumaticos where vehiculo_id is not null and condicion = 'nuevo'`)), 0, 'ningún neumático montada figura Nuevo');
     assert.equal(Number(env.sql(`select count(*) - count(distinct (cliente_id, lower(numero_quema))) from public.neumaticos where numero_quema is not null`)), 0);
   });
 }

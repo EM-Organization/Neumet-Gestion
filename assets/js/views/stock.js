@@ -102,17 +102,17 @@ function renderCubiertas(){
   $('btn-cubierta-nueva').style.display=alta?'':'none';
   // El perfil de sucursal no ve el stock (la base le da cero filas): exportar no le sirve.
   $('btn-stock-csv').style.display=esUsuarioSucursal()?'none':'';
-  $('stk-resumen').textContent=!cubiertas.length?'':`${plural(r.total,'cubierta')}${r.porCondicion.length?' · '+r.porCondicion.map(c=>`${c.label} ${c.n}`).join(' · '):''}`;
+  $('stk-resumen').textContent=!cubiertas.length?'':`${plural(r.total,'neumático')}${r.porCondicion.length?' · '+r.porCondicion.map(c=>`${c.label} ${c.n}`).join(' · '):''}`;
   if(!cubiertas.length){
-    setHtml($('stk-lista'), html`<div class="empty-state"><div class="empty-title">Sin cubiertas en stock</div>${alta?html`<div class="empty-sub">Usar «Agregar cubierta» para cargar la primera.</div>`:''}</div>`);
+    setHtml($('stk-lista'), html`<div class="empty-state"><div class="empty-title">Sin neumáticos en stock</div>${alta?html`<div class="empty-sub">Usar «Agregar neumático» para cargar el primero.</div>`:''}</div>`);
     return;
   }
   if(!lista.length){
-    setHtml($('stk-lista'), html`<div class="empty-state"><div class="empty-title">Ninguna cubierta coincide</div><div class="empty-sub">Cambiar la búsqueda o el filtro.</div></div>`);
+    setHtml($('stk-lista'), html`<div class="empty-state"><div class="empty-title">Ningún neumático coincide</div><div class="empty-sub">Cambiar la búsqueda o el filtro.</div></div>`);
     return;
   }
-  setHtml($('stk-lista'), html`<ul class="stk-lista" aria-label="Cubiertas en stock">
-    <li class="stk-cab" aria-hidden="true"><span>Quema</span><span>Cubierta</span><span>Condición</span><span>Ubicación</span><span>Compra</span><span>Rendimiento</span><span></span></li>
+  setHtml($('stk-lista'), html`<ul class="stk-lista" aria-label="Neumáticos en stock">
+    <li class="stk-cab" aria-hidden="true"><span>Quema</span><span>Neumático</span><span>Condición</span><span>Ubicación</span><span>Compra</span><span>Rendimiento</span><span></span></li>
     ${lista.map(c=>{
       const reca=enReca.has(c.id);
       const loc=reca?'En recauchutado':nombreUbicacion(c.sucursal_id,sucursales);
@@ -131,14 +131,14 @@ function renderCubiertas(){
         <span class="stk-compra">${c.fecha_compra?fmtFecha(new Date(c.fecha_compra+'T00:00:00')):'—'}${c.precio_unidad!==null?html`<span class="stk-sub">${fmtPesos(c.precio_unidad)}</span>`:''}${pm!==null?html`<span class="stk-sub">$ ${fmtNum(pm,2)} por mm</span>`:''}</span>
         <span class="stk-rend" title="${rd.kmNota||''}">${rd.kmTexto}${rd.cpkTexto!==null&&rd.cpkTexto!==SIN_DATO?html`<span class="stk-sub">${rd.cpkTexto}</span>`:''}</span>
         <span class="stk-acc">${alta?html`
-          ${reca||!puedeReca||c.condicion==='nuevo'?'':html`<button type="button" class="btn stk-btn stk-primaria" data-action="recaEnviar" data-args="[${c.id}]" aria-label="Enviar a recauchutar la cubierta ${etq}">Enviar a recauchutar</button>`}
-          ${menuMas({ etiqueta: `Más acciones de la cubierta ${etq}`, items: [
-            { label: 'Editar', action: 'cubiertaEditar', args: [c.id], aria: `Editar la cubierta ${etq}` },
-            ...(reca ? [] : [{ label: 'Cambiar sucursal', action: 'cubiertaMover', args: [c.id], aria: `Cambiar de sucursal la cubierta ${etq}` }]),
-            // En una cubierta nueva es la excepción: queda a mano, pero no como la acción principal de la fila.
-            ...(!reca && puedeReca && c.condicion === 'nuevo' ? [{ label: 'Enviar a recauchutar', action: 'recaEnviar', args: [c.id], aria: `Enviar a recauchutar la cubierta ${etq}` }] : []),
+          ${reca||!puedeReca||c.condicion==='nuevo'?'':html`<button type="button" class="btn stk-btn stk-primaria" data-action="recaEnviar" data-args="[${c.id}]" aria-label="Enviar a recauchutar el neumático ${etq}">Enviar a recauchutar</button>`}
+          ${menuMas({ etiqueta: `Más acciones del neumático ${etq}`, items: [
+            { label: 'Editar', action: 'cubiertaEditar', args: [c.id], aria: `Editar el neumático ${etq}` },
+            ...(reca ? [] : [{ label: 'Cambiar sucursal', action: 'cubiertaMover', args: [c.id], aria: `Cambiar de sucursal el neumático ${etq}` }]),
+            // En una neumático nuevo es la excepción: queda a mano, pero no como la acción principal de la fila.
+            ...(!reca && puedeReca && c.condicion === 'nuevo' ? [{ label: 'Enviar a recauchutar', action: 'recaEnviar', args: [c.id], aria: `Enviar a recauchutar el neumático ${etq}` }] : []),
             // No se ofrece Eliminar cuando la base no lo permitiría: cubierta montada, dada de baja o en un proceso de recauchutado abierto.
-            ...((c.estado || 'almacenado') !== 'almacenado' || reca ? [] : [{ label: 'Eliminar', action: 'cubiertaEliminar', args: [c.id], aria: `Eliminar la cubierta ${etq}`, peligro: true }]),
+            ...((c.estado || 'almacenado') !== 'almacenado' || reca ? [] : [{ label: 'Eliminar', action: 'cubiertaEliminar', args: [c.id], aria: `Eliminar el neumático ${etq}`, peligro: true }]),
           ] })}`:''}</span>
       </li>`;
     })}</ul>`);
@@ -158,7 +158,7 @@ async function traerCubiertas(){
   return {...r,rows:conValor(r.rows,p.precios,'precio_unidad')};
 }
 
-// Km y CPK de las cubiertas de la lista: `.in` por lotes de 200 ids (el lote acota cada consulta, no la vista entera).
+// Km y CPK de los neumáticos de la lista: `.in` por lotes de 200 ids (el lote acota cada consulta, no la vista entera).
 const LOTE_RENDIMIENTO=200;
 async function cargarRendimiento(ids){
   const km=new Map(), costo=new Map(), ver=puedeVerCostos();
@@ -174,7 +174,7 @@ async function cargarRendimiento(ids){
   return {km,costo,error:false};
 }
 
-// Todas las cubiertas del cliente (cualquier estado) con sus km y costos, por lotes con range(). Cada vista tiene
+// Todas los neumáticos del cliente (cualquier estado) con sus km y costos, por lotes con range(). Cada vista tiene
 // cliente_id, así que el filtro va en la base aunque la lista de Stock esté filtrada en pantalla.
 async function leerParaCsv(cid){
   const pagina=(tabla,columnas,orden,max=MAX_ROWS)=>fetchAll((from,to)=>{
@@ -238,7 +238,7 @@ export async function loadStock(){
   // Sin lecturas de km, la columna muestra «Sin dato»: la lista no se cae por una vista.
   const [,rend]=await Promise.all([loadStockAssignments(), cargarRendimiento(cubiertas.map(c=>c.id))]);
   if(mio!==cargaN) return;
-  if(rend.error) showToast('No se pudo leer el rendimiento de las cubiertas',true); // sin userError: no es un fallo de código
+  if(rend.error) showToast('No se pudo leer el rendimiento de los neumáticos',true); // sin userError: no es un fallo de código
   rendKm=rend.km||new Map(); rendCosto=rend.costo||new Map();
   renderStock();
 }
@@ -365,9 +365,9 @@ function leerLote(){
 function pintarFilasLote(filas,fila=null){
   setHtml($('lote-filas'), joinHtml(filas.map((f,i)=>html`<div class="lote-fila${i===fila?' lote-fila-error':''}" data-fila="${i}">
     <span class="lote-n">${i+1}</span>
-    <input type="text" class="lote-quema" maxlength="40" autocomplete="off" value="${f.quema}" aria-label="Número de quema, cubierta ${i+1}" aria-invalid="${i===fila?'true':'false'}"/>
-    <input type="text" class="lote-dot" maxlength="4" inputmode="numeric" placeholder="0825" autocomplete="off" value="${f.dot}" aria-label="DOT, cubierta ${i+1}"/>
-    <button type="button" class="btn ghost stk-btn" data-action="loteQuitarFila" data-args="[${i}]" aria-label="Quitar la cubierta ${i+1}">Quitar</button>
+    <input type="text" class="lote-quema" maxlength="40" autocomplete="off" value="${f.quema}" aria-label="Número de quema, neumático ${i+1}" aria-invalid="${i===fila?'true':'false'}"/>
+    <input type="text" class="lote-dot" maxlength="4" inputmode="numeric" placeholder="0825" autocomplete="off" value="${f.dot}" aria-label="DOT, neumático ${i+1}"/>
+    <button type="button" class="btn ghost stk-btn" data-action="loteQuitarFila" data-args="[${i}]" aria-label="Quitar el neumático ${i+1}">Quitar</button>
   </div>`)));
 }
 function actualizarContadorLote(){
@@ -375,7 +375,7 @@ function actualizarContadorLote(){
   const n=filasLote(leerFilasLote()).length;
   const btn=$('lt-guardar');
   btn.disabled=n===0;
-  btn.textContent=n?`Guardar ${plural(n,'cubierta')}`:'Guardar';
+  btn.textContent=n?`Guardar ${plural(n,'neumático')}`:'Guardar';
 }
 // Error de validación o de la base: el mensaje va al pie del diálogo y la fila afectada queda marcada, con el foco.
 function errorLoteUI(msg,fila=null,campo='quema'){
@@ -389,7 +389,7 @@ function errorLoteUI(msg,fila=null,campo='quema'){
 }
 function agregarFilaLote(){
   const filas=leerFilasLote();
-  if(filas.length>=MAX_LOTE){ setLoteError(`El lote admite hasta ${MAX_LOTE} cubiertas`); return; }
+  if(filas.length>=MAX_LOTE){ setLoteError(`El lote admite hasta ${MAX_LOTE} neumáticos`); return; }
   filas.push({quema:'',dot:''});
   pintarFilasLote(filas);
   setLoteError('');
@@ -466,7 +466,7 @@ ACTIONS.loteGuardar=async function(){
       return;
     }
     const n=p.p_cubiertas.length;
-    showToast(`${plural(n,'cubierta')} ${n===1?'agregada':'agregadas'} al stock`);
+    showToast(`${plural(n,'neumático')} ${n===1?'agregado':'agregados'} al stock`);
     notificar();
     ACTIONS.loteCerrar();
     await loadStock();
@@ -476,9 +476,9 @@ ACTIONS.loteGuardar=async function(){
 ACTIONS.cubiertaEditar=function(id){
   const c=cubiertas.find(x=>String(x.id)===String(id)); if(!c||!puedeGestionar()) return;
   cubiertaModal={cubierta:c};
-  $('cubierta-title').textContent='Editar cubierta';
+  $('cubierta-title').textContent='Editar neumático';
   $('cb-quema').value=c.numero_quema||''; $('cb-quema').disabled=true;
-  $('cb-quema-hint').textContent='La quema identifica a la cubierta y no se edita.';
+  $('cb-quema-hint').textContent='La quema identifica al neumático y no se edita.';
   $('cb-marca').value=c.marca||''; $('cb-modelo').value=c.modelo||'';
   $('cb-medida').value=c.medida||''; $('cb-dot').value=c.dot||''; $('cb-mm').value=c.profundidad_inicial_mm??'';
   $('cb-fecha').value=c.fecha_compra||'';
@@ -505,7 +505,7 @@ ACTIONS.cubiertaGuardar=async function(){
     soporte:$('cb-soporte').value, condicion:$('cb-condicion').value},{hoy:hoyISO()});
   if(!r.ok){ err('cb-error',r.error); return; }
   btn.disabled=true; btn.textContent='Guardando…'; guardandoCb=true;
-  try{ if(await rpcStock('stock_cubierta_editar',r.args,'Cubierta actualizada','cb-error')) ACTIONS.cubiertaCerrar(); }
+  try{ if(await rpcStock('stock_cubierta_editar',r.args,'Neumático actualizado','cb-error')) ACTIONS.cubiertaCerrar(); }
   finally{ btn.disabled=false; btn.textContent='Guardar'; guardandoCb=false; }
 };
 
@@ -522,7 +522,7 @@ ACTIONS.cubiertaMoverCerrar=function(){ $('modal-cubierta-mover').classList.remo
 ACTIONS.cubiertaMoverGuardar=async function(){
   const c=cubiertas.find(x=>x.id===moverId); if(!c) return;
   const destino=$('cbm-sucursal').value;
-  if(String(c.sucursal_id??'')===destino){ err('cbm-error','La cubierta ya está en esa ubicación'); return; }
+  if(String(c.sucursal_id??'')===destino){ err('cbm-error','El neumático ya está en esa ubicación'); return; }
   const btn=$('cbm-guardar'); btn.disabled=true;
   try{ if(await rpcStock('stock_cubierta_mover',argsMoverCubierta(c.id,destino),'Sucursal actualizada','cbm-error')) ACTIONS.cubiertaMoverCerrar(); }
   finally{ btn.disabled=false; }
@@ -530,7 +530,7 @@ ACTIONS.cubiertaMoverGuardar=async function(){
 
 ACTIONS.cubiertaEliminar=async function(id){
   const c=cubiertas.find(x=>String(x.id)===String(id)); if(!c||!puedeGestionar()) return;
-  const ok=await confirmDialog('Eliminar cubierta',`¿Eliminar la cubierta ${c.numero_quema||''}? Solo se puede si nunca se usó.`,'Eliminar',true);
+  const ok=await confirmDialog('Eliminar neumático',`¿Eliminar el neumático ${c.numero_quema||''}? Solo se puede si nunca se usó.`,'Eliminar',true);
   if(!ok) return;
   const {error}=await db.rpc('stock_cubierta_eliminar',{p_id:c.id});
   if(error){
@@ -538,7 +538,7 @@ ACTIONS.cubiertaEliminar=async function(id){
     if(m===ERROR_GENERICO) console.error(error);
     showToast(m,true); return;
   }
-  showToast('Cubierta eliminada');
+  showToast('Neumático eliminado');
   notificar();
   await loadStock();
 };
@@ -554,13 +554,13 @@ ACTIONS.verStockQuema=function(quema){
 ACTIONS.cubiertasCsv=async function(){
   if(exportando||esUsuarioSucursal()) return;
   const cid=isClienteMode()?currentClienteId:$('filter-cliente-stock').value;
-  if(!cid){ showToast('Elegir un cliente para exportar sus cubiertas',true); return; }
+  if(!cid){ showToast('Elegir un cliente para exportar sus neumáticos',true); return; }
   exportando=true; const btn=$('btn-stock-csv'); btn.disabled=true;
   try{
     const {n,k,c,v,p}=await leerParaCsv(cid);
     const malo=[n,k,c,v,p].find(x=>x.error||x.truncated);
     if(malo){
-      showToast(malo.truncated?`Hay más de ${MAX_ROWS.toLocaleString('es-AR')} filas: el CSV no se genera completo`:'No se pudo leer las cubiertas para exportar',true);
+      showToast(malo.truncated?`Hay más de ${MAX_ROWS.toLocaleString('es-AR')} filas: el CSV no se genera completo`:'No se pudo leer los neumáticos para exportar',true);
       return;
     }
     const texto=cubiertasCsv(n.rows,k.rows,c.rows,v.rows,{conCostos:puedeVerCostos(),enReca,sucursales,umbral:umbralDe(cid)});

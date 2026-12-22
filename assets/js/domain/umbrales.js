@@ -25,7 +25,7 @@ export const CAMPOS_UMBRAL = [
   // Caída brusca (RN-09): baja de la huella mínima entre dos mediciones que deja la nueva como sospechosa. Va en mm, de 0 a 30
   // (el check de la base), pero fuera de las reglas de los umbrales de desgaste: mm: false y caida: true (ver validarUmbrales).
   { key: 'caida_brusca_mm', lbl: 'Caída brusca desde (mm)', ayuda: 'Baja de la huella mínima entre dos mediciones que deja la nueva como sospechosa', mm: false, caida: true, avanzado: true },
-  // Swap: kilómetros de la primera rotación de una cubierta nueva (RN-05, 20.000 por defecto). Entero, no mm.
+  // Swap: kilómetros de la primera rotación de una neumático nuevo (RN-05, 20.000 por defecto). Entero, no mm.
   { key: 'swap_km', lbl: 'Primera rotación a los (km)', ayuda: 'Kilómetros desde el montaje de un neumático nuevo', mm: false, avanzado: true }
 ];
 

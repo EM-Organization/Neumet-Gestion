@@ -52,7 +52,7 @@ test('etiquetaPosicion: nombre en las listas y auxilio', () => {
   assert.equal(etiquetaPosicion({ posicion: 99, etiqueta: 'Auxilio', auxilio: true }), 'Auxilio');
 });
 
-// ── Cubiertas del stock ──
+// ── Neumáticos del stock ──
 const cubs = [
   { id: 1, numero_quema: 'S-010', marca: 'Michelin', modelo: 'X Multi', condicion: 'nuevo', sucursal_id: null, vehiculo_id: null, estado: 'almacenado' },
   { id: 2, numero_quema: 'S-002', marca: 'Pirelli', modelo: 'FR85', condicion: 'usado', sucursal_id: 5, vehiculo_id: null, estado: 'almacenado' },
@@ -74,7 +74,7 @@ const libres = posicionesLibres([1], 10);
 const base = { vehiculoId: 7, posicion: 3, libres, origen: 'nuevo', marca: 'Bridgestone', modelo: '', quema: '', kmPrevios: '0',
   fechaCompra: '', precio: '', vida: '0', odometro: '', odometroActual: 1000, tipoRuedas: 10, cubiertas: cubs, cubiertaId: '', hoy: '2026-11-10' };
 
-test('validarMontaje: cubierta nueva con solo la marca', () => {
+test('validarMontaje: neumático nuevo con solo la marca', () => {
   const r = validarMontaje(base);
   assert.equal(r.ok, true);
   assert.deepEqual(r.params, { p_vehiculo_id: 7, p_posicion: 3, p_cubierta_id: null, p_nuevo: { marca: 'Bridgestone', vida: 0, km_previos: 0 }, p_odometro_km: null });
@@ -91,17 +91,17 @@ test('validarMontaje: todos los datos, recortados y tipados', () => {
   assert.match(r.resumen, /odómetro 1500 km/);
 });
 
-test('validarMontaje: del stock envía solo el id de la cubierta (sin quema ni km propios)', () => {
+test('validarMontaje: del stock envía solo el id del neumático (sin quema ni km propios)', () => {
   const r = validarMontaje({ ...base, origen: 'stock', cubiertaId: '2', marca: 'ignorada', quema: 'ignorada' });
   assert.equal(r.ok, true);
   assert.deepEqual(r.params, { p_vehiculo_id: 7, p_posicion: 3, p_cubierta_id: 2, p_nuevo: null, p_odometro_km: null });
-  assert.match(r.resumen, /cubierta S-002 \(Pirelli FR85\)/);
+  assert.match(r.resumen, /neumático S-002 \(Pirelli FR85\)/);
 });
 
 test('validarMontaje: rechaza cubierta no elegida, ya montada o inexistente', () => {
-  assert.match(validarMontaje({ ...base, origen: 'stock', cubiertaId: '' }).error, /Elegir una cubierta/);
-  assert.match(validarMontaje({ ...base, origen: 'stock', cubiertaId: '3' }).error, /Elegir una cubierta/, 'una montada no es montable');
-  assert.match(validarMontaje({ ...base, origen: 'stock', cubiertaId: '99' }).error, /Elegir una cubierta/);
+  assert.match(validarMontaje({ ...base, origen: 'stock', cubiertaId: '' }).error, /Elegir un neumático/);
+  assert.match(validarMontaje({ ...base, origen: 'stock', cubiertaId: '3' }).error, /Elegir un neumático/, 'una montada no es montable');
+  assert.match(validarMontaje({ ...base, origen: 'stock', cubiertaId: '99' }).error, /Elegir un neumático/);
 });
 
 test('validarMontaje: posición no libre, inexistente o sin elegir', () => {
@@ -114,7 +114,7 @@ test('validarMontaje: posición no libre, inexistente o sin elegir', () => {
   assert.match(validarMontaje({ ...base, libres: [] }).error, /posición libre/);
 });
 
-test('validarMontaje: campos de la cubierta nueva', () => {
+test('validarMontaje: campos de la neumático nuevo', () => {
   assert.match(validarMontaje({ ...base, marca: '  ' }).error, /Falta la marca/);
   assert.match(validarMontaje({ ...base, marca: 'x'.repeat(61) }).error, /hasta 60/);
   assert.match(validarMontaje({ ...base, modelo: 'x'.repeat(61) }).error, /hasta 60/);

@@ -62,7 +62,7 @@ export function rendimientoFila(kmFila, costoFila, { conCostos = false } = {}) {
   };
 }
 
-// Situación de la cubierta según `neumaticos.estado`; una cubierta con proceso de recauchutado abierto figura así.
+// Situación del neumático según `neumaticos.estado`; una cubierta con proceso de recauchutado abierto figura así.
 const SITUACION = { montado: 'Montada', almacenado: 'En stock', reparacion: 'En reparación', baja: 'Baja' };
 export const situacionCubierta = (n, enReca) => (enReca.has(n.id) ? 'En recauchutado' : (SITUACION[n.estado] ?? ''));
 

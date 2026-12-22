@@ -60,7 +60,7 @@ describe('precio y fecha', () => {
   });
 });
 
-describe('validarCubierta (Agregar cubierta)', () => {
+describe('validarCubierta (Agregar neumático)', () => {
   const ok = { quema: ' S-100 ', marca: ' Michelin ', modelo: '', fechaCompra: '2026-05-01', precio: '', sucursalId: '' };
   test('cliente global: argumentos de stock_cubierta_agregar, recortados y con nulos', () => {
     assert.deepEqual(validarCubierta(ok, { hoy }), { ok: true, args: {
@@ -186,8 +186,8 @@ describe('traducirErrorStock', () => {
     assert.match(traducirErrorStock({ code: '23505', message: 'el número de quema ya está registrado en otro neumático' }), /número de quema ya está registrado/);
     assert.match(traducirErrorStock({ code: 'P0002', message: 'cubierta inexistente' }), /ya no existe/);
     assert.match(traducirErrorStock({ code: '55000', message: 'la cubierta ya tuvo uso (montajes, mediciones o eventos): no se puede eliminar' }), /ya tuvo uso/);
-    assert.match(traducirErrorStock({ code: '55000', message: 'la cubierta ya tuvo uso (montajes, mediciones o eventos): no se puede eliminar' }), /Gestionarla desde el vehículo o desde Recauchutado/);
-    assert.match(traducirErrorStock({ code: '55000', message: 'la cubierta está montada en un vehículo: no se gestiona desde el stock' }), /montada/);
+    assert.match(traducirErrorStock({ code: '55000', message: 'la cubierta ya tuvo uso (montajes, mediciones o eventos): no se puede eliminar' }), /Gestionarlo desde el vehículo o desde Recauchutado/);
+    assert.match(traducirErrorStock({ code: '55000', message: 'la cubierta está montada en un vehículo: no se gestiona desde el stock' }), /montado/);
     assert.match(traducirErrorStock({ code: '22023', message: 'condición inválida: solo reparado o recauchutado' }), /Reparado o Recauchutado/);
     assert.match(traducirErrorStock({ code: '22023', message: 'indicar la marca' }), /marca/);
     assert.match(traducirErrorStock({ code: '23514', message: 'la fecha de compra no puede ser futura' }), /fecha/);
@@ -202,7 +202,7 @@ describe('traducirErrorStock', () => {
   });
 });
 
-describe('buscador: cubiertas en stock por quema', () => {
+describe('buscador: neumáticos en stock por quema', () => {
   const vehiculos = [
     { id: 10, nombre: '101', patente: 'DEMO001', numero: '101', quemas: ['Q01-01'] },
     { id: 11, nombre: '102', patente: 'DEMO002', numero: '102' },
@@ -236,7 +236,7 @@ describe('buscador: cubiertas en stock por quema', () => {
     assert.equal(mix.accion, 'lista');
     assert.deepEqual(mix.items.map(i => i.tipo), ['vehiculo', 'cubierta', 'cubierta', 'cubierta']);
   });
-  test('sin coincidencias, vacío y sin cubiertas', () => {
+  test('sin coincidencias, vacío y sin neumáticos', () => {
     assert.equal(resolverBusquedaConStock(vehiculos, cubs, 'nada').accion, 'ninguno');
     assert.equal(resolverBusquedaConStock(vehiculos, cubs, '  ').accion, 'vacio');
     const r = resolverBusquedaConStock(vehiculos, [], 'DEMO001');
@@ -289,12 +289,12 @@ describe('validarLote', () => {
     const filas = n => Array.from({ length: n }, (_, i) => ({ quema: `Q-${i + 1}` }));
     assert.equal(MAX_LOTE, 200);
     assert.equal(validarLote({ ...base, filas: filas(200) }, { hoy: HOY }).ok, true);
-    assert.equal(validarLote({ ...base, filas: filas(201) }, { hoy: HOY }).error, 'El lote debe tener entre 1 y 200 cubiertas');
+    assert.equal(validarLote({ ...base, filas: filas(201) }, { hoy: HOY }).error, 'El lote debe tener entre 1 y 200 neumáticos');
   });
 
-  test('sin filas con contenido da «Agregar al menos una cubierta»', () => {
-    assert.equal(validarLote({ ...base, filas: [] }, { hoy: HOY }).error, 'Agregar al menos una cubierta');
-    assert.equal(validarLote({ ...base, filas: [{ quema: '', dot: '' }, { quema: '  ' }] }, { hoy: HOY }).error, 'Agregar al menos una cubierta');
+  test('sin filas con contenido da «Agregar al menos un neumático»', () => {
+    assert.equal(validarLote({ ...base, filas: [] }, { hoy: HOY }).error, 'Agregar al menos un neumático');
+    assert.equal(validarLote({ ...base, filas: [{ quema: '', dot: '' }, { quema: '  ' }] }, { hoy: HOY }).error, 'Agregar al menos un neumático');
   });
 
   test('las filas vacías intermedias se ignoran y no cuentan para el límite', () => {

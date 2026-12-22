@@ -112,14 +112,14 @@ function actualizar() {
   return r;
 }
 
-// Cubiertas del stock, como en Montar: el buscador filtra y ninguna viene marcada. La elegida que sale del filtro se
+// Neumáticos del stock, como en Montar: el buscador filtra y ninguna viene marcada. La elegida que sale del filtro se
 // desmarca, para que lo que se ve marcado sea lo que se envía.
 function pintarLista() {
   const filtradas = cubiertasParaMontar(ctx.cubiertas, val('cambio-buscar'));
   const vistas = filtradas.slice(0, MAX_LISTA);
   if (ctx.cubiertaId !== null && !filtradas.some(c => String(c.id) === String(ctx.cubiertaId))) ctx.cubiertaId = null;
   if (!vistas.length) {
-    setHtml($('cambio-lista'), html`<div class="mont-vacio">${ctx.cubiertas.length ? 'Ninguna cubierta coincide. Cambiar la búsqueda.' : 'Sin cubiertas en stock. Elegir un lote.'}</div>`);
+    setHtml($('cambio-lista'), html`<div class="mont-vacio">${ctx.cubiertas.length ? 'Ningún neumático coincide. Cambiar la búsqueda.' : 'Sin neumáticos en stock. Elegir un lote.'}</div>`);
     return;
   }
   setHtml($('cambio-lista'), html`${vistas.map(c => html`<label class="mont-fila"><input type="radio" name="cambio-cubierta" value="${c.id}" ${String(ctx.cubiertaId) === String(c.id) ? 'checked' : ''} data-change="neumatico-cambiar-cubierta"/>
@@ -138,7 +138,7 @@ function pintar() {
     · ${neum.estado || 'montado'} · ${etiquetaVida(neum.vida)}${neum.numero_quema ? html` · quema ${neum.numero_quema}` : ''}${veh && veh.odometro_km != null ? html` · vehículo con ${fmtNum(veh.odometro_km)} km` : ''}</div>`);
   setHtml($('cambio-destinos'), joinHtml(DESTINOS.map((d, i) => radio('cambio-destino', d.id, d.label, i === 0, 'neumatico-cambiar-resumen'))));
   setHtml($('cambio-origenes'), joinHtml([
-    hayCubiertas ? radio('cambio-origen', 'cubierta', 'Cubierta del stock', true, 'neumatico-cambiar-resumen') : '',
+    hayCubiertas ? radio('cambio-origen', 'cubierta', 'Neumático del stock', true, 'neumatico-cambiar-resumen') : '',
     hayStock ? radio('cambio-origen', 'stock', 'Stock por cantidad', !hayCubiertas, 'neumatico-cambiar-resumen') : '',
     radio('cambio-origen', 'nuevo', 'Ingresar uno nuevo', !hayStock && !hayCubiertas, 'neumatico-cambiar-resumen')
   ]));

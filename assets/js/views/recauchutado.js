@@ -19,7 +19,7 @@ import {
 
 const $ = id => document.getElementById(id);
 
-// Moneda que se precarga al aceptar: la del cliente de la cubierta (clientes.moneda_default). Sin cliente o si la lectura
+// Moneda que se precarga al aceptar: la del cliente del neumático (clientes.moneda_default). Sin cliente o si la lectura
 // falla, USD; la base usa la moneda del cliente si el campo queda vacío (p_moneda null).
 async function monedaDelCliente(clienteId) {
   if (!clienteId) return MONEDA_DEFECTO;
@@ -60,7 +60,7 @@ function pintarCubiertas(libres, texto, seleccionadaId) {
     seleccionadaId = null;
   }
   if (!filtradas.length) {
-    setHtml(lista, html`<div class="reca-cubierta-vacio">${libres.length ? 'Ninguna cubierta coincide. Cambiar la búsqueda.' : 'Sin cubiertas disponibles.'}</div>`);
+    setHtml(lista, html`<div class="reca-cubierta-vacio">${libres.length ? 'Ningún neumático coincide. Cambiar la búsqueda.' : 'Sin neumáticos disponibles.'}</div>`);
     $('reca-cubierta').value = '';
     return;
   }
@@ -85,13 +85,13 @@ function render() {
   const lista = $('reca-lista');
   $('btn-reca-enviar').style.display = puedeGestionar() ? '' : 'none';
   if (!procesos.length) {
-    setHtml(lista, html`<div class="empty-state"><div class="empty-title">Sin recauchutados registrados</div><div class="empty-sub">${puedeGestionar() ? 'Usar «Enviar a recauchutar» con una cubierta del stock.' : 'Los procesos los registra el administrador de empresa.'} Las cubiertas que ya estaban recauchutadas al cargarlas figuran en Stock.</div></div>`);
+    setHtml(lista, html`<div class="empty-state"><div class="empty-title">Sin recauchutados registrados</div><div class="empty-sub">${puedeGestionar() ? 'Usar «Enviar a recauchutar» con un neumático del stock.' : 'Los procesos los registra el administrador de empresa.'} Las cubiertas que ya estaban recauchutadas al cargarlas figuran en Stock.</div></div>`);
     return;
   }
   // El equipo Neumet ve procesos de varios clientes: el cliente va bajo la cubierta (como en Stock) para no tocar la grilla de 6 columnas.
   const ver = esAdmin();
   setHtml(lista, html`${ver ? html`<p class="stk-resumen">Vista de solo lectura: los procesos los gestiona el administrador de cada empresa.</p>` : ''}<ul class="stk-lista reca-lista" aria-label="Recauchutados">
-    <li class="stk-cab reca-fila" aria-hidden="true"><span>Cubierta${ver ? ' y cliente' : ''}</span><span>Proveedor</span><span>Estado</span><span>Envío</span><span>Banda</span><span></span></li>
+    <li class="stk-cab reca-fila" aria-hidden="true"><span>Neumático${ver ? ' y cliente' : ''}</span><span>Proveedor</span><span>Estado</span><span>Envío</span><span>Banda</span><span></span></li>
     ${procesos.map(p => html`<li class="stk-fila reca-fila" data-proceso="${p.id}">
       <span class="stk-quema">${identificadorCubierta(p)}<span class="stk-sub">${p.marca || 'Sin marca'}${p.modelo ? ' ' + p.modelo : ''}</span>${ver ? html`<span class="stk-sub">${nombreCliente(p.cliente_id) || 'Sin cliente'}</span>` : ''}</span>
       <span class="stk-desc">${p.proveedor}</span>
@@ -169,7 +169,7 @@ registerActions({
     ['reca-proveedor', 'reca-motivo', 'reca-banda-marca', 'reca-banda-modelo', 'reca-profundidad', 'reca-costo'].forEach(id => { $(id).value = ''; });
     $('reca-moneda').value = ''; $('reca-fecha').value = hoyISO(); $('reca-fecha').max = hoyISO();
     if (elegida !== null) {
-      if (!libres.some(c => c.id === elegida)) { modal = null; showToast('La cubierta ya no se puede enviar a recauchutar', true); return; }
+      if (!libres.some(c => c.id === elegida)) { modal = null; showToast('El neumático ya no se puede enviar a recauchutar', true); return; }
       $('reca-cubierta-buscar').value = textoCubierta(libres.find(c => c.id === elegida));
     }
     pintarCubiertas(libres, $('reca-cubierta-buscar').value, modal.cubiertaId);
@@ -182,7 +182,7 @@ registerActions({
     const p = procesos.find(x => x.id === id);
     if (!p || !puedeGestionar()) return;
     modal = { modo, id, cliente: p.cliente_id };
-    // Antes de abrir el diálogo: la moneda del cliente de la cubierta se lee sin repintar el formulario a medias.
+    // Antes de abrir el diálogo: la moneda del cliente del neumático se lee sin repintar el formulario a medias.
     const moneda = await monedaDelCliente(p.cliente_id);
     $('reca-title').textContent = TITULOS[modo]; $('reca-sub').textContent = etiquetaProceso(p);
     ['reca-motivo', 'reca-banda-marca', 'reca-banda-modelo', 'reca-profundidad', 'reca-costo'].forEach(x => { $(x).value = ''; });

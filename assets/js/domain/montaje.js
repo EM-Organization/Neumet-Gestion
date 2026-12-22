@@ -95,9 +95,9 @@ export function validarMontaje(f) {
   let que;
   if (x.origen === 'stock') {
     const c = cubiertasMontables(x.cubiertas).find(k => String(k.id) === String(x.cubiertaId));
-    if (!c) return { ok: false, error: 'Elegir una cubierta del stock' };
+    if (!c) return { ok: false, error: 'Elegir un neumático del stock' };
     params.p_cubierta_id = Number(c.id);
-    que = `cubierta ${c.numero_quema || 'sin quema'} (${[c.marca, c.modelo].filter(Boolean).join(' ') || 'sin marca'})`;
+    que = `neumático ${c.numero_quema || 'sin quema'} (${[c.marca, c.modelo].filter(Boolean).join(' ') || 'sin marca'})`;
   } else if (x.origen === 'nuevo') {
     const marca = textoCorto(x.marca, 'la marca', true);
     if (!marca.ok) return marca;
@@ -187,7 +187,7 @@ export function traducirErrorMontaje(err) {
   if (c) return c;
   if (e.code === '55000' && e.msg.includes('auxilio')) return 'El vehículo ya tiene un neumático de auxilio';
   if (e.code === '55000' || e.msg.includes('ya tiene un neumático')) return 'La posición ya tiene un neumático. Actualizar la pantalla y elegir otra';
-  if (e.code === 'P0002') return 'Esa cubierta ya no está disponible en el stock. Actualizar la lista y elegir otra';
+  if (e.code === 'P0002') return 'Ese neumático ya no está disponible en el stock. Actualizar la lista y elegir otro';
   if (e.msg.includes('no existe en un vehículo')) return 'Esa posición no existe en este vehículo';
   if (e.msg.includes('stock lo gestiona')) return 'Este usuario no puede usar el stock. Cargar el neumático a mano';
   if (e.msg.includes('marca')) return 'Falta la marca del neumático (hasta 60 caracteres)';

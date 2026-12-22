@@ -13,8 +13,8 @@ window.preciosFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
     if(/455|410[,.]5/.test(lista)) fail('precios(sucursal): la lista de stock muestra precios: ' + lista.slice(0, 160));
   } else {
     var p = llamadas('neumaticos_precios');
-    if(!p.length || !p.some(function(r){ return r.args && r.args.p_solo_stock === true; })) fail('precios(' + rol + '): el stock no pidió los precios de las cubiertas sin montar');
-    if(!/455/.test(lista)) fail('precios(' + rol + '): falta el precio de la cubierta S-001 en la lista: ' + lista.slice(0, 160));
+    if(!p.length || !p.some(function(r){ return r.args && r.args.p_solo_stock === true; })) fail('precios(' + rol + '): el stock no pidió los precios de los neumáticos sin montar');
+    if(!/455/.test(lista)) fail('precios(' + rol + '): falta el precio del neumático S-001 en la lista: ' + lista.slice(0, 160));
   }
   if(fx.violaciones.length) fail('precios(' + rol + '): select de columnas sin permiso: ' + fx.violaciones.join(' ; '));
   log.push('precios-flow(' + rol + '): rpcs=' + fx.rpcs.length);

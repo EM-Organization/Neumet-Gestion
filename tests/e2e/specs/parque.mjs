@@ -1,0 +1,29 @@
+// Parque de neumáticos (Inicio) y seguimiento de montados (Reportes) contra base real: las cifras de la pantalla son las
+// de la base con los permisos de cada rol.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { flujo, irA, texto } from '../lib/flujo.mjs';
+import { json } from '../lib/verdad.mjs';
+
+export function registrar(env) {
+  test('parque y seguimiento (global): Inicio cuenta como la base y el informe lista cada neumático montado', async () => {
+    const [{ cliente_id: cliente }] = json(env, `select cliente_id from public.vehiculos where patente = 'DEMO010'`);
+    const [n] = json(env, `select count(*) filter (where n.estado = 'montado' and v.activo and v.deleted_at is null) as montados,
+        count(*) filter (where n.estado = 'baja') as bajas
+      from public.neumaticos n left join public.vehiculos v on v.id = n.vehiculo_id where n.cliente_id = ${cliente}`);
+    await flujo(env, 'parque', 'global', async p => {
+      await p.esperar(`document.querySelectorAll('#inicio-parque-cuerpo .parque-cifras li').length === 3`, { que: 'cifras del parque' });
+      const cifras = await texto(p, '#inicio-parque-cuerpo .parque-cifras');
+      assert.match(cifras.replace(/\./g, ''), new RegExp(`${n.montados}\\s*Montados`));
+      assert.match(cifras.replace(/\./g, ''), new RegExp(`${n.bajas}\\s*De baja`));
+      await p.click('#inicio-parque-cuerpo [data-args=\'["montados"]\']');
+      await p.esperar(`document.querySelector('#inicio-parque-cuerpo [data-args=\\'["montados"]\\']').getAttribute('aria-pressed') === 'true'`, { que: 'filtro montados' });
+
+      await irA(p, 'reportes');
+      await p.click('[data-action="segVer"]');
+      await p.esperar(`/neumáticos? montados?/.test(document.querySelector('#seg-resumen').textContent)`, { que: 'informe cargado' });
+      assert.match((await texto(p, '#seg-resumen')).replace(/\./g, ''), new RegExp(`^${n.montados} neumático`));
+      assert.ok(await p.eval(`document.querySelectorAll('#seg-lista tbody tr').length > 0`));
+    });
+  });
+}

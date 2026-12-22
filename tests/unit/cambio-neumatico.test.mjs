@@ -153,7 +153,7 @@ test('cubierta individual: envía p_cubierta_id y no la quema ni los km del form
   assert.equal(r.ok, true);
   assert.deepEqual(r.params, { p_vehiculo_id: 10, p_posicion: 3, p_destino_viejo: 'baja', p_motivo: null, p_motivo_codigo: 'desgaste', p_motivo_texto: null,
     p_odometro_km: null, p_stock_id: null, p_nuevo: null, p_numero_quema: null, p_km_previos: 0, p_cubierta_id: 41 });
-  assert.match(r.resumen, /cubierta S-001 del stock/);
+  assert.match(r.resumen, /neumático S-001 del stock/);
   assert.doesNotMatch(r.resumen, /IGNORADA|km previos/);
 });
 
@@ -169,7 +169,7 @@ test('cubierta sin elegir (vacía o null): pide elegir la que se colocó', () =>
   for (const cubiertaId of ['', null]) {
     const r = validarCambio({ ...conCubierta, cubiertaId });
     assert.equal(r.ok, false);
-    assert.match(r.error, /Elegir la cubierta que se colocó/);
+    assert.match(r.error, /Elegir el neumático que se colocó/);
   }
 });
 
@@ -219,7 +219,7 @@ test('el destino «reencauche» se presenta como «Recauchutado»', () => {
 });
 
 test('traducirErrorCambio: cubierta y devolución al stock', () => {
-  assert.match(traducirErrorCambio({ code: 'P0002', message: 'cubierta del stock inexistente o ya montada' }), /Esa cubierta ya no está disponible/);
+  assert.match(traducirErrorCambio({ code: 'P0002', message: 'cubierta del stock inexistente o ya montada' }), /Ese neumático ya no está disponible/);
   assert.match(traducirErrorCambio({ code: '22023', message: 'el neumático retirado necesita número de quema para volver al stock' }), /necesita número de quema/);
   assert.match(traducirErrorCambio({ message: 'el stock lo gestiona el perfil global: dejar el neumático retirado en el vehículo' }), /no puede usar el stock/);
 });

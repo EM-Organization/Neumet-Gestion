@@ -120,7 +120,7 @@ export function registrar(env) {
     });
     await flujo(env, 'stock-seccional', 'salto', async p => {
       await irA(p, 'stock');
-      await p.esperar(`/Sin cubiertas en stock/.test(document.querySelector('#stk-lista').innerText)`, { que: 'sin cubiertas para la sucursal' });
+      await p.esperar(`/Sin neumáticos en stock/.test(document.querySelector('#stk-lista').innerText)`, { que: 'sin neumáticos para la sucursal' });
       assert.equal(await p.eval(`!!document.querySelector('#stock-lotes').offsetParent`), false, 'la sucursal no ve lotes de stock');
       assert.equal(await p.eval(`document.querySelectorAll('#stk-lista .stk-fila').length`), 0);
     });

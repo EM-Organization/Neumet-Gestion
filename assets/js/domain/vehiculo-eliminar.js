@@ -5,7 +5,7 @@ import { plural } from './formato.js';
 export const DESTINOS_NEUMATICOS = ['stock', 'baja'];
 
 // Neumáticos que acompañan al vehículo: los que no están dados de baja (montados, auxilio o en reparación).
-// Los ya dados de baja quedan como están. `sinQuema` son los que no pueden volver al stock (la quema identifica a la cubierta).
+// Los ya dados de baja quedan como están. `sinQuema` son los que no pueden volver al stock (la quema identifica al neumático).
 export function resumenNeumaticos(filas) {
   const vivos = (Array.isArray(filas) ? filas : []).filter(n => n && n.estado !== 'baja');
   const sinQuema = vivos.filter(n => !String(n.numero_quema == null ? '' : n.numero_quema).trim()).length;
