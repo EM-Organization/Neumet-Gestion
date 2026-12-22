@@ -1,5 +1,5 @@
 // Recorrido de humo de montar y retirar neumáticos (cliente global, con montar.fixture.js): coche sin neumáticos con
-// estado vacío y «Cargar neumáticos», montar desde el stock y una cubierta nueva sin cerrar el flujo (ofrece la siguiente
+// estado vacío y «Cargar neumáticos», montar desde el stock y una neumático nuevo sin cerrar el flujo (ofrece la siguiente
 // posición libre), error de la RPC, y retirar un neumático (la posición vuelve a quedar vacía).
 // Lo invoca harness.html con ?detalle=1&cliente=1&montar=1: await window.montarFlow(w, d, sleep, fail, log)
 window.montarFlow = async function(w, d, sleep, fail, log){
@@ -68,16 +68,16 @@ window.montarFlow = async function(w, d, sleep, fail, log){
   teclear('#mont-buscar', 'pirelli');
   if(all('#mont-lista .mont-fila').length !== 1 || txt('#mont-lista').indexOf('S-002') === -1) fail('montar: el buscador por marca');
   teclear('#mont-buscar', 'zzz');
-  if(all('#mont-lista .mont-fila').length !== 0 || !/Ninguna cubierta coincide/.test(txt('#mont-lista'))) fail('montar: sin coincidencias: ' + txt('#mont-lista'));
+  if(all('#mont-lista .mont-fila').length !== 0 || !/Ningún neumático coincide/.test(txt('#mont-lista'))) fail('montar: sin coincidencias: ' + txt('#mont-lista'));
   teclear('#mont-buscar', '');
 
   // Sin cubierta elegida: no llega a la RPC
   $('#mont-confirmar').click(); await sleep(200);
-  if(rpcs('neumatico_montar').length || !/Elegir una cubierta/.test(txt('#mont-error'))) fail('montar: sin cubierta elegida no debe llamar a la RPC: ' + txt('#mont-error'));
+  if(rpcs('neumatico_montar').length || !/Elegir un neumático/.test(txt('#mont-error'))) fail('montar: sin cubierta elegida no debe llamar a la RPC: ' + txt('#mont-error'));
 
   // Montar la cubierta S-002 en P3 (odómetro menor al actual: rechazo local)
   d.querySelector('input[name="mont-cubierta"][value="3102"]').click(); await sleep(100);
-  if(!/^Eje 2 izquierda exterior: entra cubierta S-002/.test(txt('#mont-resumen'))) fail('montar: resumen del montaje desde el stock: ' + txt('#mont-resumen'));
+  if(!/^Eje 2 izquierda exterior: entra neumático S-002/.test(txt('#mont-resumen'))) fail('montar: resumen del montaje desde el stock: ' + txt('#mont-resumen'));
   poner('#mont-odo', '4000'); $('#mont-confirmar').click(); await sleep(200);
   if(rpcs('neumatico_montar').length || !/no puede ser menor al actual/.test(txt('#mont-error'))) fail('montar: odómetro menor debe rechazarse localmente: ' + txt('#mont-error'));
   poner('#mont-odo', '');
@@ -97,11 +97,11 @@ window.montarFlow = async function(w, d, sleep, fail, log){
   await esperar(function(){ return /1 neumático/.test(txt('#vd-cab')); }, 'recargar el detalle');
   if(!/1 neumático/.test(txt('#vd-cab')) || all('#vd-diagrama .vd-vacia').length !== 9) fail('montar: el detalle no se recargó detrás del modal: ' + txt('#vd-cab'));
 
-  // Cubierta nueva en P4: validación local y datos completos
+  // Neumático nuevo en P4: validación local y datos completos
   $('#mont-tab-nuevo').click(); await sleep(100);
   if(!visible('#mont-precio')) fail('montar: el perfil global debe ver el precio');
   if($('#mont-km-previos').value !== '') fail('montar: «Km que ya traía» debe empezar vacío: ' + $('#mont-km-previos').value);
-  if($('#mont-panel-nuevo').hidden || !$('#mont-panel-stock').hidden) fail('montar: la pestaña «Cubierta nueva» no se mostró');
+  if($('#mont-panel-nuevo').hidden || !$('#mont-panel-stock').hidden) fail('montar: la pestaña «Neumático nuevo» no se mostró');
   $('#mont-confirmar').click(); await sleep(200);
   if(rpcs('neumatico_montar').length !== 1 || !/Falta la marca/.test(txt('#mont-error'))) fail('montar: sin marca no debe llegar a la RPC: ' + txt('#mont-error'));
   poner('#mont-marca', 'Pirelli'); poner('#mont-modelo', 'FR85'); poner('#mont-quema', 'N-77'); poner('#mont-km-previos', '1200'); poner('#mont-vida', '1');
@@ -128,11 +128,11 @@ window.montarFlow = async function(w, d, sleep, fail, log){
   // «Enter» en un campo envía: el envío del formulario monta una sola vez aunque llegue dos veces (doble Enter).
   poner('#mont-fecha', '2026-05-01');
   $('#mont-form').requestSubmit(); $('#mont-form').requestSubmit();
-  await esperar(function(){ return rpcs('neumatico_montar').length === 3; }, 'montar la cubierta nueva');
+  await esperar(function(){ return rpcs('neumatico_montar').length === 3; }, 'montar la neumático nuevo');
   await sleep(300);
   if(rpcs('neumatico_montar').length !== 3) fail('montar: doble envío (Enter) llegó a la RPC ' + rpcs('neumatico_montar').length + ' veces');
   var b = rpcs('neumatico_montar')[2].args;
-  if(JSON.stringify([b.p_posicion, b.p_cubierta_id, b.p_nuevo]) !== JSON.stringify([4, null, {marca: 'Pirelli', vida: 1, km_previos: 1200, modelo: 'FR85', numero_quema: 'N-77', fecha_compra: '2026-05-01'}])) fail('montar: argumentos de la cubierta nueva: ' + JSON.stringify(b));
+  if(JSON.stringify([b.p_posicion, b.p_cubierta_id, b.p_nuevo]) !== JSON.stringify([4, null, {marca: 'Pirelli', vida: 1, km_previos: 1200, modelo: 'FR85', numero_quema: 'N-77', fecha_compra: '2026-05-01'}])) fail('montar: argumentos de la neumático nuevo: ' + JSON.stringify(b));
   await esperar(function(){ return /Siguiente posición libre: Eje 2 derecha interior/.test(txt('#mont-aviso')); }, 'ofrecer P5');
   // Marca, modelo y fecha de compra pasan a la siguiente posición; lo propio de cada neumático se borra.
   if($('#mont-marca').value !== 'Pirelli' || $('#mont-modelo').value !== 'FR85' || $('#mont-fecha').value !== '2026-05-01') fail('montar: marca, modelo y fecha deben conservarse');
@@ -195,7 +195,7 @@ window.montarFlow = async function(w, d, sleep, fail, log){
   teclear('#mont-buscar', 'e'); // coincide con las dos cubiertas
   if(all('#mont-lista .mont-fila').length !== 2) fail('montar: la búsqueda «e» debía dejar 2 cubiertas: ' + all('#mont-lista .mont-fila').length);
   enviar(); await sleep(200);
-  if(rpcs('neumatico_montar').length !== antes || !/Elegir una cubierta/.test(txt('#mont-error'))) fail('montar: Enter con varias coincidencias no debe elegir: ' + txt('#mont-error'));
+  if(rpcs('neumatico_montar').length !== antes || !/Elegir un neumático/.test(txt('#mont-error'))) fail('montar: Enter con varias coincidencias no debe elegir: ' + txt('#mont-error'));
   teclear('#mont-buscar', 'goodyear'); enviar();
   await esperar(function(){ return rpcs('neumatico_montar').length === antes + 1; }, 'montar con Enter y una coincidencia');
   if(rpcs('neumatico_montar')[antes].args.p_cubierta_id !== 3103) fail('montar: Enter con una coincidencia montó otra cubierta: ' + JSON.stringify(rpcs('neumatico_montar')[antes].args));
@@ -387,7 +387,7 @@ window.montarFlow = async function(w, d, sleep, fail, log){
 
 };
 
-// Perfil de sucursal montando una cubierta nueva (?cliente=1&secuser=1&detalle=1&montar=1): no ve el precio (la base se lo oculta
+// Perfil de sucursal montando una neumático nuevo (?cliente=1&secuser=1&detalle=1&montar=1): no ve el precio (la base se lo oculta
 // con privilegios por columna, ver precios.flow.js) y «Km que ya traía» arranca vacío, no en 0. El perfil global (montarFlow) sí ve
 // el precio. «Del stock» sigue deshabilitado para sucursal: requiere una migración y revisión del DBA (queda fuera de este PR).
 window.montarSucursalFlow = async function(w, d, sleep, fail, log){

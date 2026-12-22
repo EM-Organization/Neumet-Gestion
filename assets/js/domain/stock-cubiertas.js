@@ -66,7 +66,7 @@ function textoCorto(valor, etiqueta, obligatorio, max = MAX_TXT) {
   return { ok: true, valor: t };
 }
 
-// Formulario «Agregar cubierta» -> argumentos de stock_cubierta_agregar.
+// Formulario «Agregar neumático» -> argumentos de stock_cubierta_agregar.
 // f: {quema, marca, modelo, fechaCompra, precio, sucursalId, clienteId (solo admin)}; esAdmin exige cliente.
 export function validarCubierta(f, { esAdmin = false, hoy } = {}) {
   const x = f || {};
@@ -90,7 +90,7 @@ export function validarCubierta(f, { esAdmin = false, hoy } = {}) {
   return { ok: true, args };
 }
 
-// Formulario «Editar cubierta» -> {p_id, p_datos}. Solo se envía lo que cambió respecto de `actual`
+// Formulario «Editar neumático» -> {p_id, p_datos}. Solo se envía lo que cambió respecto de `actual`
 // (la condición solo si el usuario la cambió; la quema y la sucursal no se editan aquí).
 export function validarEdicion(actual, f, { hoy } = {}) {
   const x = f || {};
@@ -234,8 +234,8 @@ export function validarLote(f = {}, { esAdmin = false, hoy = hoyIso(), conCostos
   if (!comun.ok) return { ok: false, error: comun.error };
   if (esAdmin && vacio(f.clienteId)) return { ok: false, error: 'Falta el cliente' };
   const filas = filasLote(f.filas);
-  if (!filas.length) return { ok: false, error: 'Agregar al menos una cubierta' };
-  if (filas.length > MAX_LOTE) return { ok: false, error: `El lote debe tener entre 1 y ${MAX_LOTE} cubiertas` };
+  if (!filas.length) return { ok: false, error: 'Agregar al menos un neumático' };
+  if (filas.length > MAX_LOTE) return { ok: false, error: `El lote debe tener entre 1 y ${MAX_LOTE} neumáticos` };
   const vistas = new Set();
   for (const x of filas) {
     if (!x.quema) return { ok: false, error: 'Falta el número de quema', fila: x.fila };
@@ -266,8 +266,9 @@ export function paramsLote(f = {}, { esAdmin = false, hoy = hoyIso(), conCostos 
 export function errorLote(err) {
   const msg = err && err.message ? String(err.message) : '';
   const nombrada = /(?:Quema repetida en el lote: |Ya existe una cubierta con la quema )(.+)$/.exec(msg);
-  if (nombrada) return { mensaje: msg, quema: nombrada[1].trim() };
-  if (err && err.code === '22023' && msg) return { mensaje: msg, quema: null };
+  const visible = msg.replace('una cubierta', 'un neumático').replace('200 cubiertas', '200 neumáticos');
+  if (nombrada) return { mensaje: visible, quema: nombrada[1].trim() };
+  if (err && err.code === '22023' && msg) return { mensaje: visible, quema: null };
   return { mensaje: traducirErrorStock(err), quema: null };
 }
 
@@ -332,9 +333,9 @@ export function traducirErrorStock(err) {
     return 'Sin permiso para gestionar el stock';
   }
   if (code === '23505' || msg.includes('quema ya')) return 'Ese número de quema ya está registrado en otro neumático';
-  if (code === 'P0002' || msg.includes('inexistente')) return 'La cubierta ya no existe. Actualizar la lista';
-  if (code === '55000' && msg.includes('montada')) return 'La cubierta está montada en un vehículo. Gestionarla desde el vehículo';
-  if (code === '55000' || msg.includes('ya tuvo uso')) return 'La cubierta ya tuvo uso y no se puede eliminar. Gestionarla desde el vehículo o desde Recauchutado';
+  if (code === 'P0002' || msg.includes('inexistente')) return 'El neumático ya no existe. Actualizar la lista';
+  if (code === '55000' && msg.includes('montada')) return 'El neumático está montado en un vehículo. Gestionarlo desde el vehículo';
+  if (code === '55000' || msg.includes('ya tuvo uso')) return 'El neumático ya tuvo uso y no se puede eliminar. Gestionarlo desde el vehículo o desde Recauchutado';
   if (msg.includes('quema')) return `El número de quema es obligatorio y admite hasta 40 caracteres`;
   if (msg.includes('marca')) return `Falta la marca (hasta ${MAX_TXT} caracteres)`;
   if (msg.includes('fecha')) return 'La fecha de compra no es válida';
@@ -344,7 +345,7 @@ export function traducirErrorStock(err) {
   return ERROR_GENERICO;
 }
 
-// ---- Buscador global: cubiertas en stock por número de quema -----------------------------------------------------
+// ---- Buscador global: neumáticos en stock por número de quema -----------------------------------------------------
 
 // Cubiertas cuya quema coincide exacta o por prefijo con el texto (igual criterio que las quemas de vehículos).
 export function buscarCubiertas(cubiertas, texto) {
@@ -360,10 +361,10 @@ export function buscarCubiertas(cubiertas, texto) {
     .map(x => x.c);
 }
 
-// Qué hace el buscador con vehículos y cubiertas en stock a la vez. Los items llevan `tipo`:
+// Qué hace el buscador con vehículos y neumáticos en stock a la vez. Los items llevan `tipo`:
 //   {tipo:'vehiculo', vehiculo} | {tipo:'cubierta', cubierta}
 //   vacio | ninguno | abrir (un vehículo) | abrir-stock (una sola cubierta y ningún vehículo) | lista
-// Sin cubiertas el resultado es el de resolverBusqueda con los items envueltos.
+// Sin neumáticos el resultado es el de resolverBusqueda con los items envueltos.
 export function resolverBusquedaConStock(vehiculos, cubiertas, texto, max = 8) {
   const base = resolverBusqueda(vehiculos, texto, max);
   if (base.accion === 'vacio') return { accion: 'vacio', items: [], total: 0, vehiculo: null, cubierta: null };

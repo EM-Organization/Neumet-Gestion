@@ -15,6 +15,7 @@ import { fmtMm } from '../domain/formato.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { ESTADOS } from '../domain/estado-desgaste.js';
 import * as asistente from './asistente-reportes.js';
+import * as seguimiento from './seguimiento.js';
 import * as memoria from './asistente-memoria.js';
 import * as precio from './precio-referencia.js';
 
@@ -53,6 +54,7 @@ async function loadVehiculos() {
 
 export async function load() {
   setProgress('');
+  seguimiento.reiniciar();
   if (!isClienteMode()) {
     const { data, error } = await db.from('clientes').select('id,nombre').order('nombre');
     if (error) { showToast(userError(error), true); return; }
@@ -268,7 +270,7 @@ function printReport() {
 
 ACTIONS.repExportCsv = exportCsv;
 ACTIONS.repPrint = printReport;
-ACTIONS.repClienteChange = async v => { asistente.clienteCambio(); await loadVehiculos(); ACTIONS.repVehiculoChange(''); await cargarCpk(); };
+ACTIONS.repClienteChange = async v => { asistente.clienteCambio(); seguimiento.reiniciar(); await loadVehiculos(); ACTIONS.repVehiculoChange(''); await cargarCpk(); };
 ACTIONS.repCpkCargar = () => cargarCpk();
 ACTIONS.repCpkCsv = exportCpkCsv;
 ACTIONS.repVehiculoChange = v => { $('rep-ver-vehiculo').hidden = !v; };
@@ -276,5 +278,6 @@ ACTIONS.repVerVehiculo = () => { const v = $('rep-vehiculo').value; if (v) ACTIO
 registerView('reportes', 'Reportes', load);
 
 export function init() { asistente.init();
+  seguimiento.init();
   memoria.init();
   precio.init(); /* el resto va por data-action / data-change */ }

@@ -93,7 +93,7 @@ describe('traducirErrorRecauchutado', () => {
   test('mensajes', () => {
     assert.match(traducirErrorRecauchutado({ code: '42501' }), /Sin permiso/);
     assert.match(traducirErrorRecauchutado({ code: 'P0002' }), /ya no existe/);
-    assert.match(traducirErrorRecauchutado({ code: '55000', message: 'la cubierta está montada: retirarla' }), /montada/);
+    assert.match(traducirErrorRecauchutado({ code: '55000', message: 'la cubierta está montada: retirarla' }), /montado/);
     assert.match(traducirErrorRecauchutado({ code: '55000', message: 'la cubierta ya está en recauchutado' }), /ya está en recauchutado/);
     assert.match(traducirErrorRecauchutado({ code: '55000', message: 'el recauchutado ya tiene dictamen' }), /cambió de estado/);
     assert.match(traducirErrorRecauchutado({ code: '23514', message: 'fecha inválida' }), /fecha/);
@@ -120,8 +120,8 @@ test('proveedoresUsados: sin repetir, el más reciente primero, ignora vacíos y
 });
 
 test('avisoEnvio: nombra la cubierta y el proveedor', () => {
-  assert.equal(avisoEnvio({ numero_quema: 'S-001' }, ' Sur '), 'S-001 enviada a Sur');
-  assert.equal(avisoEnvio({ idneumatico: 'N7' }, 'Sur'), 'N7 enviada a Sur');
-  assert.equal(avisoEnvio({}, 'Sur'), 'Sin quema enviada a Sur');
+  assert.equal(avisoEnvio({ numero_quema: 'S-001' }, ' Sur '), 'S-001 enviado a Sur');
+  assert.equal(avisoEnvio({ idneumatico: 'N7' }, 'Sur'), 'N7 enviado a Sur');
+  assert.equal(avisoEnvio({}, 'Sur'), 'Sin quema enviado a Sur');
   assert.equal(identificadorCubierta(null), 'Sin quema');
 });

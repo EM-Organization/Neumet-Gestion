@@ -38,10 +38,9 @@ Reglas para todo texto visible: títulos, botones, estados vacíos, placeholders
 
 | Usar | No usar |
 |---|---|
-| neumático (el montado o en general) | goma, llanta |
-| cubierta (solo en Stock: la unidad individual disponible hasta que se monta; «Agregar cubierta», «Cubierta del stock») | cubierta fuera de Stock, goma, llanta |
+| neumático (montado, en stock o en general; un solo nombre en toda la interfaz) | cubierta, goma, llanta |
 | posición, con nombre en las listas («Delantera izquierda», «Eje 2 derecha exterior») y mini vehículo; el número de posición solo en el diagrama del detalle y en el taller | lugar; «P1, P2…» en listas |
-| ubicación (solo en Stock: la sucursal donde está la cubierta, o «Sin sucursal») | ubicación para una rueda de un vehículo (ahí se dice posición) |
+| ubicación (solo en Stock: la sucursal donde está el neumático, o «Sin sucursal») | ubicación para una rueda de un vehículo (ahí se dice posición) |
 | Nuevo, Usado, Reparado, Recauchutado (condición de la banda; Nuevo pasa solo a Usado al primer montaje) | reencauche, reencauchado, retread, «de segunda» |
 | interno / centro / externo (huellas de la banda) | izquierda / derecha, borde |
 | sucursal | seccional, filial (en la interfaz) |
@@ -68,7 +67,7 @@ Reglas para todo texto visible: títulos, botones, estados vacíos, placeholders
 | Primera rotación (el primer cambio de posición de un neumático nuevo; «Primera rotación a 20.000 km» con el umbral de la empresa) | swap, «Swap» |
 | Margen para cerrar la alerta (sobre el umbral de retiro, de 0 a 3 mm) | histéresis |
 
-El buscador de la barra superior y el de Inicio usan el texto «Matrícula, coche o quema» (la quema abre el vehículo donde está montado el neumático o, si es una cubierta en stock, la pantalla Stock filtrada por esa quema). El filtro de la lista de Vehículos usa «Matrícula o número de coche».
+El buscador de la barra superior y el de Inicio usan el texto «Matrícula, coche o quema» (la quema abre el vehículo donde está montado el neumático o, si es un neumático en stock, la pantalla Stock filtrada por esa quema). El filtro de la lista de Vehículos usa «Matrícula o número de coche».
 
 El campo `vehiculos.nombre` se presenta siempre como «Número de coche»: «Coche 106» cuando el nombre son solo dígitos; los nombres anteriores con texto se muestran tal cual.
 

@@ -248,6 +248,10 @@ echo "== migración rendimiento del plan de trabajo (1/2)"
 PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261222000000_plan_de_trabajo_rendimiento.sql"
 echo "== migración rendimiento del plan de trabajo (2/2: idempotencia)"
 PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261222000000_plan_de_trabajo_rendimiento.sql"
+echo "== migración parque y seguimiento (1/2)"
+PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261222010000_parque_y_seguimiento.sql"
+echo "== migración parque y seguimiento (2/2: idempotencia)"
+PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261222010000_parque_y_seguimiento.sql"
 
 # --- 3. Datos y aserciones ---------------------------------------------------
 echo "== fixtures"

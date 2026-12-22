@@ -54,7 +54,7 @@ async function traerQuemas() {
   return porVehiculo;
 }
 
-// Cubiertas en stock con quema (neumáticos sin vehículo): solo las ve el admin o el perfil global (la RLS devuelve 0 filas
+// Neumáticos en stock con quema (neumáticos sin vehículo): solo las ve el admin o el perfil global (la RLS devuelve 0 filas
 // al de sucursal, que ni siquiera hace la consulta). Si falla, la búsqueda de vehículos sigue funcionando.
 async function traerCubiertas() {
   if (esUsuarioSucursal()) return [];

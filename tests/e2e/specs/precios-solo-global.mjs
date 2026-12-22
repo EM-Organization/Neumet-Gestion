@@ -170,7 +170,7 @@ export function registrar(env) {
     });
   }
 
-  test('Precios (global): Stock muestra el precio de compra de las cubiertas, traído de neumaticos_precios', async () => {
+  test('Precios (global): Stock muestra el precio de compra de los neumáticos, traído de neumaticos_precios', async () => {
     // Una cubierta de Demo cuya quema no la usa ningún otro cliente (el admin ve las de todos).
     const id = Number(env.sql(`select n.id from public.neumaticos n where n.vehiculo_id is null and n.cliente_id = ${DEMO}
       and not exists (select 1 from public.neumaticos o where o.cliente_id <> n.cliente_id and lower(o.numero_quema) = lower(n.numero_quema)) order by n.id limit 1`));

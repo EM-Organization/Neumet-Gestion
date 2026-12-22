@@ -1757,8 +1757,16 @@ Definiciones:
 - **Pruebas:** `tests/sql/t_123_inspecciones.sql`, `tests/e2e/specs/trabajos.mjs`.
 - **Límites:** hora de Montevideo para todas las empresas; una inspección es un día, no una sesión de medición.
 
-## AK.1 Rendimiento de `plan_de_trabajo` (`20261222000000`; sin aplicar)
+## AK.1 Rendimiento de `plan_de_trabajo` (`20261222000000`; aplicada el 2026-12-22)
 «Trabajos › Esta semana» no cargaba: la función superaba el `statement_timeout` de 8 s del rol `authenticated` (25 s con 85 vehículos). Los parámetros de una función SQL no se conocen al planificar, la base estimaba una sola fila y recalculaba `v_estado_neumaticos` una vez por vehículo. Ahora la vista se materializa una vez antes de unirla con `vehiculos`. Firma, resultado y permisos no cambian.
 
 Prueba: `t_124` (90 vehículos 6x2, límite de 5 s; también filtro por sucursal, por vehículo y usuario de sucursal). Falla sin la migración. Regla para las funciones que unan una vista de estado con otra tabla: medirlas con una flota de tamaño real y con el rol del usuario.
 
+## AL.1 Parque y seguimiento de montados (`20261222010000`; aplicada el 2026-12-22)
+Dos funciones de solo lectura, `SECURITY INVOKER` (la RLS decide el alcance), con `execute` para `authenticated` y sin acceso para `anon`.
+- **`parque_neumaticos(cliente, sucursal)`**: cantidades por grupo (`montados`: en un vehículo activo; `stock`; `bajas`), marca y `recauchutado`. La usa Inicio.
+- **`seguimiento_montados(cliente, sucursal, vehiculo)`**: un objeto por neumático montado con huellas, umbral de retiro, km (`v_km_cubierta`), si la última medición está en revisión y si se recauchutó en la plataforma. La proyección se calcula en `domain/seguimiento.js`.
+- **Regla única de «recauchutado»:** `vida >= 1` o condición `recauchutado`.
+- **Proyección:** `km por mm = km de la vida actual / (inicial − mínima actual)`; `restantes = km por mm × max(0, mínima − umbral)`. No se proyecta (y se dice qué falta) sin odómetro, sin profundidad inicial, sin desgaste medible, con la medición en revisión, en el auxilio, ni en un recauchutado con km de vidas anteriores.
+- **Pruebas:** `tests/sql/t_125_parque_y_seguimiento.sql` (90 vehículos, cada rol, límite de 8 s), `tests/unit/seguimiento.test.mjs`, `tests/e2e/specs/parque.mjs`.
+- **Límites:** el usuario de sucursal no ve el stock sin vehículo. La pantalla muestra 100 filas del informe; el CSV y el imprimible, todas.

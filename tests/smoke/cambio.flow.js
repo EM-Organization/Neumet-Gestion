@@ -52,7 +52,7 @@ window.cambioFlow = async function(w, d, sleep, fail, log){
   if(evento) fail('cambio: se notificó éxito pese al error');
   if($('#cambio-confirmar').disabled) fail('cambio: el botón quedó bloqueado tras el error');
 
-  // Ingreso manual (los campos de quema y km solo se validan para neumáticos que no vienen de una cubierta del stock)
+  // Ingreso manual (los campos de quema y km solo se validan para neumáticos que no vienen de un neumático del stock)
   d.querySelector('input[name="cambio-origen"][value="nuevo"]').click(); await sleep(100);
   $('#cambio-marca').value = 'Pirelli';
   // Km previos inválidos: no llegan a la RPC
@@ -89,7 +89,7 @@ window.cambioFlow = async function(w, d, sleep, fail, log){
   if(evento !== 1) fail('cambio: no se emitió el evento de refresco');
   log.push('cambio-flow: rpcs=' + cambios().length);
 
-  // Nada viene elegido (H3). Cubierta del stock (administrador de empresa) o lote del stock (usuario de sucursal), y
+  // Nada viene elegido (H3). Neumático del stock (administrador de empresa) o lote del stock (usuario de sucursal), y
   // devolución del neumático retirado al stock (solo admin y perfil global)
   btn.setAttribute('data-posicion', '3');   // P3 no tiene número de quema en los datos de prueba
   btn.click(); await sleep(600);
@@ -112,11 +112,11 @@ window.cambioFlow = async function(w, d, sleep, fail, log){
     var cl = cambios()[cambios().length - 1].args;
     if(cambios().length !== antesLote + 1 || cl.p_stock_id !== Number(lote.value) || cl.p_cubierta_id !== undefined) fail('cambio(sucursal): args con el lote elegido: ' + JSON.stringify(cl));
   } else {
-    if(!cubRadio || !cubRadio.checked) { fail('cambio: falta la opción «Cubierta del stock» (o no es la predeterminada)'); btn.remove(); return; }
+    if(!cubRadio || !cubRadio.checked) { fail('cambio: falta la opción «Neumático del stock» (o no es la predeterminada)'); btn.remove(); return; }
     // La lista arranca sin ninguna fila marcada; la primera es S-001 con la marca escapada como texto
     var filas = d.querySelectorAll('#cambio-lista .mont-fila');
     if(filas.length !== 4) fail('cambio: la lista de cubiertas debe tener 4 filas: ' + filas.length);
-    if(d.querySelector('#cambio-lista input:checked')) fail('cambio: ninguna cubierta debe venir elegida');
+    if(d.querySelector('#cambio-lista input:checked')) fail('cambio: ningún neumático debe venir elegida');
     if(!filas[0] || filas[0].textContent.indexOf('S-001') === -1 || filas[0].textContent.indexOf('Michelin X <Multi> Z') === -1) fail('cambio: primera fila de cubiertas: ' + (filas[0] && filas[0].textContent));
     if($('#cambio-lista').textContent.indexOf('Z-900') !== -1) fail('cambio: ofrece cubiertas de otro cliente');
     if($('#cambio-lista').innerHTML.indexOf('<Multi>') !== -1) fail('cambio: HTML sin escapar en la lista de cubiertas');
@@ -127,7 +127,7 @@ window.cambioFlow = async function(w, d, sleep, fail, log){
     var antesSin = cambios().length;
     $('#cambio-confirmar').click(); await sleep(200);
     if(cambios().length !== antesSin) fail('cambio: sin cubierta elegida llegó a la RPC');
-    if($('#cambio-error').textContent.indexOf('Elegir la cubierta que se colocó') === -1) fail('cambio: sin cubierta elegida, error: ' + $('#cambio-error').textContent);
+    if($('#cambio-error').textContent.indexOf('Elegir el neumático que se colocó') === -1) fail('cambio: sin cubierta elegida, error: ' + $('#cambio-error').textContent);
     if(d.activeElement !== $('#cambio-buscar')) fail('cambio: el foco debe ir al buscador de cubiertas');
     // Buscador con varias coincidencias (s-00: S-001 y S-002): Enter no elige ni envía
     $('#cambio-buscar').value = 's-00'; $('#cambio-buscar').dispatchEvent(new w.Event('input', {bubbles: true}));
@@ -141,10 +141,10 @@ window.cambioFlow = async function(w, d, sleep, fail, log){
     // Buscador vacío: clic en la fila de S-002 y Confirmar
     btn.click(); await sleep(600);
     var fila32 = d.querySelector('#cambio-lista input[name="cambio-cubierta"][value="32"]');
-    if(!fila32) { fail('cambio: falta la fila de la cubierta 32'); btn.remove(); return; }
+    if(!fila32) { fail('cambio: falta la fila del neumático 32'); btn.remove(); return; }
     fila32.click(); await sleep(100);
     $('#cambio-motivo').value = 'desgaste';
-    if($('#cambio-resumen').textContent.indexOf('cubierta S-002 del stock') === -1) fail('cambio: resumen con la cubierta: ' + $('#cambio-resumen').textContent);
+    if($('#cambio-resumen').textContent.indexOf('neumático S-002 del stock') === -1) fail('cambio: resumen con la cubierta: ' + $('#cambio-resumen').textContent);
     $('#cambio-confirmar').click(); await sleep(400);
     var ca = cambios()[cambios().length - 1].args;
     if(cambios().length !== antesSin + 2 || ca.p_cubierta_id !== 32 || ca.p_stock_id !== null || ca.p_nuevo !== null || ca.p_numero_quema !== null || ca.p_km_previos !== 0 || 'p_devolver_stock' in ca) fail('cambio: args con cubierta: ' + JSON.stringify(ca));

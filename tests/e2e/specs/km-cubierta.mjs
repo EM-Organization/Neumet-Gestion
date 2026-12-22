@@ -39,7 +39,7 @@ export function registrar(env) {
         const r = await leerKm(p);
         assert.equal(r.status, 200);
         assert.deepEqual(r.filas.map(f => f.neumatico_id).sort((a, b) => a - b), esperados, `ids visibles para ${rol}`);
-        if (rol === 'salto') assert.ok(r.filas.every(f => f.cliente_id !== null && f.vehiculo_id !== null), 'sucursal: sin cubiertas de stock');
+        if (rol === 'salto') assert.ok(r.filas.every(f => f.cliente_id !== null && f.vehiculo_id !== null), 'sucursal: sin neumáticos de stock');
         if (rol === 'otra') assert.ok(!r.filas.some(f => esperados.indexOf(f.neumatico_id) === -1));
         // Cada fila es coherente: los km nunca son negativos y el total no es menor a los km previos
         for (const f of r.filas) {

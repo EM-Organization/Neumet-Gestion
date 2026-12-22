@@ -23,6 +23,7 @@ import { fmtNum, fmtMm, fmtFecha, fmtFechaLarga, plural } from '../domain/format
 import { etiquetaCoche } from '../domain/coche.js';
 import { nombrePosicion, resumenPosiciones, modeloMini, agruparPorVehiculo } from '../domain/posicion.js';
 import { textoAvisoInicio } from '../domain/calidad.js';
+import { resumenParque, GRUPOS_PARQUE } from '../domain/parque.js';
 import { sinReconocer, partesRecuadro } from '../domain/alertas.js';
 
 const $ = id => document.getElementById(id);
@@ -219,6 +220,37 @@ function estadoSinFlota({ vehiculosTotal = 0 }, estado) {
     cliente ? null : { label: 'Ver dispositivos', action: 'irA', args: ['dispositivos'], primaria: true });
 }
 
+// ── Parque de neumáticos: se pide aparte para que el resto de Inicio no lo espere ──
+const MARCAS_A_LA_VISTA = 8;
+let parqueFilas = null, parqueGrupo = '';
+const esqueletoParque = () => html`<div class="parque-esqueleto" aria-hidden="true"><span></span><span></span><span></span></div><span class="sr-only">Cargando el parque de neumáticos…</span>`;
+
+function pintarParque() {
+  const caja = $('inicio-parque-cuerpo');
+  if (!caja || parqueFilas === null) return;
+  const r = resumenParque(parqueFilas, parqueGrupo);
+  const fila = m => html`<tr><th scope="row">${m.marca}</th><td>${fmtNum(m.sinRecap)}</td><td>${fmtNum(m.recap)}</td><td><strong>${fmtNum(m.total)}</strong></td></tr>`;
+  const tablaMarcas = lista => html`<table class="parque-tabla"><thead><tr><th scope="col">Marca</th><th scope="col">No recauchutados</th><th scope="col">Recauchutados</th><th scope="col">Total</th></tr></thead><tbody>${joinHtml(lista.map(fila))}</tbody></table>`;
+  const resto = r.marcas.slice(MARCAS_A_LA_VISTA);
+  const abierto = !!caja.querySelector('details')?.open;
+  setHtml(caja, html`
+    <ul class="parque-cifras">${joinHtml(GRUPOS_PARQUE.filter(g => g.id).map(g => html`<li><strong>${fmtNum(r.porGrupo[g.id])}</strong> ${g.texto}</li>`))}</ul>
+    <div class="parque-filtros" role="group" aria-label="Contar">${joinHtml(GRUPOS_PARQUE.map(g => html`<button type="button" class="alert-chip ${g.id === parqueGrupo ? 'active' : ''}" aria-pressed="${String(g.id === parqueGrupo)}" data-action="parqueGrupo" data-args="${JSON.stringify([g.id])}">${g.texto}</button>`))}</div>
+    <p class="parque-recap">No recauchutados: <strong>${fmtNum(r.sinRecap)}</strong> (${r.pctSinRecap} %) · Recauchutados: <strong>${fmtNum(r.recap)}</strong> (${r.pctRecap} %)</p>
+    ${r.marcas.length ? html`${tablaMarcas(r.marcas.slice(0, MARCAS_A_LA_VISTA))}${resto.length ? html`<details><summary>Ver otras ${resto.length} marcas</summary>${tablaMarcas(resto)}</details>` : ''}` : html`<p class="salud-muted">Sin neumáticos en este grupo.</p>`}`);
+  const det = caja.querySelector('details');
+  if (det) det.open = abierto;
+}
+
+async function cargarParque(mia, sel) {
+  const { data, error } = await db.rpc('parque_neumaticos', { p_cliente_id: currentClienteId, p_sucursal_id: sel ? Number(sel) : null });
+  const caja = $('inicio-parque-cuerpo');
+  if (mia !== carga || !caja) return;
+  if (error) { console.error(error); setHtml(caja, estadoError('', 'loadInicio')); return; }
+  parqueFilas = data || [];
+  pintarParque();
+}
+
 function contenidoFlota({ estadoRows, alertas, salud, resumen, ultimas = [], revision }) {
   const cliente = isClienteMode();
   const rs = resumenNeumaticos(estadoRows);
@@ -229,6 +261,7 @@ function contenidoFlota({ estadoRows, alertas, salud, resumen, ultimas = [], rev
   return html`${bloqueAtencion(at, alertas, porVeh)}
     ${avisoRevision(revision)}
     <div class="inicio-cols">${bloqueProximos(px, porVeh)}${bloqueResumen(rs, ultimaMedicion(estadoRows))}</div>
+    ${cliente ? html`<section class="inicio-card" aria-labelledby="inicio-h-parque"><h3 id="inicio-h-parque" class="inicio-h">Parque de neumáticos</h3><div id="inicio-parque-cuerpo">${esqueletoParque()}</div></section>` : ''}
     ${bloqueUltimas(ultimas, porVeh)}
     ${clientes.length ? html`<section class="inicio-card" aria-labelledby="inicio-h-clientes"><h3 id="inicio-h-clientes" class="inicio-h">Clientes con más urgencias</h3><ul class="inicio-lista">${joinHtml(clientes.map(filaCliente))}</ul></section>` : ''}
     ${lineaDispositivos(resumenDispositivos(salud), cliente)}`;
@@ -277,10 +310,13 @@ export async function load() {
     tiposRuedas: vtp.error ? new Map() : new Map(vtp.rows.map(v => [v.id, tipoLayout(v)])),
     sucursal: sel ? nombreSucursal(sel) : '',
   }));
+  parqueFilas = null;
+  if (isClienteMode() && $('inicio-parque-cuerpo')) await cargarParque(mia, sel);
 }
 
 registerActions({
   loadInicio: () => load(),
+  parqueGrupo: g => { parqueGrupo = g; pintarParque(); },
   // Salta a otra vista desde un botón con data-action.
   irA: vista => switchView(vista),
 });

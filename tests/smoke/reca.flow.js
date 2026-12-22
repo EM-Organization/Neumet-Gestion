@@ -61,7 +61,7 @@ window.recauchutadoFlow = async function(w, d, sleep, fail, log, cliMode, secuse
     // «Enter» en un campo envía el formulario: con datos faltantes muestra el error y no llama a la RPC.
     $('#btn-reca-enviar').click(); await sleep(400);
     $('#reca-form').requestSubmit(); await sleep(200);
-    if(!/cubierta|proveedor/i.test($('#reca-error').textContent) || !$('#modal-reca').classList.contains('show')) fail('reca(cliente): Enter con datos faltantes: ' + $('#reca-error').textContent);
+    if(!/neumático|proveedor/i.test($('#reca-error').textContent) || !$('#modal-reca').classList.contains('show')) fail('reca(cliente): Enter con datos faltantes: ' + $('#reca-error').textContent);
     $('#modal-reca [data-action="recaCerrar"]').click(); await sleep(200);
     if($('#btn-reca-enviar').style.display === 'none') fail('reca(cliente): falta «Enviar a recauchutar»');
     var acc = all('#reca-lista [data-action="recaAbrir"]');

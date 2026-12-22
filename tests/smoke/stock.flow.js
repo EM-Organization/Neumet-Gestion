@@ -18,7 +18,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   if($('#stk-lista').innerHTML.indexOf('<Multi>') !== -1) fail('stock: HTML sin escapar en el modelo');
   if(!/X <Multi> Z/.test($('#stk-lista').textContent)) fail('stock: no muestra el modelo con signos');
   if(!/Sin sucursal/.test($('#stk-lista').textContent) || !/Montevideo/.test($('#stk-lista').textContent)) fail('stock: ubicaciones');
-  if(!/^\d+ cubiertas · /.test($('#stk-resumen').textContent)) fail('stock: resumen: ' + $('#stk-resumen').textContent);
+  if(!/^\d+ neumáticos · /.test($('#stk-resumen').textContent)) fail('stock: resumen: ' + $('#stk-resumen').textContent);
   // Rendimiento: km totales por cubierta («aprox.» y nota si no son confiables; «Sin dato» sin lectura) y CPK solo con permiso de costos.
   var rendDe = function(q){ var f = filas().filter(function(x){ return x.querySelector('.stk-quema').firstChild.textContent.trim() === q; })[0]; return f ? f.querySelector('.stk-rend') : null; };
   var rd1 = rendDe('S-001'), rd2 = rendDe('S-002'), rd3 = rendDe('S-010');
@@ -34,7 +34,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   if(secUser !== (w.getComputedStyle($('#btn-stock-csv')).display === 'none')) fail('stock(' + rol + '): visibilidad de Exportar CSV');
   if(!secUser && !cliMode){
     $('#btn-stock-csv').click(); await sleep(300);
-    if($('#toast-msg').textContent !== 'Elegir un cliente para exportar sus cubiertas') fail('stock(admin): aviso sin cliente: ' + $('#toast-msg').textContent);
+    if($('#toast-msg').textContent !== 'Elegir un cliente para exportar sus neumáticos') fail('stock(admin): aviso sin cliente: ' + $('#toast-msg').textContent);
   }
   if(cliMode && !secUser){
     $('#btn-stock-csv').click(); await sleep(400);
@@ -52,7 +52,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
 
   // Perfil de sucursal: no ve el alta ni las acciones
   if(secUser){
-    if(visible($('#btn-cubierta-nueva'))) fail('stock(sucursal): ve «Agregar cubierta»');
+    if(visible($('#btn-cubierta-nueva'))) fail('stock(sucursal): ve «Agregar neumático»');
     if(all('#stk-lista [data-action^="cubierta"]').length) fail('stock(sucursal): ve acciones sobre cubiertas');
     // H5: sin pestañas el título «Stock» se ve y no queda una cabecera vacía de 60 px sobre la lista.
     var titS = $('#view-stock .page-title');
@@ -63,8 +63,8 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
     return;
   }
   // El equipo Neumet mira el stock pero no escribe (docs/17 PR 9): solo el administrador de la empresa ve el alta
-  if(rol === 'admin' && visible($('#btn-cubierta-nueva'))) fail('stock(admin): el equipo Neumet ve «Agregar cubierta»');
-  if(rol !== 'admin' && !visible($('#btn-cubierta-nueva'))) fail('stock(' + rol + '): falta «Agregar cubierta»');
+  if(rol === 'admin' && visible($('#btn-cubierta-nueva'))) fail('stock(admin): el equipo Neumet ve «Agregar neumático»');
+  if(rol !== 'admin' && !visible($('#btn-cubierta-nueva'))) fail('stock(' + rol + '): falta «Agregar neumático»');
   if(rol === 'global' && visible($('#filter-cliente-stock'))) fail('stock(global): ve el filtro de cliente');
   if(rol === 'admin' && !visible($('#filter-cliente-stock'))) fail('stock(admin): falta el filtro de cliente');
 
@@ -77,7 +77,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   set('#filter-condicion-stock', ''); set('#search-stock', 's001'); await sleep(100);
   if(quemas().join() !== 'S-001') fail('stock: búsqueda por quema sin guion: ' + quemas().join());
   set('#search-stock', 'nada que coincida'); await sleep(100);
-  if(filas().length || !/Ninguna cubierta coincide/.test($('#stk-lista').textContent) || !/Cambiar la búsqueda o el filtro/.test($('#stk-lista').textContent)) fail('stock: estado vacío del filtro');
+  if(filas().length || !/Ningún neumático coincide/.test($('#stk-lista').textContent) || !/Cambiar la búsqueda o el filtro/.test($('#stk-lista').textContent)) fail('stock: estado vacío del filtro');
   set('#search-stock', ''); await sleep(100);
   if(!cliMode){
     set('#filter-cliente-stock', '2'); await sleep(100);
@@ -119,7 +119,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   marco.style.width = anchoOriginal; await sleep(250);
   log.push('stock-anchos(altura máxima de fila): ' + medidas.join(' '));
 
-  // Agregar cubiertas por lote (modal-lote, solo el administrador de la empresa): validación local, quema repetida que devuelve
+  // Agregar neumáticos por lote (modal-lote, solo el administrador de la empresa): validación local, quema repetida que devuelve
   // la base, doble envío y éxito con los argumentos de stock_cubiertas_agregar_lote (sin cliente: lo toma de la empresa).
   $('#btn-cubierta-nueva').click(); await sleep(300);
   if(!$('#modal-lote').classList.contains('show')) { fail('stock: el modal de alta por lote no se abrió'); return; }
@@ -148,7 +148,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   $('#lote-form').requestSubmit(); await sleep(300);
   fx.rpcError = null;
   if(rpcs('stock_cubiertas_agregar_lote').length !== antes + 1) fail('stock: el lote con quema repetida no llamó a la RPC');
-  if(!/Ya existe una cubierta con la quema S-101/.test($('#lote-error').textContent) || !$('#modal-lote').classList.contains('show')) fail('stock: quema repetida del lote sin mensaje o modal cerrado: ' + $('#lote-error').textContent);
+  if(!/Ya existe un neumático con la quema S-101/.test($('#lote-error').textContent) || !$('#modal-lote').classList.contains('show')) fail('stock: quema repetida del lote sin mensaje o modal cerrado: ' + $('#lote-error').textContent);
   if(!all('#lote-filas .lote-fila')[1].classList.contains('lote-fila-error') || quemaEn(0).value.trim() !== 'S-100' || dotEn(0).value !== '0826' || quemaEn(1).value.trim() !== 'S-101') fail('stock: el lote no marcó la fila repetida o perdió datos');
   // Doble Enter: se envía una sola vez; con la base bien, el modal se cierra y el aviso cuenta las cubiertas.
   $('#lote-form').requestSubmit(); $('#lote-form').requestSubmit(); await sleep(500);
@@ -157,7 +157,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   var esperadoLote = {p_comun: {marca: 'Pirelli', medida: '205/55 R16', profundidad_inicial_mm: 16, fecha_compra: '2026-05-01', precio: 390.5, proveedor: 'Neumáticos Sur', factura: 'F-77', soporte: 'Remito 12', sucursal_id: 1}, p_cubiertas: [{numero_quema: 'S-100', dot: '0826'}, {numero_quema: 'S-101'}], p_cliente_id: null};
   if(JSON.stringify(la) !== JSON.stringify(esperadoLote)) fail('stock: args de stock_cubiertas_agregar_lote: ' + JSON.stringify(la));
   if($('#modal-lote').classList.contains('show')) fail('stock: el modal de lote no se cerró tras guardar');
-  if($('#toast-msg').textContent !== '2 cubiertas agregadas al stock') fail('stock: aviso del lote: ' + $('#toast-msg').textContent);
+  if($('#toast-msg').textContent !== '2 neumáticos agregados al stock') fail('stock: aviso del lote: ' + $('#toast-msg').textContent);
 
   // Editar: la quema no se edita; solo se envía lo que cambió; la condición solo admite Reparado o Recauchutado
   d.querySelector('[data-cubierta="31"] [data-action="cubiertaEditar"]').click(); await sleep(300);
@@ -181,7 +181,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   // cuatro botones se apilaban y desbordaban la tarjeta).
   var fila31 = d.querySelector('[data-cubierta="31"]');
   var visibles = function(f){ return Array.prototype.filter.call(f.querySelectorAll('.stk-acc button'), visible).map(function(b){ return b.textContent.trim(); }).join('|'); };
-  if(visibles(fila31) !== 'Más') fail('stock: en una cubierta nueva «Enviar a recauchutar» va en el menú: ' + visibles(fila31));
+  if(visibles(fila31) !== 'Más') fail('stock: en una neumático nuevo «Enviar a recauchutar» va en el menú: ' + visibles(fila31));
   if(visibles(d.querySelector('[data-cubierta="32"]')) !== 'Enviar a recauchutar|Más') fail('stock: acciones visibles de una cubierta usada');
   var itemsMenu = function(f){ return Array.prototype.map.call(f.querySelectorAll('.menu-mas-item'), function(b){ return b.textContent.trim(); }).join('|'); };
   if(itemsMenu(fila31) !== 'Editar|Cambiar sucursal|Enviar a recauchutar|Eliminar') fail('stock: ítems del menú Más: ' + itemsMenu(fila31));
@@ -232,7 +232,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   $('#reca-form').requestSubmit(); $('#reca-form').requestSubmit(); await sleep(500);
   var env = fx.rpcs.slice(sinFiltro).filter(function(r){ return r.name === 'recauchutado_enviar'; });
   if(env.length !== 1 || env[0].args.p_neumatico_id !== 31 || env[0].args.p_proveedor !== 'Recauchutadora Sur') fail('stock: doble Enter envió ' + env.length + ' veces: ' + JSON.stringify(env));
-  if($('#toast-msg').textContent !== 'S-001 enviada a Recauchutadora Sur') fail('stock: aviso del envío: ' + $('#toast-msg').textContent);
+  if($('#toast-msg').textContent !== 'S-001 enviado a Recauchutadora Sur') fail('stock: aviso del envío: ' + $('#toast-msg').textContent);
   if($('#modal-reca').classList.contains('show')) fail('stock: el modal de envío no se cerró');
   fx.rpcs = fx.rpcs.filter(function(r){ return r.name !== 'recauchutado_enviar'; });
   fila31 = d.querySelector('[data-cubierta="31"]');
@@ -284,7 +284,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   inp.value = 's-010'; inp.dispatchEvent(new w.Event('input', {bubbles: true})); await sleep(700);
   var op = all('.busq-resultados .busq-op').filter(function(b){ return /Quema S-010/.test(b.textContent); })[0];
   if(!op) { fail('buscador: no encontró la cubierta S-010 en stock: ' + all('.busq-resultados').map(function(u){ return u.textContent; }).join('|')); return; }
-  if(!/En stock/.test(op.textContent) || !/Reparado/.test(op.textContent) || !/Salto/.test(op.textContent)) fail('buscador: detalle de la cubierta: ' + op.textContent);
+  if(!/En stock/.test(op.textContent) || !/Reparado/.test(op.textContent) || !/Salto/.test(op.textContent)) fail('buscador: detalle del neumático: ' + op.textContent);
   op.click(); await sleep(700);
   if(!$('#view-stock').classList.contains('active')) fail('buscador: no abrió Stock');
   if($('#search-stock').value !== 'S-010' || quemas().join() !== 'S-010') fail('buscador: Stock no quedó filtrado por la quema: ' + $('#search-stock').value + ' / ' + quemas().join());
