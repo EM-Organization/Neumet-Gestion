@@ -1775,3 +1775,8 @@ Dos funciones de solo lectura, `SECURITY INVOKER` (la RLS decide el alcance), co
 `stock_cubierta_editar` admite la clave `numero_quema` solo si el neumático no tiene una (los importados llegaron sin ella): hasta 40 caracteres, única por cliente sin distinguir mayúsculas; cargada, no se cambia (22023). Mismos permisos que antes; el cambio queda en `audit_log`.
 Prueba: `tests/sql/t_126_quema_editable.sql`.
 
+
+## AN.1 Profundidad inicial al montar o cambiar (`20261223000000`; pendiente de aplicar)
+`neumatico_montar` y `neumatico_cambiar` admiten en `p_nuevo` la clave opcional `profundidad_inicial_mm` (número, 0,1 a 30, un decimal; validada con `stock_compra_validar`; fuera de rango o texto, 22023). Se guarda en el neumático ingresado a mano; uno del stock conserva la suya. Firmas y permisos no cambian y el panel anterior sigue funcionando.
+- **Orden:** migración aplicada y verificada, después el front (`neumatico_montar` rechaza claves desconocidas).
+- **Pruebas:** `tests/sql/t_127_mm_iniciales_al_montar.sql`, `tests/e2e/specs/montar-neumaticos.mjs` y `taller.mjs`.

@@ -34,6 +34,7 @@ import {
 } from '../domain/estado-desgaste.js';
 import { TOKENS } from '../domain/tokens-detalle.js';
 import { etiquetaCoche } from '../domain/coche.js';
+import { identificacionEnFrase } from '../domain/quema.js';
 import { textoNota } from '../domain/ciclo-vida.js';
 import { nombrePos, etiquetaVida } from '../domain/cambio-neumatico.js';
 import { agruparPorNeumatico, soloObservadas, textoObservaciones, detalleObservaciones } from '../domain/calidad.js';
@@ -388,8 +389,8 @@ function etiquetasPanel(fila, r) {
   if (detalle) tags.push(html`<span class="vd-etiqueta vd-etiqueta-neum">${detalle}</span>`);
   if (fila && !nulo(fila.vida)) tags.push(html`<span class="vd-etiqueta vd-etiqueta-vida">${etiquetaVida(fila.vida)}</span>`);
   // El número de quema sale aquí (identifica la cubierta).
-  const quema = fila && !nulo(fila.neumatico_id) ? datos.neumPorId.get(fila.neumatico_id)?.numero_quema : null;
-  if (quema) tags.push(html`<span class="vd-etiqueta">Quema ${quema}</span>`);
+  const nombre = fila && !nulo(fila.neumatico_id) ? identificacionEnFrase(datos.neumPorId.get(fila.neumatico_id)) : '';
+  if (nombre) tags.push(html`<span class="vd-etiqueta">${nombre[0].toUpperCase()}${nombre.slice(1)}</span>`);
   return joinHtml(tags);
 }
 
@@ -436,8 +437,8 @@ function seccionEventos(pos, fila) {
 function montada(fila) {
   if (!fila) return 'vacía';
   const mm = huellaMinima(fila);
-  const quema = nulo(fila.neumatico_id) ? null : datos.neumPorId.get(fila.neumatico_id)?.numero_quema;
-  return [quema ? `quema ${quema}` : '', nulo(mm) ? 'sin medir' : fmtMm(mm)].filter(Boolean).join(', ');
+  const nombre = nulo(fila.neumatico_id) ? '' : identificacionEnFrase(datos.neumPorId.get(fila.neumatico_id));
+  return [nombre, nulo(mm) ? 'sin medir' : fmtMm(mm)].filter(Boolean).join(', ');
 }
 
 // RN-08: bajo el límite de retiro (menos de 3 mm en una huella) la cubierta se retira ya y NO se rota a otro eje.
@@ -643,7 +644,7 @@ export async function load() {
     fetchAll((from, to) => db.from('v_estado_neumaticos').select('*').order('vehiculo_id').order('posicion').range(from, to), { pageSize: PAGE_SIZE, max: MAX_FILAS }),
     db.from('eventos_neumatico').select('id,neumatico_id,idneumatico,tipo,posicion_origen,posicion_destino,odometro_km,notas,created_at,motivo_codigo,motivo_texto')
       .eq('vehiculo_id', vehiculoId).order('created_at', { ascending: false }).limit(100),
-    db.from('neumaticos').select('id,posicion,estado,numero_quema,km_previos').eq('vehiculo_id', vehiculoId),
+    db.from('neumaticos').select('id,posicion,estado,numero_quema,codigo,km_previos').eq('vehiculo_id', vehiculoId),
     // Km por cubierta (previos + tramos montados, incluidos los de otros vehículos). Si falla, el panel omite los km.
     db.from('v_km_cubierta').select(COLUMNAS_KM).eq('vehiculo_id', vehiculoId),
     // Costo y costo por km (v_costo_cubierta): solo administrador y perfil global; el de sucursal no ve costos.

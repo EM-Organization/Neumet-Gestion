@@ -254,6 +254,10 @@ PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261222020000_quema_
 echo "== migración parque y seguimiento (2/2: idempotencia)"
 PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261222010000_parque_y_seguimiento.sql"
 PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261222020000_quema_editable.sql"
+echo "== migración de mm iniciales al montar (1/2)"
+PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261223000000_mm_iniciales_al_montar.sql"
+echo "== migración de mm iniciales al montar (2/2: idempotencia)"
+PGOPTIONS="-c client_min_messages=warning" run -1 -f "$MIG/20261223000000_mm_iniciales_al_montar.sql"
 
 # --- 3. Datos y aserciones ---------------------------------------------------
 echo "== fixtures"

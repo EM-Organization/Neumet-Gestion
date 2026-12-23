@@ -20,18 +20,21 @@ import {
 import { motivosDelTipo, tipoMotivoCambio, TIPO_MOTIVO, MOTIVO_OTRO } from '../domain/motivos.js';
 import { cargarMotivosCliente } from '../core/motivos.js';
 import { fmtNum } from '../domain/formato.js';
+import { identificacion, identificacionEnFrase } from '../domain/quema.js';
+import { campoMm, cargarHistorialMm } from './mm-iniciales.js';
 import { cubiertasMontables, etiquetaCondicion, nombreUbicacion, SIN_SUCURSAL } from '../domain/stock-cubiertas.js';
 import { MAX_LISTA, cubiertasParaMontar } from '../domain/montaje.js';
 
 export const EVENTO_CAMBIO = 'neumet:neumatico-cambiado';
 const $ = id => document.getElementById(id);
 const val = id => { const el = $(id); return el ? el.value : ''; };
-const NEUM_COLS = 'id,vehiculo_id,cliente_id,posicion,marca,modelo,idneumatico,vida,estado,numero_quema';
+const NEUM_COLS = 'id,vehiculo_id,cliente_id,posicion,marca,modelo,idneumatico,vida,estado,numero_quema,codigo';
 // RN-14: el motivo que viene marcado en un cambio o una baja. En la rotación no hay preselección: lo elige el operario.
 const MOTIVO_PREDETERMINADO = 'desgaste';
 
 let ctx = null; // {veh, neum, stock, cubiertas, sucursales, puedeStock}
 let ocupado = false;
+const mmIniciales = campoMm('cambio-mm');
 let rotando = false;
 let rotCtx = null; // diálogo «Rotar» abierto: {vehiculoId, posA, posB, veh, tipo, coche, intercambio, catalogo, odometroObligatorio}
 
@@ -63,7 +66,7 @@ function estado() {
     neum: ctx && ctx.neum, destino: dest ? dest.value : '', motivoCodigo: val('cambio-motivo'), motivoTexto: val('cambio-motivo-texto'),
     catalogo: ctx ? ctx.catalogo : [], odometroObligatorio: !!(ctx && ctx.odometroObligatorio),
     origen: orig ? orig.value : '', stockId: val('cambio-stock'), stock: ctx ? ctx.stock : [],
-    marca: val('cambio-marca'), modelo: val('cambio-modelo'), odometro: val('cambio-odo'),
+    marca: val('cambio-marca'), modelo: val('cambio-modelo'), mmIniciales: val('cambio-mm'), odometro: val('cambio-odo'),
     numeroQuema: val('cambio-quema'), kmPrevios: val('cambio-km-previos'),
     odometroActual: ctx && ctx.veh ? ctx.veh.odometro_km : null, tipo: ctx && ctx.veh ? tipoLayout(ctx.veh) : null,
     cubiertaId: ctx ? ctx.cubiertaId : null, cubiertas: ctx ? ctx.cubiertas : [], sucursales: ctx ? ctx.sucursales : [],
@@ -93,6 +96,7 @@ function pistaOdometro(actual, obligatorio) {
 }
 
 function actualizar() {
+  mmIniciales.sugerir({ historial: ctx.historialMm, marca: val('cambio-marca'), modelo: val('cambio-modelo') });
   let f = estado();
   // El catálogo depende del destino (baja usa el de baja; el resto, el de cambio): al cambiar de tipo se rearma la lista.
   const tipo = tipoMotivoCambio(f.destino);
@@ -123,7 +127,7 @@ function pintarLista() {
     return;
   }
   setHtml($('cambio-lista'), html`${vistas.map(c => html`<label class="mont-fila"><input type="radio" name="cambio-cubierta" value="${c.id}" ${String(ctx.cubiertaId) === String(c.id) ? 'checked' : ''} data-change="neumatico-cambiar-cubierta"/>
-    <span class="mont-quema">${c.numero_quema || 'Sin quema'}</span>
+    <span class="mont-quema">${identificacion(c)}</span>
     <span class="mont-desc">${[c.marca, c.modelo].filter(Boolean).join(' ') || 'Sin marca'}</span>
     <span class="mont-meta">${etiquetaCondicion(c.condicion)} · ${nombreUbicacion(c.sucursal_id, ctx.sucursales)}</span></label>`)}${
     filtradas.length > vistas.length ? html`<div class="mont-vacio">Se muestran ${vistas.length} de ${filtradas.length}. Usar el buscador para acotar.</div>` : ''}`);
@@ -135,7 +139,7 @@ function pintar() {
   $('cambio-sub').textContent = veh && veh.nombre ? etiquetaCoche(veh.nombre) : 'Registro del cambio hecho en el taller';
   setHtml($('cambio-actual'), html`<div>Neumático actual en <strong>${nombrePos(neum.posicion, tipoLayout(veh))}</strong>:
     <strong>${[neum.marca, neum.modelo].filter(Boolean).join(' ') || 'Sin marca'}</strong>
-    · ${neum.estado || 'montado'} · ${etiquetaVida(neum.vida)}${neum.numero_quema ? html` · quema ${neum.numero_quema}` : ''}${veh && veh.odometro_km != null ? html` · vehículo con ${fmtNum(veh.odometro_km)} km` : ''}</div>`);
+    · ${neum.estado || 'montado'} · ${etiquetaVida(neum.vida)}${identificacionEnFrase(neum) ? html` · ${identificacionEnFrase(neum)}` : ''}${veh && veh.odometro_km != null ? html` · vehículo con ${fmtNum(veh.odometro_km)} km` : ''}</div>`);
   setHtml($('cambio-destinos'), joinHtml(DESTINOS.map((d, i) => radio('cambio-destino', d.id, d.label, i === 0, 'neumatico-cambiar-resumen'))));
   setHtml($('cambio-origenes'), joinHtml([
     hayCubiertas ? radio('cambio-origen', 'cubierta', 'Neumático del stock', true, 'neumatico-cambiar-resumen') : '',
@@ -152,7 +156,7 @@ function pintar() {
   $('cambio-stock').value = '';
   pintarMotivos(tipoMotivoCambio(DESTINOS[0].id), MOTIVO_PREDETERMINADO); // el primer destino (baja) viene marcado
   $('cambio-motivo-texto').value = '';
-  $('cambio-marca').value = ''; $('cambio-modelo').value = ''; $('cambio-odo').value = '';
+  $('cambio-marca').value = ''; $('cambio-modelo').value = ''; mmIniciales.limpiar(); $('cambio-odo').value = '';
   $('cambio-quema').value = ''; $('cambio-km-previos').value = '0';
   $('cambio-odo-opt').textContent = ctx.odometroObligatorio ? '(obligatorio)' : '(opcional)';
   $('cambio-odo-hint').textContent = pistaOdometro(veh.odometro_km, ctx.odometroObligatorio);
@@ -177,14 +181,15 @@ async function abrir(vehiculoId, posicion) {
   const veh = rv.data || { id: vehiculoId };
   // El stock es del cliente del vehículo; la RLS ya limita qué ve cada perfil (el de sucursal no ve ninguno).
   const puedeStock = esAdminEmpresa();
-  const [rs, rc, rsu, rm] = await Promise.all([
+  const [rs, rc, rsu, rm, historialMm] = await Promise.all([
     db.from('stock_neumaticos').select('id,marca,modelo,cantidad,precio_unidad').eq('cliente_id', neum.cliente_id).gte('cantidad', 1),
     puedeStock
-      ? db.from('neumaticos').select('id,numero_quema,marca,modelo,condicion,sucursal_id,vehiculo_id,estado')
+      ? db.from('neumaticos').select('id,numero_quema,codigo,marca,modelo,condicion,sucursal_id,vehiculo_id,estado')
         .is('vehiculo_id', null).eq('estado', 'almacenado').eq('cliente_id', neum.cliente_id).order('numero_quema')
       : Promise.resolve({ data: [] }),
     puedeStock ? db.from('sucursales').select('id,nombre').eq('cliente_id', neum.cliente_id).order('nombre') : Promise.resolve({ data: [] }),
-    cargarMotivosCliente(neum.cliente_id)
+    cargarMotivosCliente(neum.cliente_id),
+    cargarHistorialMm(neum.cliente_id)
   ]);
   // Sin catálogo ni flag el diálogo no se abre: no se adivina si el odómetro es obligatorio.
   if (!rm) { showToast('No se pudieron cargar los motivos. Reintentar', true); return; }
@@ -193,7 +198,7 @@ async function abrir(vehiculoId, posicion) {
   const sucursales = rsu.error ? [] : (rsu.data || []);
   // Un cambio pudo empezar mientras se cargaba este: no se reemplaza el contexto del que está en vuelo.
   if (ocupado) { showToast(AVISO_EN_CURSO, true); return; }
-  ctx = { veh, neum: { ...neum, vehiculo_id: vehiculoId }, stock, cubiertas, cubiertaId: null, sucursales, puedeStock, catalogo: rm.catalogo, odometroObligatorio: rm.odometroObligatorio };
+  ctx = { veh, neum: { ...neum, vehiculo_id: vehiculoId }, stock, cubiertas, cubiertaId: null, sucursales, puedeStock, catalogo: rm.catalogo, odometroObligatorio: rm.odometroObligatorio, historialMm };
   pintar();
   $('modal-cambio').classList.add('show');
 }

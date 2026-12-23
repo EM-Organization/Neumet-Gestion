@@ -47,6 +47,35 @@ const enEstado = (p, re) => p.esperar(`${re}.test(document.querySelector('#mont-
 const toast = (p, re) => p.esperar(`${re}.test(document.querySelector('#toast-msg').textContent)`, { que: `aviso ${re}` });
 
 export function registrar(env) {
+  test('Neumáticos sin quema (global): se eligen y se buscan por su código; la profundidad inicial se completa sola', async () => {
+    const vid = nuevoVehiculo(env, 'E2EM900');
+    const id = nuevaCubierta(env, 'E2EM-C1');
+    env.sql(`update public.neumaticos set numero_quema = null, codigo = '88641' where id = ${id}`);
+    const conMm = nuevaCubierta(env, 'E2EM-C2', { marca: 'MarcaMm' });
+    env.sql(`update public.neumaticos set profundidad_inicial_mm = 17.5 where id = ${conMm}`);
+    await flujo(env, 'montar-por-codigo', 'global', async p => {
+      await abrirDetalleDe(p, 'E2EM900');
+      await p.click('#vd-resumen [data-action="neumatico-montar"]');
+      await p.esperar(`document.querySelector('#modal-montar').classList.contains('show')`, { que: 'modal de montar' });
+      await p.escribir('#mont-buscar', '88641');
+      await p.esperar(`document.querySelectorAll('#mont-lista .mont-fila').length === 1`, { que: 'filtrada por código' });
+      assert.match(await texto(p, '#mont-lista'), /Código 88641/);
+      await p.enter();
+      await enEstado(p, /Montado: Delantera izquierda/);
+      await p.click('#mont-tab-nuevo');
+      await p.escribir('#mont-marca', 'marcamm'); await p.escribir('#mont-modelo', 'mod'); await p.enter();
+      await enEstado(p, /Montado: Delantera derecha/);
+      await p.click('#mont-cerrar');
+      // El código exacto abre el coche donde quedó montado.
+      await irA(p, 'alertas');
+      await p.escribir('#busq-global-input', '88641'); await p.enter();
+      await p.esperar(`document.querySelector('#view-vehiculo-detalle').classList.contains('active') && /E2EM900/.test(document.querySelector('#vd-cab').innerText)`, { que: 'detalle por código' });
+    });
+    assert.equal(Number(env.sql(`select posicion from public.neumaticos where id = ${id}`)), 1);
+    assert.equal(Number(env.sql(`select profundidad_inicial_mm from public.neumaticos where vehiculo_id = ${vid} and posicion = 2`)), 17.5);
+    env.sql(`delete from public.neumaticos where id = ${conMm}`);
+  });
+
   test('Montar (global): coche sin neumáticos, estado vacío, montar del stock y neumático nuevo seguidas, retirar y API', async () => {
     const vid = nuevoVehiculo(env, 'E2EM001', { odometro: 1000 });
     const salto = sucDemo(env, 'Salto');
@@ -86,7 +115,7 @@ export function registrar(env) {
       await p.click('#mont-tab-nuevo');
       await p.escribir('#mont-marca', 'Goodyear'); await p.escribir('#mont-modelo', 'G661'); await p.escribir('#mont-quema', 'E2EM-N1');
       assert.equal(await visible(p, '#mont-tabs'), true, 'con stock hay dos orígenes: se ven las pestañas');
-      await p.escribir('#mont-km-previos', '1500'); await await p.escribir('#mont-vida', '1'); await p.eval(`document.querySelector('#mont-fecha').value = '2026-03-04'`); await p.escribir('#mont-odo', '2500');
+      await p.escribir('#mont-km-previos', '1500'); await p.escribir('#mont-vida', '1'); await p.escribir('#mont-mm', '11,5'); await p.eval(`document.querySelector('#mont-fecha').value = '2026-03-04'`); await p.escribir('#mont-odo', '2500');
       // «Enter» en el último campo envía el formulario (docs/14 §5, regla 3): sin hacer clic en «Montar».
       await p.enter();
       await enEstado(p, /Montado: Delantera derecha\. Siguiente posición libre: Eje 2 izquierda exterior/);
@@ -110,6 +139,7 @@ export function registrar(env) {
     assert.equal(m[0].id, s1, 'la cubierta del stock es la misma fila (Nuevo -> Usado)');
     assert.equal(m[0].idneumatico, 'CB-E2EM-E2EM-S1');
     assert.equal(m[2].id, s2);
+    assert.equal(Number(env.sql(`select profundidad_inicial_mm from public.neumaticos where id = ${m[1].id}`)), 11.5, 'guarda la profundidad de la banda');
     assert.match(m[1].idneumatico, /^CN-\d+-2-[0-9a-f]{8}$/, 'la neumático nuevo recibe un idneumatico único');
     assert.deepEqual([m[1].marca, m[1].vida, m[1].km_previos, m[1].auxilio], ['Goodyear', 1, 1500, false]);
     const ev = eventos(env, vid, 'montaje');

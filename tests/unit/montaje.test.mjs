@@ -256,3 +256,11 @@ test('resumenLibres: cuenta solo ruedas y el auxilio aparte, como el diagrama', 
   assert.equal(resumenLibres([aux]), 'Auxilio libre');
   assert.equal(resumenLibres([]), '0 posiciones libres');
 });
+
+test('validarMontaje: la profundidad inicial es opcional, admite coma y se valida', () => {
+  const r = validarMontaje({ ...base, mmIniciales: '16,5' });
+  assert.equal(r.params.p_nuevo.profundidad_inicial_mm, 16.5);
+  assert.match(r.resumen, /16,5 mm iniciales/);
+  assert.equal('profundidad_inicial_mm' in validarMontaje(base).params.p_nuevo, false);
+  assert.match(validarMontaje({ ...base, mmIniciales: '31' }).error, /mm iniciales/);
+});

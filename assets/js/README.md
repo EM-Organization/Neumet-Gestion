@@ -53,6 +53,7 @@ views/
   mediciones.js (+ mediciones-camion.js, mediciones-dispositivo.js, mediciones-state.js, report.js)
   stock.js  reportes.js (+ asistente-reportes.js: el campo de preguntas, los reportes listos y la conversación de la misma vista; `reportes.js` lo inicia en `init()`, lo refresca en `load()` y le avisa el cambio de cliente. asistente-bloques.js: plantillas de los bloques de un informe, gráficos SVG incluidos; asistente-informe.js: el informe como archivo HTML o impresión; asistente-memoria.js: modal «Memoria del asistente»; precio-referencia.js: precio de un neumático nuevo, solo perfil global)  neumaticos.js (pestañas Stock | Recauchutado del ítem «Neumáticos»; cada pestaña sigue siendo la vista `stock` / `recauchutado`)
   flota.js (flota con prioridades)  alertas.js (centro de alertas)
+  cambio-neumatico.js  montar-neumatico.js (mm-iniciales.js: profundidad inicial que ambos completan con la última de esa marca y modelo)
   trabajos.js (trabajos de la semana, inspecciones y coches inspeccionados del mes; textos en domain/trabajos.js)
   empresa-usuarios.js  empresa-umbrales.js (menú Empresa, solo `esAdminEmpresa()`; se registran con `soloEmpresa: true`)
   uso.js (Uso mensual por cliente, solo administración: registra la isla Svelte `uso`; sin vista vieja, con la bandera apagada muestra un aviso estático)

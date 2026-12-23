@@ -1,9 +1,9 @@
 // Lógica pura del cambio de neumático en el taller (sin DOM ni red): validación del formulario, armado de los
 // parámetros de la RPC neumatico_cambiar y traducción de sus errores. docs/08 apéndice (autorización de escritura).
-import { normalizarQuema, parseKmPrevios } from './quema.js';
-import { cubiertasMontables, nombreUbicacion } from './stock-cubiertas.js';
+import { normalizarQuema, parseKmPrevios, identificacion } from './quema.js';
+import { cubiertasMontables, nombreUbicacion, parseMmInicial, MENSAJE_MM } from './stock-cubiertas.js';
 import { nombrePosicion } from './posicion.js';
-import { fmtNum } from './formato.js';
+import { fmtNum, fmtMm } from './formato.js';
 import { validarMotivo, validarOdometroObligatorio, tipoMotivoCambio, etiquetaMotivo, MAX_MOTIVO_TEXTO, TIPO_MOTIVO } from './motivos.js';
 
 // Nombre de la posición como lo ve el operario («Eje 2 izquierda interior»); nunca «P4» a secas. `tipo` = tipo_ruedas del vehículo.
@@ -30,7 +30,7 @@ export function stockDisponible(stock) {
 export const etiquetaStock = s => `${[s.marca, s.modelo].filter(Boolean).join(' ') || 'Sin marca'} · ${s.cantidad} u.`;
 
 // f: {neum, destino, catalogo:[...], motivoCodigo, motivoTexto, odometroObligatorio, origen:'cubierta'|'stock'|'nuevo', cubiertaId, cubiertas:[...], stockId, stock:[...], marca,
-//     modelo, codigo, kmPrevios, numeroQuema, odometro, odometroActual, sucursales:[...],
+//     modelo, codigo, mmIniciales, kmPrevios, numeroQuema, odometro, odometroActual, sucursales:[...],
 //     devolverStock, sucursalStock, quemaViejo}
 // origen 'cubierta' = cubierta individual del stock (conserva su quema y km); 'stock' = lote antiguo con cantidad.
 // devolverStock (solo con destino 'almacenado'): el neumático retirado vuelve al stock en la sucursal sucursalStock
@@ -79,7 +79,7 @@ export function validarCambio(f) {
     const c = cubiertasMontables(f.cubiertas).find(x => String(x.id) === String(f.cubiertaId));
     if (!c) return { ok: false, error: 'Elegir un neumático del stock disponible' };
     cubiertaId = Number(c.id);
-    nuevoTxt = `${[c.marca, c.modelo].filter(Boolean).join(' ') || 'neumático'} (neumático ${c.numero_quema} del stock)`;
+    nuevoTxt = `${[c.marca, c.modelo].filter(Boolean).join(' ') || 'neumático'} (neumático ${identificacion(c, 'sin quema')} del stock)`;
   } else if (f.origen === 'stock') {
     if (f.stockId === null || f.stockId === undefined || String(f.stockId) === '') return { ok: false, error: 'Elegir el lote del stock' };
     const s = stockDisponible(f.stock).find(x => String(x.id) === String(f.stockId));
@@ -94,10 +94,13 @@ export function validarCambio(f) {
     if (marca.length > MAX_TXT || modelo.length > MAX_TXT || codigo.length > MAX_TXT) {
       return { ok: false, error: `Marca, modelo y código admiten hasta ${MAX_TXT} caracteres` };
     }
+    const mm = parseMmInicial(f.mmIniciales);
+    if (!mm.ok) return mm;
     nuevo = { marca };
     if (modelo) nuevo.modelo = modelo;
     if (codigo) nuevo.codigo = codigo;
-    nuevoTxt = [marca, modelo].filter(Boolean).join(' ');
+    if (mm.valor !== null) nuevo.profundidad_inicial_mm = mm.valor;
+    nuevoTxt = [marca, modelo].filter(Boolean).join(' ') + (mm.valor !== null ? ` (${fmtMm(mm.valor)} iniciales)` : '');
   } else {
     return { ok: false, error: 'Elegir el origen del neumático nuevo' };
   }
@@ -166,6 +169,7 @@ export function traducirErrorCambio(err) {
     const m = /\((\d+) km\)/.exec(String(err.message));
     return m ? `El odómetro del vehículo no puede ser menor al actual (${m[1]} km)` : 'El odómetro del vehículo no puede ser menor al actual';
   }
+  if (msg.includes('mm iniciales')) return MENSAJE_MM;
   if (msg.includes('odómetro') || msg.includes('kilometraje')) return 'Odómetro del vehículo inválido: no puede ser negativo ni menor al actual';
   if (msg.includes('marca') || msg.includes('precio') || msg.includes('vida fuera')) return 'Datos del neumático nuevo inválidos';
   if (msg.includes('posición libre')) return 'No hay lugar para guardar el neumático retirado en este vehículo';

@@ -18,16 +18,19 @@ export function claveBusqueda(s) {
 // Puntaje de coincidencia de un vehículo con el texto buscado (0 = no coincide).
 // 4 = patente, número de coche o quema exactos · 3 = empieza igual · 2 = contiene en patente/número · 1 = contiene en el nombre.
 // `v.quemas` (opcional) = números de quema de los neumáticos montados en el vehículo; lo arma quien carga el catálogo.
+// `v.codigos` (opcional) = códigos de los montados sin quema: solo cuentan exactos y nunca le ganan a un número de coche.
 // La quema solo cuenta exacta o por prefijo: contenida en medio de un número corto daría coincidencias sin relación.
 function puntajeClave(v, needle) {
   const campos = [claveBusqueda(v.patente), claveBusqueda(v.numero)];
   const quemas = Array.isArray(v.quemas) ? v.quemas.map(claveBusqueda) : [];
   if (campos.some(c => c === needle) || quemas.some(q => q === needle)) return 4;
   if (campos.some(c => c && c.startsWith(needle)) || quemas.some(q => q && q.startsWith(needle))) return 3;
+  if (codigoCoincidenteClave(v, needle)) return 3;
   if (campos.some(c => c && c.includes(needle))) return 2;
   if (claveBusqueda(v.nombre).includes(needle)) return 1;
   return 0;
 }
+const codigoCoincidenteClave = (v, needle) => (Array.isArray(v.codigos) && v.codigos.find(c => claveBusqueda(c) === needle)) || null;
 // También se acepta lo que muestra la interfaz: "Coche 106" equivale a "106".
 const PREFIJO_COCHE = 'COCHE';
 const sinPrefijo = needle => (needle.length > PREFIJO_COCHE.length && needle.startsWith(PREFIJO_COCHE) ? needle.slice(PREFIJO_COCHE.length) : null);
@@ -57,7 +60,15 @@ export function coincidenciaExacta(vehiculos, texto) {
   const resto = sinPrefijo(needle);
   const exactos = (vehiculos || []).filter(v => [v.patente, v.numero, ...(Array.isArray(v.quemas) ? v.quemas : [])].some(c => claveBusqueda(c) === needle)
     || (resto !== null && etiquetaCoche(v.nombre) !== String(v.nombre).trim() && claveBusqueda(etiquetaCoche(v.nombre)) === needle));
-  return exactos.length === 1 ? exactos[0] : null;
+  if (exactos.length) return exactos.length === 1 ? exactos[0] : null;
+  const porCodigo = (vehiculos || []).filter(v => codigoCoincidenteClave(v, needle));
+  return porCodigo.length === 1 ? porCodigo[0] : null;
+}
+
+// ¿El texto es exactamente la matrícula, el número o el nombre («Coche 106») de este vehículo?
+export function esVehiculoExacto(v, texto) {
+  const needle = claveBusqueda(texto);
+  return !!needle && !!v && [v.patente, v.numero, etiquetaCoche(v.nombre)].some(c => claveBusqueda(c) === needle);
 }
 
 // Qué hace el buscador con el texto escrito (lo usan el buscador global y el de Inicio).
@@ -81,4 +92,10 @@ export function quemaCoincidente(v, texto) {
   const needle = claveBusqueda(texto);
   if (!needle || !v || !Array.isArray(v.quemas)) return null;
   return v.quemas.find(q => claveBusqueda(q) === needle) || v.quemas.find(q => claveBusqueda(q).startsWith(needle)) || null;
+}
+
+// Código (de un montado sin quema) que coincide exacto con el texto, o null.
+export function codigoCoincidente(v, texto) {
+  const needle = claveBusqueda(texto);
+  return needle && v ? codigoCoincidenteClave(v, needle) : null;
 }

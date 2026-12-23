@@ -196,12 +196,13 @@ export function registrar(env) {
       assert.equal(await p.eval(`!!document.querySelector('input[name="cambio-origen"][value="stock"]') || !!document.querySelector('input[name="cambio-origen"][value="cubierta"]')`), false, 'la sucursal no ve el stock');
       assert.equal(await p.eval(`!!document.querySelector('#cambio-retorno-wrap').offsetParent`), false, 'la sucursal no devuelve neumáticos al stock');
       await p.eval(`document.querySelector('input[name="cambio-destino"][value="baja"]').click()`);
-      await p.eval(`(() => { const set = (id, v) => { const e = document.querySelector(id); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }; set('#cambio-motivo', 'danio'); set('#cambio-marca', 'MarcaE2E'); set('#cambio-modelo', 'Modelo X'); })()`);
+      await p.eval(`(() => { const set = (id, v) => { const e = document.querySelector(id); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }; set('#cambio-motivo', 'danio'); set('#cambio-marca', 'MarcaE2E'); set('#cambio-modelo', 'Modelo X'); set('#cambio-mm', '15,5'); })()`);
       await p.click('#cambio-confirmar');
       await p.esperar(`document.querySelector('#toast-msg').textContent === ${JSON.stringify('Cambio registrado en ' + cocheDe(env, id) + ', ' + posDe(env, id, 2) + ': el neumático nuevo ya figura montado')}`, { que: 'cambio registrado' });
     });
     const despues = neumaticos(env, id);
     assert.equal(despues.find(n => n.posicion === 2).marca, 'MarcaE2E');
+    assert.equal(Number(env.sql(`select profundidad_inicial_mm from public.neumaticos where vehiculo_id = ${id} and posicion = 2`)), 15.5, 'guarda la profundidad inicial');
     assert.equal(despues.find(n => n.posicion === 2).estado, 'montado');
     assert.equal(despues.find(n => n.id === viejo.id).estado, 'baja');
     assert.equal(env.sql(`select json_agg(s order by id) from public.stock_neumaticos s`), stockAntes, 'el stock no se toca');

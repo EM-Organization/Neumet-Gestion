@@ -9,9 +9,10 @@ import { isClienteMode, currentClienteId, esUsuarioSucursal, onLogin, onLogout }
 import { runAction, registerActions } from './actions.js';
 import { filtrarFilas, listaSucursales } from './seccional.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
-import { quemaCoincidente } from '../domain/vehiculo-busqueda.js';
+import { quemaCoincidente, codigoCoincidente } from '../domain/vehiculo-busqueda.js';
 import { resolverBusquedaConStock, etiquetaCondicion, nombreUbicacion } from '../domain/stock-cubiertas.js';
 import { etiquetaCoche } from '../domain/coche.js';
+import { identificacion, codigoSinQuema } from '../domain/quema.js';
 
 const COLS = 'id,nombre,patente,numero,activo,cliente_id,sucursal_id';
 const VIGENCIA_MS = 5 * 60 * 1000;
@@ -35,32 +36,34 @@ function traer(conCliente) {
   }, { pageSize: PAGE_SIZE, max: MAX_VEHICULOS });
 }
 
-// Números de quema de los neumáticos montados, por vehículo. La RLS acota qué ve cada perfil; si la consulta falla
+// Números de quema (o códigos, si no hay quema) de los neumáticos montados, por vehículo. La RLS acota qué ve cada perfil; si la consulta falla
 // la búsqueda por matrícula y número de coche sigue funcionando.
 async function traerQuemas() {
   const r = await fetchAll((from, to) => {
-    let q = db.from('neumaticos').select('vehiculo_id,numero_quema').eq('estado', 'montado')
-      .not('numero_quema', 'is', null).order('id').range(from, to);
+    let q = db.from('neumaticos').select('vehiculo_id,numero_quema,codigo').eq('estado', 'montado')
+      .order('id').range(from, to);
     if (isClienteMode()) q = q.eq('cliente_id', currentClienteId);
     return q;
   }, { pageSize: PAGE_SIZE, max: MAX_VEHICULOS });
   if (r.error) return new Map();
   const porVehiculo = new Map();
   for (const n of r.rows) {
-    if (!n.numero_quema) continue;
-    if (!porVehiculo.has(n.vehiculo_id)) porVehiculo.set(n.vehiculo_id, []);
-    porVehiculo.get(n.vehiculo_id).push(n.numero_quema);
+    const codigo = codigoSinQuema(n);
+    if (!n.numero_quema && !codigo) continue;
+    if (!porVehiculo.has(n.vehiculo_id)) porVehiculo.set(n.vehiculo_id, { quemas: [], codigos: [] });
+    const de = porVehiculo.get(n.vehiculo_id);
+    if (codigo) de.codigos.push(codigo); else de.quemas.push(n.numero_quema);
   }
   return porVehiculo;
 }
 
-// Neumáticos en stock con quema (neumáticos sin vehículo): solo las ve el admin o el perfil global (la RLS devuelve 0 filas
+// Neumáticos en stock con quema o código (neumáticos sin vehículo): solo las ve el admin o el perfil global (la RLS devuelve 0 filas
 // al de sucursal, que ni siquiera hace la consulta). Si falla, la búsqueda de vehículos sigue funcionando.
 async function traerCubiertas() {
   if (esUsuarioSucursal()) return [];
   const r = await fetchAll((from, to) => {
-    let q = db.from('neumaticos').select('id,numero_quema,marca,modelo,condicion,sucursal_id,cliente_id,clientes(nombre),sucursales(nombre)')
-      .is('vehiculo_id', null).eq('estado', 'almacenado').not('numero_quema', 'is', null).order('id').range(from, to);
+    let q = db.from('neumaticos').select('id,numero_quema,codigo,marca,modelo,condicion,sucursal_id,cliente_id,clientes(nombre),sucursales(nombre)')
+      .is('vehiculo_id', null).eq('estado', 'almacenado').order('id').range(from, to);
     if (isClienteMode()) q = q.eq('cliente_id', currentClienteId);
     return q;
   }, { pageSize: PAGE_SIZE, max: MAX_VEHICULOS });
@@ -79,7 +82,7 @@ export function cargarCatalogo(forzar = false) {
       if (r.error) { fallo = true; catalogo = []; cubiertas = []; } else {
         let quemas = new Map();
         try { quemas = await traerQuemas(); } catch (_e) { /* sin quemas: se busca igual por matrícula y coche */ }
-        catalogo = r.rows.map(v => (quemas.has(v.id) ? { ...v, quemas: quemas.get(v.id) } : v));
+        catalogo = r.rows.map(v => (quemas.has(v.id) ? { ...v, ...quemas.get(v.id) } : v));
         try { cubiertas = await traerCubiertas(); } catch (_e) { cubiertas = []; }
       }
     } catch (_e) { fallo = true; catalogo = []; }
@@ -105,7 +108,9 @@ function metaDe(v, texto) {
   const coche = v.numero !== null && v.numero !== undefined && v.numero !== '' ? `Coche ${v.numero}` : '';
   if (coche && coche !== etiquetaCoche(v.nombre)) partes.push(coche);
   const quema = quemaCoincidente(v, texto);
+  const codigo = codigoCoincidente(v, texto);
   if (quema) partes.push(`Quema ${quema}`);
+  else if (codigo) partes.push(`Código ${codigo}`);
   if (!isClienteMode() && v.clientes && v.clientes.nombre) partes.push(v.clientes.nombre);
   if (v.activo === false) partes.push('Inactivo');
   return partes.join(' · ');
@@ -117,8 +122,8 @@ const opcionVehiculo = (v, texto) => html`<li><button type="button" class="busq-
 // Cubierta en stock: abre Stock filtrado por su quema.
 const metaCubierta = c => [`En stock`, [c.marca, c.modelo].filter(Boolean).join(' ') || 'Sin marca', etiquetaCondicion(c.condicion),
   c.sucursales && c.sucursales.nombre ? c.sucursales.nombre : nombreUbicacion(c.sucursal_id, listaSucursales()), !isClienteMode() && c.clientes && c.clientes.nombre].filter(Boolean).join(' · ');
-const opcionCubierta = c => html`<li><button type="button" class="busq-op" data-action="verStockQuema" data-args="${JSON.stringify([c.numero_quema])}">
-  <span class="busq-nom">Quema ${c.numero_quema}</span><span class="busq-meta">${metaCubierta(c)}</span></button></li>`;
+const opcionCubierta = c => html`<li><button type="button" class="busq-op" data-action="verStockQuema" data-args="${JSON.stringify([c.numero_quema || codigoSinQuema(c)])}">
+  <span class="busq-nom">${c.numero_quema ? `Quema ${c.numero_quema}` : identificacion(c)}</span><span class="busq-meta">${metaCubierta(c)}</span></button></li>`;
 const opcion = (it, texto) => (it.tipo === 'cubierta' ? opcionCubierta(it.cubierta) : opcionVehiculo(it.vehiculo, texto));
 
 function montar(form) {
@@ -165,7 +170,7 @@ function montar(form) {
     const r = await resolver(input.value);
     if (!r) return;
     if (r.accion === 'abrir') { runAction('verVehiculo', [r.vehiculo.id]); limpiarTodos(); input.blur(); return; }
-    if (r.accion === 'abrir-stock') { runAction('verStockQuema', [r.cubierta.numero_quema]); limpiarTodos(); input.blur(); return; }
+    if (r.accion === 'abrir-stock') { runAction('verStockQuema', [r.cubierta.numero_quema || codigoSinQuema(r.cubierta)]); limpiarTodos(); input.blur(); return; }
     pintar(r);
     const primero = lista.querySelector('.busq-op');
     if (r.accion === 'lista' && primero) primero.focus();
