@@ -77,13 +77,23 @@ window.cambioFlow = async function(w, d, sleep, fail, log){
   // Éxito con neumático nuevo ingresado, quema, km previos y odómetro del vehículo
   var rn = d.querySelector('input[name="cambio-origen"][value="nuevo"]'); rn.click(); await sleep(100);
   $('#cambio-quema').value = '  Q-55 '; $('#cambio-km-previos').value = '35000';
+  // La profundidad inicial se completa sola con la última de esa marca y modelo; lo escrito a mano no se pisa.
+  var cambia = function(id, v){ $(id).value = v; $(id).dispatchEvent(new w.Event('change', {bubbles: true})); };
+  if(!secUser){
+    cambia('#cambio-marca', 'michelin'); cambia('#cambio-modelo', 'X <Multi> Z');
+    if($('#cambio-mm').value !== '16') fail('cambio: la profundidad inicial no se completó sola: ' + $('#cambio-mm').value);
+    cambia('#cambio-modelo', 'Otro');
+    if($('#cambio-mm').value !== '') fail('cambio: la sugerencia de otro modelo debe quitarse: ' + $('#cambio-mm').value);
+  }
+  cambia('#cambio-mm', '15,5'); cambia('#cambio-marca', 'Michelin'); cambia('#cambio-modelo', 'X <Multi> Z');
+  if($('#cambio-mm').value !== '15,5') fail('cambio: se pisó la profundidad escrita a mano: ' + $('#cambio-mm').value);
   $('#cambio-marca').value = 'Pirelli <b>'; $('#cambio-modelo').value = 'FR85'; $('#cambio-odo').value = '1200';
   $('#cambio-confirmar').click(); await sleep(400);
   var cs = cambios();
   if(cs.length !== base + 3) { fail('cambio: no se llamó a la RPC en el éxito'); btn.remove(); return; }
   var a = cs[cs.length - 1].args;
   if(a.p_vehiculo_id !== 10 || a.p_posicion !== 1 || a.p_destino_viejo !== 'baja' || a.p_motivo !== null || a.p_motivo_codigo !== 'desgaste' || a.p_motivo_texto !== null ||
-     a.p_odometro_km !== 1200 || a.p_numero_quema !== 'Q-55' || a.p_km_previos !== 35000 || a.p_stock_id !== null || !a.p_nuevo || a.p_nuevo.marca !== 'Pirelli <b>' || a.p_nuevo.modelo !== 'FR85') fail('cambio: args de la RPC: ' + JSON.stringify(a));
+     a.p_odometro_km !== 1200 || a.p_numero_quema !== 'Q-55' || a.p_km_previos !== 35000 || a.p_stock_id !== null || !a.p_nuevo || a.p_nuevo.marca !== 'Pirelli <b>' || a.p_nuevo.modelo !== 'FR85' || a.p_nuevo.profundidad_inicial_mm !== 15.5) fail('cambio: args de la RPC: ' + JSON.stringify(a));
   if(modal.classList.contains('show')) fail('cambio: el modal no se cerró tras el éxito');
   if($('#toast-msg').textContent.indexOf('Cambio registrado') === -1) fail('cambio: falta el aviso de éxito');
   if(evento !== 1) fail('cambio: no se emitió el evento de refresco');

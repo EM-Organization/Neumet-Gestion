@@ -3,7 +3,7 @@
 // fallaban cuando claveBusqueda solo quitaba espacios.
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { claveBusqueda, buscarVehiculos, coincidenciaExacta, resolverBusqueda, quemaCoincidente } from '../../assets/js/domain/vehiculo-busqueda.js';
+import { claveBusqueda, buscarVehiculos, coincidenciaExacta, resolverBusqueda, quemaCoincidente, codigoCoincidente, esVehiculoExacto } from '../../assets/js/domain/vehiculo-busqueda.js';
 
 // Patentes DEMO001..DEMO014 y números de coche 101-109 / 201-205 (nombre = número, como en supabase/seed/demo.sql), más patentes con formatos reales.
 const demo = [
@@ -163,5 +163,29 @@ describe('número de quema', () => {
     assert.equal(quemaCoincidente(conQuemas[2], 'Q'), null);
     assert.equal(quemaCoincidente(null, 'Q'), null);
     assert.equal(quemaCoincidente(conQuemas[1], ''), null);
+  });
+});
+
+describe('códigos de neumáticos sin quema', () => {
+  const flota = [
+    { id: 1, nombre: 'Coche 106', patente: 'AAA106', numero: '106', codigos: ['8641'] },
+    { id: 2, nombre: 'Coche 72', patente: 'AAA072', numero: '72', codigos: ['106', '7201'] },
+  ];
+  test('un código exacto abre el coche donde está montado', () => {
+    assert.equal(resolverBusqueda(flota, '8641').vehiculo.id, 1);
+    assert.equal(codigoCoincidente(flota[0], '8641'), '8641');
+  });
+  test('un código igual a un número de coche no le quita la apertura directa', () => {
+    const r = resolverBusqueda(flota, '106');
+    assert.equal(r.accion, 'abrir');
+    assert.equal(r.vehiculo.id, 1);
+  });
+  test('un código no cuenta por prefijo', () => {
+    assert.deepEqual(buscarVehiculos(flota, '86').map(v => v.id), []);
+    assert.equal(codigoCoincidente(flota[0], '86'), null);
+  });
+  test('esVehiculoExacto: matrícula, número o nombre completos', () => {
+    assert.equal(esVehiculoExacto(flota[1], 'coche 72'), true);
+    assert.equal(esVehiculoExacto(flota[1], '7201'), false);
   });
 });

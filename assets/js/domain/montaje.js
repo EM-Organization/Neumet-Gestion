@@ -2,9 +2,10 @@
 // validación de los formularios y argumentos de las RPC neumatico_montar y neumatico_desmontar. La autorización real
 // vive en la base. docs/08 apéndice «Montar y retirar neumáticos». Tests: tests/unit/montaje.test.mjs
 import { layoutRuedas, POS_AUXILIO } from './vehiculo-diagrama.js';
-import { normalizarQuema, parseKmPrevios, MAX_QUEMA } from './quema.js';
-import { cubiertasMontables, filtrarCubiertas, parsePrecio, parseFecha, etiquetaCubierta, MAX_TXT } from './stock-cubiertas.js';
+import { normalizarQuema, parseKmPrevios, MAX_QUEMA, identificacion } from './quema.js';
+import { cubiertasMontables, filtrarCubiertas, parsePrecio, parseFecha, parseMmInicial, MENSAJE_MM, etiquetaCubierta, MAX_TXT } from './stock-cubiertas.js';
 import { nombrePosicion } from './posicion.js';
+import { fmtMm } from './formato.js';
 import { validarMotivo, validarOdometroObligatorio, tipoMotivoRetiro, etiquetaMotivo, MAX_MOTIVO_TEXTO } from './motivos.js';
 
 export const MAX_LISTA = 50; // cubiertas visibles en la lista del modal; el buscador acota el resto
@@ -79,7 +80,7 @@ function textoCorto(valor, etiqueta, obligatorio) {
 }
 
 // f: {vehiculoId, posicion, libres:[{posicion}], origen:'stock'|'nuevo', cubiertaId, cubiertas, marca, modelo, quema,
-//     kmPrevios, fechaCompra, precio, vida, odometro, odometroActual, odometroObligatorio, hoy}
+//     mmIniciales, kmPrevios, fechaCompra, precio, vida, odometro, odometroActual, odometroObligatorio, hoy}
 // Devuelve {ok:true, params, resumen} (params = argumentos de neumatico_montar) o {ok:false, error}.
 // RN-12: con el flag del cliente el odómetro es obligatorio. RN-14 cubre rotar, cambiar y retirar; montar no lleva motivo.
 export function validarMontaje(f) {
@@ -97,7 +98,7 @@ export function validarMontaje(f) {
     const c = cubiertasMontables(x.cubiertas).find(k => String(k.id) === String(x.cubiertaId));
     if (!c) return { ok: false, error: 'Elegir un neumático del stock' };
     params.p_cubierta_id = Number(c.id);
-    que = `neumático ${c.numero_quema || 'sin quema'} (${[c.marca, c.modelo].filter(Boolean).join(' ') || 'sin marca'})`;
+    que = `neumático ${identificacion(c, 'sin quema')} (${[c.marca, c.modelo].filter(Boolean).join(' ') || 'sin marca'})`;
   } else if (x.origen === 'nuevo') {
     const marca = textoCorto(x.marca, 'la marca', true);
     if (!marca.ok) return marca;
@@ -113,12 +114,15 @@ export function validarMontaje(f) {
     if (!precio.ok) return precio;
     const v = vida(x.vida);
     if (!v.ok) return v;
+    const mm = parseMmInicial(x.mmIniciales);
+    if (!mm.ok) return mm;
     params.p_nuevo = { marca: marca.valor, vida: v.valor, km_previos: km.valor };
     if (modelo.valor) params.p_nuevo.modelo = modelo.valor;
     if (q.valor) params.p_nuevo.numero_quema = q.valor;
     if (fecha.valor) params.p_nuevo.fecha_compra = fecha.valor;
     if (precio.valor !== null) params.p_nuevo.precio = precio.valor;
-    que = [marca.valor, modelo.valor].filter(Boolean).join(' ') + (q.valor ? ` (quema ${q.valor})` : '');
+    if (mm.valor !== null) params.p_nuevo.profundidad_inicial_mm = mm.valor;
+    que = [marca.valor, modelo.valor].filter(Boolean).join(' ') + (q.valor ? ` (quema ${q.valor})` : '') + (mm.valor !== null ? ` · ${fmtMm(mm.valor)} iniciales` : '');
   } else {
     return { ok: false, error: 'Elegir el origen del neumático' };
   }
@@ -190,6 +194,7 @@ export function traducirErrorMontaje(err) {
   if (e.code === 'P0002') return 'Ese neumático ya no está disponible en el stock. Actualizar la lista y elegir otro';
   if (e.msg.includes('no existe en un vehículo')) return 'Esa posición no existe en este vehículo';
   if (e.msg.includes('stock lo gestiona')) return 'Este usuario no puede usar el stock. Cargar el neumático a mano';
+  if (e.msg.includes('mm iniciales')) return MENSAJE_MM;
   if (e.msg.includes('marca')) return 'Falta la marca del neumático (hasta 60 caracteres)';
   if (e.msg.includes('km previos')) return 'Los km que ya traía el neumático deben ser un número entero mayor o igual a 0';
   if (e.msg.includes('vida')) return 'Los recauchutados previos deben ser un número entero';

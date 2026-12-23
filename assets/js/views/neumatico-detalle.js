@@ -6,6 +6,7 @@ import { registerActions } from '../core/actions.js';
 import { TIPO_LABEL, textoNota } from '../domain/ciclo-vida.js';
 import { fmtNum, fmtFecha, fmtMm } from '../domain/formato.js';
 import { huellaMinima } from '../domain/desgaste.js';
+import { codigoSinQuema } from '../domain/quema.js';
 import { etiquetaCoche } from '../domain/coche.js';
 
 const $ = id => document.getElementById(id);
@@ -15,7 +16,7 @@ const dato = (t, v) => (v === null || v === undefined || v === '' ? '' : html`<d
 
 function datos(c, extra) {
   return html`<dl class="neu-datos">${joinHtml([
-    dato('Número de quema', c.numero_quema || 'Sin cargar'), dato('Condición', extra.condicion), dato('Vida', c.vida ? `Recauchutado ${c.vida}` : 'Sin recauchutar'),
+    dato('Número de quema', c.numero_quema || 'Sin cargar'), dato('Código', codigoSinQuema(c)), dato('Condición', extra.condicion), dato('Vida', c.vida ? `Recauchutado ${c.vida}` : 'Sin recauchutar'),
     dato('Ubicación', extra.ubicacion), dato('Medida', c.medida), dato('DOT', c.dot),
     dato('Profundidad inicial', c.profundidad_inicial_mm === null || c.profundidad_inicial_mm === undefined ? 'Sin cargar' : fmtMm(c.profundidad_inicial_mm)),
     dato('Fecha de compra', c.fecha_compra ? fmtFecha(new Date(`${c.fecha_compra}T00:00:00`)) : ''), dato('Precio', extra.precio),

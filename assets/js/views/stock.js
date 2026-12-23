@@ -9,14 +9,13 @@ import { sucursalSeleccionada } from '../core/seccional.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { fetchAll, PAGE_SIZE, MAX_ROWS, safeFilename } from '../domain/reportes.js';
 import { COLUMNAS_KM } from '../domain/km-cubierta.js';
-import { kmDudoso } from '../domain/quema.js';
+import { kmDudoso, claveQuema, identificacion, codigoSinQuema } from '../domain/quema.js';
 import { abrirDetalleNeumatico } from './neumatico-detalle.js';
 import { COLUMNAS_COSTO } from '../domain/costos.js';
 import { rendimientoFila, cubiertasCsv, SIN_DATO } from '../domain/rendimiento-cubierta.js';
 import { puedeVerCostos } from './costos.js';
 import { traerPrecios, conValor } from '../core/precios.js';
 import { fmtFecha, fmtPesos, fmtNum, plural } from '../domain/formato.js';
-import { claveQuema } from '../domain/quema.js';
 import { pestanasVisibles, PESTANA_RECAUCHUTADO } from '../domain/neumaticos.js';
 import {
   CONDICIONES, CONDICIONES_MANUALES, etiquetaCondicion, claseCondicion, nombreUbicacion, validarEdicion,
@@ -124,14 +123,14 @@ function renderCubiertas(){
       const reca=enReca.has(c.id);
       const loc=reca?'En recauchutado':nombreUbicacion(c.sucursal_id,sucursales);
       const cli=admin?(c.clientes&&c.clientes.nombre)||nombreCliente(c.cliente_id):'';
-      const etq=c.numero_quema||'sin quema';
+      const etq=identificacion(c,'sin quema');
       const rd=rendimientoFila(rendKm.get(c.id),rendCosto.get(c.id),{conCostos:puedeVerCostos()});
       // Medida y DOT bajo el modelo: son lo que el operario busca al recorrer el stock.
       const det=[c.medida,c.dot?`DOT ${c.dot}`:''].filter(Boolean).join(' · ');
       // Precio por mm de banda: solo con permiso de costos (el precio solo llega a quien lo ve).
       const pm=puedeVerCostos()&&c.precio_unidad!==null?precioPorMm(c.precio_unidad,c.profundidad_inicial_mm,umbralDe(c.cliente_id)):null;
       return html`<li class="stk-fila" data-cubierta="${c.id}">
-        <span class="stk-quema">${c.numero_quema||'—'}${cli?html`<span class="stk-sub">${cli}</span>`:''}</span>
+        <span class="stk-quema">${identificacion(c,'—')}${cli?html`<span class="stk-sub">${cli}</span>`:''}</span>
         <span class="stk-desc"><button type="button" class="stk-ver" data-action="verNeumatico" data-args="[${c.id}]" aria-label="Ver el detalle del neumático ${etq}">${c.marca||'Sin marca'}</button>${c.modelo?html` <span class="stk-sub">${c.modelo}</span>`:''}${det?html`<span class="stk-sub">${det}</span>`:''}</span>
         <span class="stk-cond"><span class="badge ${claseCondicion(c.condicion)}">${etiquetaCondicion(c.condicion)}</span></span>
         <span class="stk-loc${c.sucursal_id===null&&!reca?' stk-sin':''}">${loc}</span>
@@ -172,7 +171,7 @@ async function traerCubiertas(){
   // precio_unidad no se pide por select (privilegios por columna): se incorpora desde neumaticos_precios (admin y perfil global).
   const [r,p]=await Promise.all([fetchAll((from,to)=>{
     let q=db.from('neumaticos')
-      .select('id,cliente_id,numero_quema,marca,modelo,medida,dot,profundidad_inicial_mm,fecha_compra,proveedor,factura,soporte,condicion,sucursal_id,vida,km_previos,idneumatico,clientes(nombre)')
+      .select('id,cliente_id,numero_quema,codigo,marca,modelo,medida,dot,profundidad_inicial_mm,fecha_compra,proveedor,factura,soporte,condicion,sucursal_id,vida,km_previos,idneumatico,clientes(nombre)')
       .is('vehiculo_id',null).eq('estado','almacenado').order('id').range(from,to);
     if(isClienteMode()) q=q.eq('cliente_id',currentClienteId);
     return q;
@@ -537,7 +536,7 @@ ACTIONS.cubiertaGuardar=async function(){
 ACTIONS.cubiertaMover=function(id){
   const c=cubiertas.find(x=>String(x.id)===String(id)); if(!c||!puedeGestionar()) return;
   moverId=c.id;
-  $('cubierta-mover-sub').textContent=`Quema ${c.numero_quema||'—'} · ahora en ${nombreUbicacion(c.sucursal_id,sucursales)}`;
+  $('cubierta-mover-sub').textContent=`${codigoSinQuema(c)?identificacion(c):`Quema ${identificacion(c,'—')}`} · ahora en ${nombreUbicacion(c.sucursal_id,sucursales)}`;
   setHtml($('cbm-sucursal'), opcionesSucursal(c.cliente_id));
   $('cbm-sucursal').value=c.sucursal_id===null?'':String(c.sucursal_id);
   err('cbm-error','');
@@ -555,7 +554,7 @@ ACTIONS.cubiertaMoverGuardar=async function(){
 
 ACTIONS.cubiertaEliminar=async function(id){
   const c=cubiertas.find(x=>String(x.id)===String(id)); if(!c||!puedeGestionar()) return;
-  const ok=await confirmDialog('Eliminar neumático',`¿Eliminar el neumático ${c.numero_quema||''}? Solo se puede si nunca se usó.`,'Eliminar',true);
+  const ok=await confirmDialog('Eliminar neumático',`¿Eliminar el neumático ${identificacion(c,'')}? Solo se puede si nunca se usó.`,'Eliminar',true);
   if(!ok) return;
   const {error}=await db.rpc('stock_cubierta_eliminar',{p_id:c.id});
   if(error){

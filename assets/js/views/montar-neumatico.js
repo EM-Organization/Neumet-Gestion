@@ -22,6 +22,8 @@ import { POS_AUXILIO } from '../domain/vehiculo-diagrama.js';
 import { MOTIVO_OTRO, motivosDelTipo, tipoMotivoRetiro } from '../domain/motivos.js';
 import { cargarMotivosCliente } from '../core/motivos.js';
 import { EVENTO_CAMBIO } from './cambio-neumatico.js';
+import { identificacion, identificacionEnFrase } from '../domain/quema.js';
+import { campoMm, cargarHistorialMm } from './mm-iniciales.js';
 
 const $ = id => document.getElementById(id);
 const val = id => { const el = $(id); return el ? el.value : ''; };
@@ -43,6 +45,7 @@ function pintarOdometro(rotulo, ayuda, odo, obligatorio, sinLectura) {
 let mont = null; // {veh, ocupadas, libres, cubiertas, sucursales, puedeStock, origen, cubiertaId, montados, odometroObligatorio}
 let ret = null;  // {veh, neum, sucursales, puedeStock, catalogo, odometroObligatorio}
 let ocupado = false;
+const mmIniciales = campoMm('mont-mm');
 
 function notificarCambio(detalle) {
   document.dispatchEvent(new CustomEvent(EVENTO_CAMBIO, { detail: detalle }));
@@ -55,7 +58,7 @@ function estadoMontar() {
     vehiculoId: mont.veh.id, posicion: val('mont-pos'), libres: mont.libres, origen: mont.origen,
     cubiertaId: mont.cubiertaId, cubiertas: mont.cubiertas,
     marca: val('mont-marca'), modelo: val('mont-modelo'), quema: val('mont-quema'), kmPrevios: val('mont-km-previos'),
-    fechaCompra: val('mont-fecha'), precio: val('mont-precio'), vida: val('mont-vida'),
+    fechaCompra: val('mont-fecha'), precio: val('mont-precio'), vida: val('mont-vida'), mmIniciales: val('mont-mm'),
     odometro: val('mont-odo'), odometroActual: mont.veh.odometro_km, odometroObligatorio: mont.odometroObligatorio,
     tipoRuedas: tipoLayout(mont.veh),
   };
@@ -70,7 +73,7 @@ function pintarLista() {
     return;
   }
   setHtml($('mont-lista'), html`${vistas.map(c => html`<label class="mont-fila"><input type="radio" name="mont-cubierta" value="${c.id}" ${String(mont.cubiertaId) === String(c.id) ? 'checked' : ''} data-change="neumatico-montar-cubierta"/>
-    <span class="mont-quema">${c.numero_quema || 'Sin quema'}</span>
+    <span class="mont-quema">${identificacion(c)}</span>
     <span class="mont-desc">${[c.marca, c.modelo].filter(Boolean).join(' ') || 'Sin marca'}</span>
     <span class="mont-meta">${etiquetaCondicion(c.condicion)} · ${nombreUbicacion(c.sucursal_id, mont.sucursales)}</span></label>`)}${
     filtradas.length > vistas.length ? html`<div class="mont-vacio">Se muestran ${vistas.length} de ${filtradas.length}. Usar el buscador para acotar.</div>` : ''}`);
@@ -83,6 +86,7 @@ function actualizarMontar() {
   for (const [id, on] of [['mont-tab-stock', stock], ['mont-tab-nuevo', !stock]]) {
     const t = $(id); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
   }
+  mmIniciales.sugerir({ historial: mont.historialMm, marca: val('mont-marca'), modelo: val('mont-modelo'), recauchutado: Number(val('mont-vida')) > 0 });
   const r = validarMontaje(estadoMontar());
   $('mont-resumen').textContent = r.ok ? r.resumen : 'Completar los datos para ver el resumen';
   $('mont-error').textContent = '';
@@ -99,6 +103,8 @@ function pintarPosiciones(posicion) {
 // los mismos del lote) y se borra solo lo propio de cada neumático. El odómetro es un dato medido: nunca se arrastra (docs/14 §5).
 function limpiarFormulario({ conservar = false } = {}) {
   mont.cubiertaId = null;
+  // La profundidad de una banda recauchutada no se arrastra a la siguiente posición.
+  mmIniciales.limpiar(conservar && !(Number(val('mont-vida')) > 0));
   const propios = ['mont-buscar', 'mont-quema', 'mont-precio', 'mont-odo'];
   for (const id of conservar ? propios : [...propios, 'mont-marca', 'mont-modelo', 'mont-fecha']) $(id).value = '';
   $('mont-km-previos').value = ''; $('mont-vida').value = '0'; // km vacío: lo no medido no se inventa como 0 (docs/14 §5, regla 6)
@@ -118,18 +124,19 @@ async function abrirMontar(vehiculoId, posicion) {
   const libres = posicionesLibres(ocupadas, tipoLayout(veh));
   if (!libres.length) { showToast('Todas las posiciones tienen un neumático montado'); return; }
   const puedeStock = puedeUsarStock();
-  const [rc, rs, motivos] = await Promise.all([
+  const [rc, rs, motivos, historialMm] = await Promise.all([
     puedeStock
-      ? db.from('neumaticos').select('id,numero_quema,marca,modelo,condicion,sucursal_id,vehiculo_id,estado')
+      ? db.from('neumaticos').select('id,numero_quema,codigo,marca,modelo,condicion,sucursal_id,vehiculo_id,estado')
         .is('vehiculo_id', null).eq('estado', 'almacenado').eq('cliente_id', veh.cliente_id).order('numero_quema')
       : Promise.resolve({ data: [] }),
     puedeStock ? db.from('sucursales').select('id,nombre').eq('cliente_id', veh.cliente_id).order('nombre') : Promise.resolve({ data: [] }),
     cargarMotivosCliente(veh.cliente_id),
+    cargarHistorialMm(veh.cliente_id),
   ]);
   // Sin el flag del cliente no se sabe si el odómetro es obligatorio: el diálogo no se abre (RN-12, docs/14 §5).
   if (!motivos) { showToast('No se pudo abrir el formulario. Reintentar', true); return; }
   const cubiertas = rc.error ? [] : (rc.data || []);
-  mont = { veh, ocupadas, libres, cubiertas, sucursales: rs.error ? [] : (rs.data || []), puedeStock, origen: 'nuevo', cubiertaId: null, montados: 0, odometroObligatorio: motivos.odometroObligatorio };
+  mont = { veh, ocupadas, libres, cubiertas, sucursales: rs.error ? [] : (rs.data || []), puedeStock, origen: 'nuevo', cubiertaId: null, montados: 0, odometroObligatorio: motivos.odometroObligatorio, historialMm };
   mont.origen = puedeStock && cubiertas.length ? 'stock' : 'nuevo';
   // Con un solo origen posible («Neumático nuevo») las pestañas no aportan: se ocultan.
   $('mont-tabs').hidden = !puedeStock;
@@ -261,7 +268,7 @@ async function abrirRetirar(vehiculoId, posicion, enLimite) {
   const puedeStock = puedeUsarStock();
   const [rv, rn] = await Promise.all([
     db.from('vehiculos').select('id,nombre,cliente_id,tipo_ruedas,distribucion,odometro_km').eq('id', vehiculoId).maybeSingle(),
-    db.from('neumaticos').select('id,vehiculo_id,posicion,marca,modelo,idneumatico,vida,estado,numero_quema').eq('vehiculo_id', vehiculoId).eq('posicion', posicion).maybeSingle(),
+    db.from('neumaticos').select('id,vehiculo_id,posicion,marca,modelo,idneumatico,vida,estado,numero_quema,codigo').eq('vehiculo_id', vehiculoId).eq('posicion', posicion).maybeSingle(),
   ]);
   if (rv.error || rn.error || !rv.data) { console.error(rv.error || rn.error); showToast('No se pudo cargar el neumático. Reintentar', true); return; }
   const neum = rn.data;
@@ -278,7 +285,7 @@ async function abrirRetirar(vehiculoId, posicion, enLimite) {
   const inicial = destinoRetiroInicial(destinos, enLimite);
   $('ret-sub').textContent = etiquetaCoche(rv.data.nombre);
   setHtml($('ret-actual'), html`<div>Neumático en <strong>${nombrePos(posicion, tipoLayout(rv.data))}</strong>:
-    <strong>${[neum.marca, neum.modelo].filter(Boolean).join(' ') || 'Sin marca'}</strong>${neum.numero_quema ? html` · quema ${neum.numero_quema}` : ''}${neum.vida ? html` · recauchutado ${neum.vida}` : ''}</div>`);
+    <strong>${[neum.marca, neum.modelo].filter(Boolean).join(' ') || 'Sin marca'}</strong>${identificacionEnFrase(neum) ? html` · ${identificacionEnFrase(neum)}` : ''}${neum.vida ? html` · recauchutado ${neum.vida}` : ''}</div>`);
   setHtml($('ret-destinos'), joinHtml(destinos.map(d => html`<label class="cambio-op"><input type="radio" name="ret-destino" value="${d.id}" ${d.id === inicial ? 'checked' : ''}
     data-change="neumatico-retirar-resumen"/> <span>${d.label}</span></label>`)));
   setHtml($('ret-suc'), joinHtml([html`<option value="">${SIN_SUCURSAL}</option>`, ret.sucursales.map(s => html`<option value="${s.id}">${s.nombre}</option>`)]));

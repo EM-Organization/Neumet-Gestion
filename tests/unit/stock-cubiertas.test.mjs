@@ -5,7 +5,7 @@ import {
   CONDICIONES, CONDICIONES_MANUALES, etiquetaCondicion, claseCondicion, nombreUbicacion, parsePrecio, parseFecha,
   validarCubierta, validarEdicion, argsMoverCubierta, filtrarCubiertas, ordenarCubiertas, resumenCubiertas,
   etiquetaCubierta, cubiertasMontables, traducirErrorStock, buscarCubiertas, resolverBusquedaConStock,
-  validarLote, paramsLote, precioPorMm, parseDot, parseMmInicial, errorLote, filasLote, MAX_LOTE,
+  validarLote, paramsLote, precioPorMm, parseDot, parseMmInicial, errorLote, filasLote, MAX_LOTE, mmSugerido,
 } from '../../assets/js/domain/stock-cubiertas.js';
 
 const sucursales = [{ id: 1, nombre: 'Montevideo' }, { id: 2, nombre: 'Salto' }];
@@ -358,5 +358,38 @@ describe('parseMmInicial y errorLote', () => {
     assert.equal(errorLote({ code: '23505', message: 'Ya existe una cubierta con la quema L-1' }).quema, 'L-1');
     assert.equal(errorLote({ code: '22023', message: 'Quema repetida en el lote: L-1' }).quema, 'L-1');
     assert.equal(errorLote({ code: '42501', message: 'permission denied' }).quema, null);
+  });
+});
+
+describe('neumáticos sin quema: se identifican por su código', () => {
+  const sinQuema = [{ id: 1, codigo: '8641', marca: 'Michelin', estado: 'almacenado' }, { id: 2, codigo: '950', marca: 'Fate', estado: 'almacenado' }];
+  test('se filtran, se ordenan y se nombran por el código', () => {
+    assert.deepEqual(filtrarCubiertas(sinQuema, { texto: '864' }).map(c => c.id), [1]);
+    assert.deepEqual(ordenarCubiertas(sinQuema).map(c => c.id), [2, 1]);
+    assert.match(etiquetaCubierta(sinQuema[0], []), /^Código 8641 · Michelin/);
+  });
+  test('buscador global: solo el código exacto, y nunca le gana a un número de coche', () => {
+    const coches = [{ id: 9, nombre: 'Coche 950', patente: 'AAA950', numero: '950' }];
+    assert.deepEqual(buscarCubiertas(sinQuema, '86'), []);
+    assert.equal(resolverBusquedaConStock(coches, sinQuema, '8641').accion, 'abrir-stock');
+    const r = resolverBusquedaConStock(coches, sinQuema, '950');
+    assert.equal(r.accion, 'abrir');
+    assert.equal(r.vehiculo.id, 9);
+  });
+});
+
+describe('mmSugerido', () => {
+  const h = [
+    { marca: 'MICHELIN', modelo: 'X Multi Z', profundidad_inicial_mm: '16.5' }, { marca: 'Michelin', modelo: 'X Multi Z', profundidad_inicial_mm: 15 },
+    { marca: 'Fate', modelo: null, profundidad_inicial_mm: 14 },
+  ];
+  test('la última cargada para la misma marca y modelo, sin distinguir mayúsculas ni espacios', () => {
+    assert.equal(mmSugerido(h, 'michelin', 'x multi-z'), 16.5);
+    assert.equal(mmSugerido(h, 'Fate', ''), 14);
+  });
+  test('otro modelo, sin marca o sin historial: sin sugerencia', () => {
+    assert.equal(mmSugerido(h, 'Michelin', ''), null);
+    assert.equal(mmSugerido(h, '', 'X Multi Z'), null);
+    assert.equal(mmSugerido(null, 'Fate', ''), null);
   });
 });

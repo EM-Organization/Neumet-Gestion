@@ -2,8 +2,8 @@
 // (vehiculo_id nulo): quema, marca, modelo, fecha de compra, precio opcional, condición y sucursal. La escritura pasa por
 // las RPC stock_cubierta_* (la autorización real vive en la base). docs/08 apéndice «Stock individual de cubiertas».
 // Tests: tests/unit/stock-cubiertas.test.mjs
-import { claveBusqueda, resolverBusqueda } from './vehiculo-busqueda.js';
-import { normalizarQuema, claveQuema } from './quema.js';
+import { claveBusqueda, resolverBusqueda, esVehiculoExacto } from './vehiculo-busqueda.js';
+import { normalizarQuema, claveQuema, identificacion, codigoSinQuema } from './quema.js';
 
 export const MAX_TXT = 60;
 export const MAX_PRECIO = 9999999999.99;
@@ -161,6 +161,16 @@ export function parseMmInicial(texto) {
   return { ok: true, valor: n };
 }
 
+// Profundidad inicial que se propone para un neumático nuevo: la última cargada para la misma marca y modelo.
+// `historial` llega del más reciente al más antiguo y sin recauchutados (su profundidad depende de la banda). null = sin dato.
+export function mmSugerido(historial, marca, modelo) {
+  const m = claveBusqueda(marca);
+  if (!m) return null;
+  const mod = claveBusqueda(modelo);
+  const igual = (historial || []).find(h => claveBusqueda(h.marca) === m && claveBusqueda(h.modelo) === mod && numOrNull(h.profundidad_inicial_mm) !== null);
+  return igual ? numOrNull(igual.profundidad_inicial_mm) : null;
+}
+
 export const MENSAJE_DOT = 'DOT inválido: deben ser 4 dígitos, semana y año (por ejemplo 0825)';
 export const MENSAJE_DOT_FUTURO = 'El DOT no puede ser posterior a la semana actual';
 
@@ -290,7 +300,7 @@ export function precioPorMm(precio, mm, umbral) {
 export const argsMoverCubierta = (id, sucursalId) => ({ p_id: Number(id), p_sucursal_id: idONull(sucursalId) });
 
 // Filtros de la lista. f: {texto, sucursal ('' todas | 'ninguna' | id), condicion ('' todas | id), cliente ('' | id)}.
-// El texto busca en quema, marca y modelo sin distinguir mayúsculas, tildes ni separadores.
+// El texto busca en quema (o código, si no hay quema), marca y modelo sin distinguir mayúsculas, tildes ni separadores.
 export function filtrarCubiertas(rows, f = {}) {
   const needle = claveBusqueda(f.texto);
   return (rows || []).filter(c => {
@@ -299,17 +309,18 @@ export function filtrarCubiertas(rows, f = {}) {
     if (f.sucursal === 'ninguna' && !vacio(c.sucursal_id)) return false;
     if (f.sucursal && f.sucursal !== 'ninguna' && String(c.sucursal_id ?? '') !== String(f.sucursal)) return false;
     if (needle) {
-      return [c.numero_quema, c.marca, c.modelo].some(t => claveBusqueda(t).includes(needle));
+      return [c.numero_quema, codigoSinQuema(c), c.marca, c.modelo].some(t => claveBusqueda(t).includes(needle));
     }
     return true;
   });
 }
 
-// Orden de la lista: por quema con números naturales (S-2 antes que S-10).
+// Orden de la lista: por quema (o código, si no hay quema) con números naturales (S-2 antes que S-10).
 export function ordenarCubiertas(rows) {
   return (rows || []).slice().sort((a, b) =>
-    String(a.numero_quema ?? '').localeCompare(String(b.numero_quema ?? ''), 'es', { numeric: true, sensitivity: 'base' }) || a.id - b.id);
+    claveOrden(a).localeCompare(claveOrden(b), 'es', { numeric: true, sensitivity: 'base' }) || a.id - b.id);
 }
+const claveOrden = c => String(c.numero_quema || codigoSinQuema(c));
 
 // Orden elegido en Stock sobre la lista ya ordenada por quema. km: id -> número (sin dato, al final).
 export function reordenarCubiertas(rows, orden = '', km = () => null) {
@@ -328,7 +339,7 @@ export function resumenCubiertas(rows) {
 
 // Texto de una cubierta en un selector: «S-001 · Michelin X Multi Z · Nuevo · Montevideo».
 export function etiquetaCubierta(c, sucursales) {
-  return [c.numero_quema || 'Sin quema', [c.marca, c.modelo].filter(Boolean).join(' ') || 'Sin marca',
+  return [identificacion(c), [c.marca, c.modelo].filter(Boolean).join(' ') || 'Sin marca',
     etiquetaCondicion(c.condicion), nombreUbicacion(c.sucursal_id, sucursales)].join(' · ');
 }
 
@@ -361,14 +372,16 @@ export function traducirErrorStock(err) {
 
 // ---- Buscador global: neumáticos en stock por número de quema -----------------------------------------------------
 
-// Cubiertas cuya quema coincide exacta o por prefijo con el texto (igual criterio que las quemas de vehículos).
+// Cubiertas cuya quema coincide exacta o por prefijo con el texto (igual criterio que las quemas de vehículos). Sin quema
+// cuenta el código, solo exacto: por prefijo, un número de coche corto traería decenas de códigos sin relación.
 export function buscarCubiertas(cubiertas, texto) {
   const needle = claveBusqueda(texto);
   if (!needle) return [];
   return (cubiertas || [])
     .map(c => {
       const q = claveBusqueda(c.numero_quema);
-      return { c, p: q && q === needle ? 4 : (q && q.startsWith(needle) ? 3 : 0) };
+      const exacta = (q && q === needle) || (!q && claveBusqueda(codigoSinQuema(c)) === needle);
+      return { c, p: exacta ? 4 : (q && q.startsWith(needle) ? 3 : 0) };
     })
     .filter(x => x.p > 0)
     .sort((a, b) => b.p - a.p || String(a.c.numero_quema).localeCompare(String(b.c.numero_quema), 'es', { numeric: true }))
@@ -384,7 +397,9 @@ export function resolverBusquedaConStock(vehiculos, cubiertas, texto, max = 8) {
   if (base.accion === 'vacio') return { accion: 'vacio', items: [], total: 0, vehiculo: null, cubierta: null };
   const cubs = buscarCubiertas(cubiertas, texto);
   const vItems = base.items.map(vehiculo => ({ tipo: 'vehiculo', vehiculo }));
-  if (!cubs.length) return { ...base, items: vItems, cubierta: null };
+  // Un código igual a un número de coche no le quita la apertura directa al coche.
+  const soloCodigos = cubs.every(c => codigoSinQuema(c));
+  if (!cubs.length || (base.accion === 'abrir' && soloCodigos && esVehiculoExacto(base.vehiculo, texto))) return { ...base, items: vItems, cubierta: null };
   if (base.accion === 'ninguno' && cubs.length === 1) {
     return { accion: 'abrir-stock', items: [{ tipo: 'cubierta', cubierta: cubs[0] }], total: 1, vehiculo: null, cubierta: cubs[0] };
   }

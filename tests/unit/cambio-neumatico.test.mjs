@@ -366,3 +366,12 @@ test('km previos: más de un millón se rechaza como número mal escrito', () =>
   assert.match(validarCambio({ ...base, kmPrevios: '2393517' }).error, /no pueden superar 1\.000\.000/);
 });
 
+
+test('validarCambio: la profundidad inicial del neumático nuevo es opcional, admite coma y se valida', () => {
+  const f = { ...base, origen: 'nuevo', marca: 'Fate', modelo: '' };
+  const r = validarCambio({ ...f, mmIniciales: '15,5' });
+  assert.equal(r.params.p_nuevo.profundidad_inicial_mm, 15.5);
+  assert.match(r.resumen, /15,5 mm iniciales/);
+  assert.equal('profundidad_inicial_mm' in validarCambio(f).params.p_nuevo, false);
+  assert.match(validarCambio({ ...f, mmIniciales: 'x' }).error, /mm iniciales/);
+});

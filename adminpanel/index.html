@@ -465,7 +465,7 @@
           <div class="toolbar">
             <div class="search">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-              <input id="search-stock" type="text" placeholder="Quema, marca o modelo" aria-label="Buscar por quema, marca o modelo" autocomplete="off"/>
+              <input id="search-stock" type="text" placeholder="Quema, código, marca o modelo" aria-label="Buscar por quema, código, marca o modelo" autocomplete="off"/>
             </div>
             <select id="filter-cliente-stock" class="select-filter" aria-label="Filtrar por cliente">
               <option value="">Todos los clientes</option>
@@ -1193,7 +1193,7 @@
         <div id="cambio-origenes" class="cambio-opciones"></div>
         <div id="cambio-cubierta-wrap">
           <div class="field"><label for="cambio-buscar" class="sr-only">Buscar neumático</label>
-            <input id="cambio-buscar" type="search" placeholder="Quema, marca o modelo" autocomplete="off" spellcheck="false"/></div>
+            <input id="cambio-buscar" type="search" placeholder="Quema, código, marca o modelo" autocomplete="off" spellcheck="false"/></div>
           <div id="cambio-lista" class="mont-lista" role="radiogroup" aria-label="Neumáticos del stock"></div>
         </div>
         <div id="cambio-stock-wrap" class="field"><label for="cambio-stock">Stock por cantidad</label>
@@ -1205,6 +1205,9 @@
             <div class="field"><label for="cambio-modelo">Modelo <span class="label-opt">(opcional)</span></label>
               <input id="cambio-modelo" type="text" maxlength="60" data-change="neumatico-cambiar-resumen" autocomplete="off"/></div>
           </div>
+          <div class="field"><label for="cambio-mm">Profundidad inicial en mm <span class="label-opt">(opcional)</span></label>
+            <input id="cambio-mm" type="text" inputmode="decimal" maxlength="5" data-change="neumatico-cambiar-resumen" autocomplete="off"/>
+            <div class="field-hint">La de fábrica. Se completa sola si ya se cargó para esa marca y modelo.</div></div>
         </div>
         <div class="field-row" id="cambio-quema-km-wrap">
           <div class="field"><label for="cambio-quema">Número de quema <span class="label-opt">(opcional)</span></label>
@@ -1299,7 +1302,7 @@
       </div>
       <div id="mont-panel-stock" role="tabpanel" aria-labelledby="mont-tab-stock">
         <div class="field"><label for="mont-buscar" class="sr-only">Buscar neumático</label>
-          <input id="mont-buscar" type="search" placeholder="Quema, marca o modelo" autocomplete="off" spellcheck="false"/></div>
+          <input id="mont-buscar" type="search" placeholder="Quema, código, marca o modelo" autocomplete="off" spellcheck="false"/></div>
         <div id="mont-lista" class="mont-lista" role="radiogroup" aria-label="Neumáticos del stock"></div>
       </div>
       <div id="mont-panel-nuevo" role="tabpanel" aria-labelledby="mont-tab-nuevo">
@@ -1323,9 +1326,14 @@
           <div class="field"><label for="mont-precio">Precio <span class="label-opt">(opcional)</span></label>
             <input id="mont-precio" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" data-change="neumatico-montar-resumen"/></div>
         </div>
-        <div class="field"><label for="mont-vida">Recauchutados previos</label>
-          <input id="mont-vida" type="number" min="0" step="1" value="0" inputmode="numeric" data-change="neumatico-montar-resumen"/>
-          <div class="field-hint">0 si la banda es original.</div></div>
+        <div class="field-row">
+          <div class="field"><label for="mont-vida">Recauchutados previos</label>
+            <input id="mont-vida" type="number" min="0" step="1" value="0" inputmode="numeric" data-change="neumatico-montar-resumen"/>
+            <div class="field-hint">0 si la banda es original.</div></div>
+          <div class="field"><label for="mont-mm">Profundidad inicial en mm <span class="label-opt">(opcional)</span></label>
+            <input id="mont-mm" type="text" inputmode="decimal" maxlength="5" data-change="neumatico-montar-resumen" autocomplete="off"/>
+            <div class="field-hint">De fábrica o de la banda. Se completa sola si ya se cargó para esa marca y modelo.</div></div>
+        </div>
       </div>
       <div class="field"><label for="mont-odo">Odómetro del vehículo <span class="label-opt" id="mont-odo-opt">(opcional)</span></label>
         <input id="mont-odo" type="number" inputmode="numeric" min="0" step="1" data-change="neumatico-montar-resumen"/>
