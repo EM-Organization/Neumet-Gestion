@@ -1,6 +1,6 @@
 # 10 · Tablero del proyecto
 
-> Actualizado: 2026-12-23 (mm iniciales al montar y neumáticos por código, en `dev`; antes: sincronización con el listado de Emenube y distribución `8x2` de nueve coches; antes: ampliación del asistente, issue #169, en `main`, PR 171, migración `20261126110000` aplicada y función desplegada; ola 5 de F8: compra por lote y vida sin tope, migración `20261126100000` aplicada; olas 2 y 3 de F8 en `main`, PR 161 y 162, migraciones `20261126030000` y `20261126040000` aplicadas; ola 4 en `main`, PR 163, migración `20261126050000` aplicada; ola de densidad del panel en `main`, PR 164, sin migración; correcciones de la auditoría UX en `main`, PR 165, sin migración; siguiente en la hoja de ruta: ola 6 de F8; reglas de negocio y decisiones del 25/11, [23](23-reglas-negocio.md)). Fuente de verdad del estado; los PR en GitHub tienen el detalle.
+> Actualizado: 2026-12-23 (mm iniciales al montar y neumáticos por código, en producción, PR 184; antes: sincronización con el listado de Emenube y distribución `8x2` de nueve coches; antes: ampliación del asistente, issue #169, en `main`, PR 171, migración `20261126110000` aplicada y función desplegada; ola 5 de F8: compra por lote y vida sin tope, migración `20261126100000` aplicada; olas 2 y 3 de F8 en `main`, PR 161 y 162, migraciones `20261126030000` y `20261126040000` aplicadas; ola 4 en `main`, PR 163, migración `20261126050000` aplicada; ola de densidad del panel en `main`, PR 164, sin migración; correcciones de la auditoría UX en `main`, PR 165, sin migración; siguiente en la hoja de ruta: ola 6 de F8; reglas de negocio y decisiones del 25/11, [23](23-reglas-negocio.md)). Fuente de verdad del estado; los PR en GitHub tienen el detalle.
 > Flujo (ver `CLAUDE.md`): cambios acumulados en `dev` → revisión con el checklist de [13-checklist-revision-prs.md](13-checklist-revision-prs.md) → PR `dev → main` con CI → migraciones, fusión y despliegue.
 > Procedimientos de operación: [11-runbook-operacion.md](11-runbook-operacion.md). Lo que no pudo verificarse desde el repositorio va marcado **[confirmar]**.
 
@@ -16,8 +16,8 @@
 | CI (`.github/workflows/ci.yml`) | Jobs `secrets`, `static`, `lint`, `build`, `test`, `smoke`, `deno`, `sql` y `e2e` |
 
 ## Hecho
-- **En `dev`, sin desplegar (2026-12-23; respuestas de la gomería):**
-  - «Cambiar neumático» y «Montar» piden la profundidad inicial del neumático nuevo (opcional) y la completan con la última cargada para esa marca y modelo. Migración `20261223000000` **sin aplicar** (docs/08 AN.1): va antes que el front.
+- **En producción (2026-12-23, PR 184; respuestas de la gomería):**
+  - «Cambiar neumático» y «Montar» piden la profundidad inicial del neumático nuevo (opcional) y la completan con la última cargada para esa marca y modelo. Migración `20261223000000`, aplicada (docs/08 AN.1).
   - Un neumático sin quema se muestra y se busca por su código («Código 8641») en Stock, Montar, Cambiar, la ficha del vehículo y el buscador general. En este último solo cuenta el código exacto y no desplaza a un número de coche.
   - Clics: cambiar y montar, sin cambios (un campo opcional más); encontrar un neumático sin quema pasa de imposible a escribir su código y Enter.
 - **Diagnóstico de datos (2026-12-23, solo lectura):**
