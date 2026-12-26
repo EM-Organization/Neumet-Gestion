@@ -23,7 +23,7 @@ export function medSwitchMode(mode){
   document.getElementById('med-tire-detail').style.display      = 'none';
   document.getElementById('med-loading').style.display          = 'none';
   document.getElementById('med-empty-title').textContent        = isVeh?'Elegir un vehículo':'Elegir una sesión';
-  document.getElementById('med-empty-sub').textContent          = isVeh?'Después, elegir un neumático para ver sus mediciones':'Elegir un dispositivo y una sesión para ver el estado del camión';
+  document.getElementById('med-empty-sub').textContent          = isVeh?'Después, elegir un neumático para ver sus mediciones':'Elegir un dispositivo y una sesión para ver el estado del vehículo';
   med.tireData={}; med.selPos=null;
   if(!isVeh) medDeviceLoadDevices();
 }

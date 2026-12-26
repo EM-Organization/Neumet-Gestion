@@ -81,6 +81,29 @@
   --radius:    16px;
   --shadow:    0 1px 4px rgba(56,52,36,0.06), 0 4px 16px rgba(56,52,36,0.06);
   --shadow-lg: 0 4px 20px rgba(56,52,36,0.08), 0 20px 60px rgba(56,52,36,0.10);
+
+  /* Escala de 4 px, radios, controles y superficies. primitives.css es la capa que los aplica. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --control-h: 40px;
+  --icon-btn: 36px;
+  --focus-ring: 0 0 0 3px var(--accent-light);
+  --surface-muted: var(--surface-2);
+  --surface-header: var(--surface-2);
+  --surface-elevated: var(--surface);
+  --backdrop: rgba(56, 52, 36, 0.40);
+  --content-pad-y: 24px;
+  --content-pad-x: 24px;
 }
 
 /* ── Salud de dispositivos y ficha de cliente ── */
@@ -169,7 +192,8 @@
    de ~60 px; sin acción visible la cabecera no ocupa nada. En móvil no cabe junto a las pestañas y vuelve a su línea. */
 @media (min-width: 761px) {
   .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header { position: relative; height: 0; min-height: 0; margin: 0; }
-  .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header > .btn { position: absolute; right: 0; top: -53px; }
+  .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header > .btn,
+  .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header > .page-actions { position: absolute; right: 0; top: -53px; }
   .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .toolbar, .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > #reca-lista { margin-top: 0; }
 }
 @media (max-width: 760px) {

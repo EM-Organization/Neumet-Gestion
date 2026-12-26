@@ -68,7 +68,7 @@ function filaProximo(p, porVeh) {
 function filaCliente(r) {
   return html`<li><button type="button" class="inicio-fila" data-action="abrirFichaCliente" data-args="${JSON.stringify([r.cliente_id])}">
     <span class="inicio-fila-txt"><span class="inicio-fila-nom">${r.nombre}</span>
-      <span class="inicio-fila-causa">${plural(r.n_critico, 'neumático en desgaste límite', 'neumáticos en desgaste límite')} · ${plural(r.n_alertas_sev3, 'alerta de desgaste límite', 'alertas de desgaste límite')}</span></span>
+      <span class="inicio-fila-causa">${plural(r.n_critico, 'neumático en desgaste límite', 'neumáticos en desgaste límite')}</span></span>
     <span class="inicio-fila-ir" aria-hidden="true">›</span></button></li>`;
 }
 
@@ -184,7 +184,7 @@ function bloqueUltimas(ultimas, porVeh) {
     <h3 id="inicio-h-ultimas" class="inicio-h">Últimas mediciones</h3>
     ${ultimas === null ? estadoError('', 'loadInicio')
       : lista.length ? html`<ul class="inicio-lista">${joinHtml(lista.map(v => filaMedida(v, porVeh)))}</ul>
-        <p class="inicio-meta">De cada vehículo, la rueda que más cambió desde la medición anterior. Valores en mm de promedio (informativo).</p>`
+        <p class="inicio-meta">De cada vehículo, la rueda que más cambió. Valores en mm de promedio (informativo).</p>`
       : vacioFiltrado('Sin mediciones registradas')}
   </section>`;
 }

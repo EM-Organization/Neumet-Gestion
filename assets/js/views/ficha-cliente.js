@@ -66,7 +66,7 @@ function renderResumen(r){
     kpi('orange',s.mayorDesgaste,ESTADOS.mayor.texto,s.conDatos?`${s.pctMayorDesgaste}%`:''),
     kpi('red',s.limite,ESTADOS.limite.texto,s.conDatos?`${s.pctLimite}%`:''),
     kpi('gray',s.desconocido,ESTADOS.sinDatos.texto),
-    kpi(s.alertas?'red':'',s.alertas,'Alertas activas',`${r.n_alertas_sev3??0} graves · ${r.n_alertas_sev2??0} medias · ${r.n_alertas_sev1??0} leves`),
+    kpi(s.alertas?'red':'',s.alertas,'Alertas activas',`${r.n_alertas_sev3??0} para cambiar · ${r.n_alertas_sev2??0} para revisar`),
     kpi('', r.ultima_medicion_at?relDate(r.ultima_medicion_at):'—','Última medición')
   ]));
 }

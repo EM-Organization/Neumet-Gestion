@@ -8,7 +8,7 @@ import { html } from './html.js';
 // items: [{ label, action, args?, aria?, peligro? }]. `aria` aclara sobre qué fila actúa el ítem; `peligro` solo atenúa el
 // estilo (el rojo se reserva al hover, como el resto de bajas del panel).
 export function menuMas({ etiqueta, items }) {
-  return html`<span class="menu-mas" data-menu-mas><button type="button" class="btn ghost stk-btn menu-mas-btn" data-menu-mas-btn aria-expanded="false" aria-label="${etiqueta}">Más</button><span class="menu-mas-lista" role="group" aria-label="${etiqueta}" hidden>${items.map(i => html`<button type="button" class="menu-mas-item${i.peligro ? ' menu-mas-del' : ''}" data-action="${i.action}" data-args="${JSON.stringify(i.args || [])}"${i.aria ? html` aria-label="${i.aria}"` : ''}>${i.label}</button>`)}</span></span>`;
+  return html`<span class="menu-mas" data-menu-mas><button type="button" class="btn menu-mas-btn" data-menu-mas-btn aria-expanded="false" aria-label="${etiqueta}">Más</button><span class="menu-mas-lista" role="group" aria-label="${etiqueta}" hidden>${items.map(i => html`<button type="button" class="menu-mas-item${i.peligro ? ' menu-mas-del' : ''}" data-action="${i.action}" data-args="${JSON.stringify(i.args || [])}"${i.aria ? html` aria-label="${i.aria}"` : ''}>${i.label}</button>`)}</span></span>`;
 }
 
 let abierto = null; // { raiz, boton, lista } del único menú abierto

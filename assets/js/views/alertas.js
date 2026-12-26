@@ -88,7 +88,7 @@ function fila(a, mostrarCliente, repetido, delGrupo) {
   // El estado solo se muestra cuando la alerta no está abierta: la abierta es el caso normal y no necesita rótulo.
   const estadoHtml = estado === 'abierta' ? '' : html`<div class="alerta-estado">${chipEstado(estado)}${estado === 'silenciada' ? html`<div class="flota-cliente">Hasta ${fmtFecha(a.silenciada_hasta)}</div>` : ''}</div>`;
   const reconocer = puedeGestionar(a) && estado === 'abierta'
-    ? html`<button type="button" class="btn ghost stk-btn" data-action="alertasReconocer" data-args="${JSON.stringify([a.alerta_id])}">Reconocer</button>`
+    ? html`<button type="button" class="btn" data-action="alertasReconocer" data-args="${JSON.stringify([a.alerta_id])}">Reconocer</button>`
     : '';
   return html`<tr class="${repetido ? 'alert-sigue' : ''}" data-severidad="${a.severidad}" data-tipo="${a.tipo}" data-estado="${estado}" data-vehiculo="${a.vehiculo_id}" data-posicion="${a.posicion ?? ''}">
     <td data-label="Vehículo y posición">${celdaVehiculo(a, cli, repetido, delGrupo)}</td>

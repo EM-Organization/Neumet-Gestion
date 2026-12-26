@@ -53,4 +53,6 @@ export function ordenarEventos(eventos, desc=false){
 }
 
 // Las notas de los eventos las escribe la base y dicen «cubierta»: en pantalla hay un solo nombre.
-export const textoNota = n => String(n ?? '').replace(/\bcubierta del stock\b/g, 'neumático del stock');
+export const textoNota = n => String(n ?? '')
+  .replace(/\bcubiertas\b/gi, m => (m[0] === 'C' ? 'Neumáticos' : 'neumáticos'))
+  .replace(/\bcubierta\b/gi, m => (m[0] === 'C' ? 'Neumático' : 'neumático'));

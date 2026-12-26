@@ -218,7 +218,7 @@ export async function generarReportePDF(){
   </div>
   <div class="report-meta">
     <div><strong>Vehículo:</strong> ${(etiquetaCoche(veh?.nombre)||'—')}</div>
-    <div><strong>Patente:</strong> ${(veh?.patente||'—')}</div>
+    <div><strong>Matrícula:</strong> ${(veh?.patente||'—')}</div>
     <div><strong>Fecha:</strong> ${fmtDate(new Date().toISOString())}</div>
   </div>
 </div>
