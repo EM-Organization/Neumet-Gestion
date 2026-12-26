@@ -180,7 +180,7 @@
             <h2 class="page-title" id="inicio-title">Inicio</h2>
             <div class="page-subtitle" id="inicio-subtitle"></div>
           </div>
-          <button type="button" class="btn ghost" data-action="loadInicio">Actualizar</button>
+          <button type="button" class="btn" data-action="loadInicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
         </div>
         <div id="inicio-contenido" aria-live="polite">
           <div class="loading-state" role="status"><div class="spinner" aria-hidden="true"></div>Cargando…</div>
@@ -210,10 +210,7 @@
             <input id="search-clientes" type="text" placeholder="Buscar cliente…" aria-label="Buscar cliente"/>
           </div>
           <label class="chk-inline"><input type="checkbox" id="chk-clientes-deleted"/> Mostrar eliminados</label>
-          <button class="btn ghost" data-action="loadClients">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            Actualizar
-          </button>
+          <button class="btn" data-action="loadClients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -375,10 +372,7 @@
             <select id="filter-cliente-veh" class="select-filter" aria-label="Filtrar por cliente">
               <option value="">Todos los clientes</option>
             </select>
-            <button class="btn ghost" data-action="loadVehiculos">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-              Actualizar
-            </button>
+            <button class="btn" data-action="loadVehiculos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
           </div>
           <div class="veh-lista-wrap" id="veh-lista-wrap" data-cliente-only style="display:none">
             <div class="veh-contador" id="veh-contador" role="status" aria-live="polite"></div>
@@ -426,7 +420,7 @@
         <div class="page-header">
           <h2 class="page-title">Sucursales</h2>
           <div class="page-actions">
-            <button type="button" class="btn ghost" data-action="sucursalesRecargar">Actualizar</button>
+            <button type="button" class="btn" data-action="sucursalesRecargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
           </div>
         </div>
         <div class="login-error" id="suc-error" role="alert"></div>
@@ -460,10 +454,13 @@
             <div>
               <div class="page-title">Stock</div>
             </div>
-            <button class="btn primary" id="btn-cubierta-nueva" style="display:none" data-action="cubiertaNueva">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-              Agregar neumáticos
-            </button>
+            <div class="page-actions">
+              <button class="btn" id="btn-stock-csv" data-action="cubiertasCsv" aria-label="Exportar todos los neumáticos del cliente (CSV)">Exportar CSV</button>
+              <button class="btn primary" id="btn-cubierta-nueva" style="display:none" data-action="cubiertaNueva">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Agregar neumáticos
+              </button>
+            </div>
           </div>
           <div class="toolbar">
             <div class="search">
@@ -484,11 +481,7 @@
               <option value="marca">Por marca</option>
               <option value="km">Más km primero</option>
             </select>
-            <button class="btn ghost" data-action="loadStock">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-              Actualizar
-            </button>
-            <button class="btn ghost" id="btn-stock-csv" data-action="cubiertasCsv" aria-label="Exportar todos los neumáticos del cliente (CSV)">Exportar CSV</button>
+            <button class="btn" data-action="loadStock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
           </div>
           <p class="stk-resumen" id="stk-resumen" aria-live="polite"></p>
           <div id="stk-lista"></div>
@@ -522,7 +515,7 @@
       <div class="view" id="view-empresa-usuarios">
         <div class="page-header">
           <h2 class="page-title">Usuarios</h2>
-          <div class="page-actions"><button type="button" class="btn ghost" data-action="loadEmpresaUsuarios">Actualizar</button></div>
+          <div class="page-actions"><button type="button" class="btn" data-action="loadEmpresaUsuarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button></div>
         </div>
         <form class="ficha-card" id="emp-user-form" novalidate>
           <div class="ficha-card-title">Nuevo usuario</div>
@@ -554,7 +547,7 @@
       <div class="view" id="view-empresa-umbrales">
         <div class="page-header">
           <h2 class="page-title">Umbrales</h2>
-          <div class="page-actions"><button type="button" class="btn ghost" data-action="loadEmpresaUmbrales">Actualizar</button></div>
+          <div class="page-actions"><button type="button" class="btn" data-action="loadEmpresaUmbrales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button></div>
         </div>
         <form class="ficha-card" id="emp-umb-form" novalidate>
           <div class="ficha-card-title">Umbrales de desgaste</div>
@@ -587,7 +580,7 @@
         <div class="page-header">
           <h2 class="page-title">Dispositivos</h2>
           <div class="page-actions">
-            <button type="button" class="btn ghost" data-action="loadDispositivos">Actualizar</button>
+            <button type="button" class="btn" data-action="loadDispositivos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
             <button type="button" class="btn primary" data-admin-only data-action="openDispositivoModal" data-args='["create"]'>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               Nuevo dispositivo
@@ -799,7 +792,7 @@
           <div>
             <h2 class="page-title">Mediciones a revisar</h2>
           </div>
-          <button type="button" class="btn ghost" data-action="calidad-recargar">Actualizar</button>
+          <button type="button" class="btn" data-action="calidad-recargar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
         </div>
         <div class="toolbar">
           <label class="sr-only" for="cal-filtro">Estado de la medición</label>
@@ -814,7 +807,7 @@
           <div>
             <div class="page-title">Estado de la flota</div>
           </div>
-          <button class="btn ghost" data-action="loadFlota">Actualizar</button>
+          <button class="btn" data-action="loadFlota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
         </div>
         <div class="dash-kpi-row" id="flota-kpis"></div>
         <div class="toolbar">
@@ -895,12 +888,14 @@
             <div class="page-title">Alertas</div>
           </div>
           <div class="ficha-actions">
-            <button type="button" class="btn ghost" data-action="irA" data-args='["calidad"]'>Mediciones a revisar</button>
-            <button class="btn ghost" data-action="loadAlertas">Actualizar</button>
+            <button type="button" class="btn" data-action="irA" data-args='["calidad"]'>Mediciones a revisar</button>
+            <button class="btn" data-action="loadAlertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
           </div>
         </div>
-        <div class="ficha-sub" id="alert-umbral-aviso" hidden>Los umbrales de las alertas se ajustan en Empresa &gt; Umbrales.</div>
-        <div class="ficha-sub" id="alert-ayuda">Desgaste límite: huella mínima bajo el umbral de retiro. Se cierra al superarlo con margen.</div>
+        <div class="alert-hints">
+          <div class="ficha-sub" id="alert-umbral-aviso" hidden>Los umbrales de las alertas se ajustan en Empresa &gt; Umbrales.</div>
+          <div class="ficha-sub" id="alert-ayuda">Desgaste límite: huella bajo el umbral de retiro.</div>
+        </div>
         <div class="alert-chips" id="alert-chips"></div>
         <div class="toolbar">
           <select id="alert-cliente" class="flota-select" data-admin-only aria-label="Cliente"><option value="">Todos los clientes</option></select>
@@ -926,7 +921,7 @@
             <div class="page-title" id="ficha-nombre">Cliente</div>
           </div>
           <div class="ficha-actions">
-            <button type="button" class="btn ghost" data-action="loadFicha">Actualizar</button>
+            <button type="button" class="btn" data-action="loadFicha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
           </div>
         </div>
         <div class="ficha-kpis" id="ficha-kpis"></div>
@@ -981,13 +976,13 @@
         </div>
         <div class="rep-asistente" id="rep-asistente">
           <div class="asis-cabecera">
+            <label class="asis-etiqueta" for="asis-pregunta">Preguntar sobre la flota</label>
             <label class="rep-field asis-cliente" data-admin-only>Cliente
               <select id="rep-cliente" data-change="repClienteChange"></select>
             </label>
-            <button type="button" class="btn ghost" id="asis-memoria">Memoria del asistente</button>
+            <button type="button" class="btn" id="asis-memoria">Memoria del asistente</button>
           </div>
           <form id="asis-form" class="asis-form">
-            <label class="asis-etiqueta" for="asis-pregunta">Preguntar sobre la flota</label>
             <div class="asis-entrada">
               <textarea id="asis-pregunta" rows="2" maxlength="500" placeholder="Por ejemplo: costo por km por marca"></textarea>
               <button type="submit" id="asis-enviar" class="btn primary">Preguntar</button>
@@ -1018,11 +1013,14 @@
         <h3 class="rep-export-titulo">Exportar datos</h3>
         <div class="rep-card">
           <div class="rep-cpk-titulo">Mediciones</div>
-          <div class="rep-filters">
-            <label class="rep-field">Vehículo
-              <input type="search" id="rep-vehiculo-buscar" placeholder="Buscar matrícula o coche" aria-label="Buscar vehículo" autocomplete="off"/>
-              <select id="rep-vehiculo" data-change="repVehiculoChange" aria-label="Vehículo"></select>
-            </label>
+          <div class="rep-filters rep-med-filters">
+            <div class="rep-field rep-field-vehiculo">
+              <label for="rep-vehiculo">Vehículo</label>
+              <div class="rep-vehiculo-controles">
+                <input type="search" id="rep-vehiculo-buscar" placeholder="Buscar matrícula o coche" aria-label="Buscar vehículo" autocomplete="off"/>
+                <select id="rep-vehiculo" data-change="repVehiculoChange" aria-label="Vehículo"></select>
+              </div>
+            </div>
             <label class="rep-field">Desde
               <input type="date" lang="es-UY" id="rep-desde"/>
             </label>

@@ -192,7 +192,8 @@
    de ~60 px; sin acción visible la cabecera no ocupa nada. En móvil no cabe junto a las pestañas y vuelve a su línea. */
 @media (min-width: 761px) {
   .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header { position: relative; height: 0; min-height: 0; margin: 0; }
-  .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header > .btn { position: absolute; right: 0; top: -53px; }
+  .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header > .btn,
+  .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header > .page-actions { position: absolute; right: 0; top: -53px; }
   .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .toolbar, .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > #reca-lista { margin-top: 0; }
 }
 @media (max-width: 760px) {
