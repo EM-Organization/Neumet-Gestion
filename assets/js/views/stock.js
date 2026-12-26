@@ -588,7 +588,7 @@ ACTIONS.cubiertasCsv=async function(){
       return;
     }
     const texto=cubiertasCsv(n.rows,k.rows,c.rows,v.rows,{conCostos:puedeVerCostos(),enReca,sucursales,umbral:umbralDe(cid)});
-    descargarCsv(texto,safeFilename(['neumet-cubiertas',nombreCliente(cid),new Date().toISOString().slice(0,10)],'csv'));
+    descargarCsv(texto,safeFilename(['neumet-neumaticos',nombreCliente(cid),new Date().toISOString().slice(0,10)],'csv'));
     showToast(`CSV exportado (${n.rows.length} filas)`);
   } finally { exportando=false; btn.disabled=false; }
 };
