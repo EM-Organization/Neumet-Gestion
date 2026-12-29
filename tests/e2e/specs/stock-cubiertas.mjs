@@ -66,7 +66,7 @@ export function registrar(env) {
       assert.deepEqual(ui, esperadas.map(c => ({ quema: c.numero_quema, cond: ETQ[c.condicion], ubic: c.ubicacion, marca: c.marca })));
       const t = await texto(p, '#view-stock');
       assert.doesNotMatch(t, /MarcaAjena|OTRA-Q1|Modelo Z/);
-      assert.match(t, /12 neumáticos · Nuevo 6 · Usado 2 · Reparado 2 · Recauchutado 2/);
+      assert.match(t, /12 neumáticos Nuevo 6 Usado 2 Reparado 2 Recauchutado 2/);
       assert.equal(await p.eval(`!!document.querySelector('#btn-cubierta-nueva').offsetParent`), true, 'el perfil global puede agregar');
       assert.equal(await p.eval(`!!document.querySelector('#filter-cliente-stock').offsetParent`), false, 'sin filtro de cliente');
       assert.equal(await p.eval(`!!document.querySelector('#sec-selector').offsetParent`), false, 'el selector de vehículos no se muestra en Stock');

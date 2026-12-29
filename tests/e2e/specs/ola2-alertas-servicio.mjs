@@ -26,7 +26,7 @@ async function abrirDistribucion(p) {
       await p.click('[data-action="vehiculo-cambiar-distribucion"]');
       await p.esperar(`document.querySelector('#modal-veh-dist').classList.contains('show')`, { ms: 500, que: 'diálogo Distribución y servicio' });
       return;
-    } catch { /* ocupado o aún sin pintar: se reintenta */ }
+    } catch { await new Promise(r => setTimeout(r, 100)); /* ocupado o aún sin pintar: sin la espera, los reintentos se agotan antes de que se redibuje */ }
   }
   throw new Error('el diálogo Distribución y servicio no se abrió');
 }
