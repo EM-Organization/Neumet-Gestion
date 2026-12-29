@@ -1,7 +1,7 @@
 // Dominio: calidad de las mediciones (F3, docs/16). Funciones PURAS (sin DOM ni supabase). Tests: tests/unit/calidad.test.mjs
 // Estados de mediciones.calidad: 'valida' | 'sospechosa' | 'invalidada'. Solo las invalidadas se excluyen de tasas,
 // estados y alertas (lo hace la base); las sospechosas siguen contando hasta que una persona decide.
-import { fmtNum, plural, fmtMedida } from './formato.js';
+import { fmtNum, plural, fmtMm } from './formato.js';
 import { validarMotivo as validarMotivoCatalogo, TIPO_MOTIVO, MOTIVO_OTRO } from './motivos.js';
 
 export const OBSERVADAS = ['sospechosa', 'invalidada'];
@@ -51,12 +51,11 @@ export function textoAvisoInicio(n) {
   return k === 1 ? '1 medición requiere revisión' : `${fmtNum(k)} mediciones requieren revisión`;
 }
 
-// «9,5 · 9,0 · 8,8 mm» (interno · centro · externo). Un valor ausente se muestra «—», nunca 0.
-export function valoresTexto(r) {
+// [{zona:'Interno', valor:'9,5 mm'}, ...] (interno, centro, externo). Un valor ausente se muestra «—», nunca 0.
+export function valoresHuellas(r) {
   // Con el nombre de la zona: tres números sueltos no dicen cuál es el borde que hay que mirar.
-  const zonas = ['Interna', 'Centro', 'Externa'];
-  const v = [r.mm1, r.mm2, r.mm3].map((x, i) => `${zonas[i]} ${nulo(x) ? '—' : fmtMedida(x)}`);
-  return `${v.join(' · ')} mm`;
+  const zonas = ['Interno', 'Centro', 'Externo'];
+  return [r.mm1, r.mm2, r.mm3].map((x, i) => ({ zona: zonas[i], valor: fmtMm(x) }));
 }
 
 // Asigna cada medición con observaciones al neumático montado (fila de v_estado_neumaticos) al que pertenece:

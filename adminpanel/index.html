@@ -439,7 +439,7 @@
           <div class="toolbar">
             <div class="search">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-              <input id="search-stock" type="text" placeholder="Quema, código, marca o modelo" aria-label="Buscar por quema, código, marca o modelo" autocomplete="off"/>
+              <input id="search-stock" type="text" placeholder="Quema, marca o modelo" aria-label="Buscar por quema, código, marca o modelo" autocomplete="off"/>
             </div>
             <select id="filter-cliente-stock" class="select-filter" aria-label="Filtrar por cliente">
               <option value="">Todos los clientes</option>
@@ -455,13 +455,15 @@
               <option value="marca">Por marca</option>
               <option value="km">Más km primero</option>
             </select>
+          </div>
+          <div class="stk-barra">
+            <p class="stk-resumen" id="stk-resumen" aria-live="polite"></p>
             <button class="btn ghost" data-action="loadStock">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
               Actualizar
             </button>
             <button class="btn ghost" id="btn-stock-csv" data-action="cubiertasCsv" aria-label="Exportar todos los neumáticos del cliente (CSV)">Exportar CSV</button>
           </div>
-          <p class="stk-resumen" id="stk-resumen" aria-live="polite"></p>
           <div id="stk-lista"></div>
           <button type="button" class="btn ghost ver-mas" id="stk-mas" data-action="stockMas" hidden></button>
 
@@ -471,18 +473,16 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead class="th-natural"><tr>
+                <thead><tr>
                   <th scope="col">Marca</th>
                   <th scope="col">Modelo</th>
                   <th scope="col" id="th-stock-cliente">Cliente</th>
-                  <th scope="col">Precio por unidad</th>
-                  <th scope="col">Fecha de compra</th>
-                  <th scope="col">Asignados</th>
+                  <th scope="col" class="num">Precio por unidad</th>
+                  <th scope="col" class="num">Fecha de compra</th>
+                  <th scope="col" class="num">Asignados</th>
                   <th scope="col">Notas</th>
                 </tr></thead>
-                <tbody id="tbody-stock">
-                  <tr><td colspan="7"><div class="loading-state"><div class="spinner"></div>Cargando…</div></td></tr>
-                </tbody>
+                <tbody id="tbody-stock"></tbody>
               </table>
             </div>
           </div>
@@ -610,7 +610,7 @@
 
       <!-- MEDICIONES -->
       <div class="view" id="view-mediciones">
-        <div class="page-header" style="align-items:center">
+        <div class="page-header">
           <div>
             <div class="page-title">Mediciones</div>
             <div class="page-subtitle">Se toman en el taller con la aplicación móvil.</div>
@@ -623,27 +623,24 @@
         <div class="med-layout">
           <div class="med-top">
             <div class="med-card med-top-left" id="med-panel-vehiculo">
-              <div class="med-card-header">
-                <div><div class="med-card-title">Selección</div><div class="med-card-sub">Cliente y vehículo</div></div>
-              </div>
               <div class="med-select-block">
                 <div class="med-search">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
                   <input id="med-cliente-search" aria-label="Buscar cliente" type="text" placeholder="Buscar cliente…"/>
                 </div>
-                <select id="med-cliente-select" aria-label="Cliente"><option value="">— Seleccionar cliente —</option></select>
-                <select id="med-vehiculo-select" aria-label="Vehículo" disabled><option value="">— Seleccionar vehículo —</option></select>
+                <select id="med-cliente-select" aria-label="Cliente"><option value="">Elegir cliente</option></select>
+                <select id="med-vehiculo-select" aria-label="Vehículo" disabled><option value="">Elegir vehículo</option></select>
               </div>
             </div>
 
             <div class="med-card med-top-left" id="med-panel-dispositivo" style="display:none">
               <div class="med-card-header">
-                <div><div class="med-card-title">Dispositivo</div><div class="med-card-sub">Elegir un medidor</div></div>
+                <div><div class="med-card-title">Dispositivo</div></div>
               </div>
               <div style="padding:10px 14px 6px">
                 <div class="med-search">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-                  <input id="med-device-search" aria-label="Buscar dispositivo" type="text" placeholder="Buscar MAC o nombre…"/>
+                  <input id="med-device-search" aria-label="Buscar dispositivo" type="text" placeholder="Nombre, MAC o cliente"/>
                 </div>
               </div>
               <div class="device-list" id="med-device-list">
@@ -653,33 +650,27 @@
 
             <div class="med-card med-top-right" id="med-counters-card" style="display:none">
               <div class="tire-counters" style="border-top:none">
-                <div class="tire-counter"><div class="tire-counter-n" id="med-ok" style="color:#1a7f37">0</div><div class="tire-counter-l">Buen estado o poco desgaste</div></div>
-                <div class="tire-counter"><div class="tire-counter-n" id="med-warn" style="color:#b25000">0</div><div class="tire-counter-l">Mayor desgaste</div></div>
-                <div class="tire-counter"><div class="tire-counter-n" id="med-crit" style="color:#c0392b">0</div><div class="tire-counter-l">Desgaste límite</div></div>
+                <div class="tire-counter"><div class="tire-counter-n" id="med-ok">0</div><div class="tire-counter-l">Buen estado o poco desgaste</div></div>
+                <div class="tire-counter"><div class="tire-counter-n" id="med-warn">0</div><div class="tire-counter-l">Mayor desgaste</div></div>
+                <div class="tire-counter"><div class="tire-counter-n" id="med-crit">0</div><div class="tire-counter-l">Desgaste límite</div></div>
               </div>
               <div class="tire-legend" style="border-top:1px solid var(--border)">
-                <div class="tire-leg-item"><div class="tire-leg-dot" style="background:#34c759"></div>≥ 8 mm Buen estado</div>
-                <div class="tire-leg-item"><div class="tire-leg-dot" style="background:#9aca8a"></div>5 – 8 mm Poco desgaste</div>
-                <div class="tire-leg-item"><div class="tire-leg-dot" style="background:#ff9500"></div>3 – 5 mm Mayor desgaste</div>
-                <div class="tire-leg-item"><div class="tire-leg-dot" style="background:#ff3b30"></div>&lt; 3 mm Desgaste límite</div>
-                <div class="tire-leg-item"><div class="tire-leg-dot" style="background:#48484a"></div>Sin datos</div>
-                <div style="font-size:var(--t-nota);color:var(--text-secondary);padding:4px 0">El estado se decide por la huella mínima de las tres. El promedio es solo informativo.</div>
+                <div class="tire-leg-item"><strong>✓ Buen estado</strong> 8 mm o más</div>
+                <div class="tire-leg-item"><strong>▲ Poco desgaste</strong> de 5 a 8 mm</div>
+                <div class="tire-leg-item"><strong>◆ Mayor desgaste</strong> de 3 a 5 mm</div>
+                <div class="tire-leg-item"><strong>× Desgaste límite</strong> menos de 3 mm</div>
+                <div class="tire-leg-item"><strong>Sin datos</strong> borde punteado</div>
+                <div class="tire-leg-item">El estado se decide por la huella mínima de las tres.</div>
               </div>
-              <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px">
-                <button id="med-export-btn" data-action="exportMedicionesCSV" class="btn-secondary" style="flex:1;font-size:var(--t-texto);gap:6px">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  CSV
-                </button>
-                <button id="med-report-btn" data-action="generarReportePDF" class="btn-secondary" style="flex:1;font-size:var(--t-texto);gap:6px">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                  Reporte imprimible
-                </button>
+              <div class="med-acciones">
+                <button id="med-export-btn" data-action="exportMedicionesCSV" class="btn">Exportar CSV</button>
+                <button id="med-report-btn" data-action="generarReportePDF" class="btn">Reporte imprimible</button>
               </div>
             </div>
 
             <div class="med-card med-top-right" id="med-sessions-card" style="display:none;flex-direction:column">
               <div class="med-card-header">
-                <div><div class="med-card-title">Sesiones de medición</div><div class="med-card-sub" id="med-sessions-sub">Elegir una sesión para ver el estado del camión</div></div>
+                <div><div class="med-card-title">Sesiones de medición</div><div class="med-card-sub" id="med-sessions-sub">Elegir un dispositivo</div></div>
               </div>
               <div class="session-list" id="med-sessions-list">
                 <div class="med-empty" style="padding:32px">
@@ -698,7 +689,6 @@
           <div class="med-bottom">
             <div class="med-card" id="med-detail-card">
               <div class="med-empty" id="med-empty">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8l4 4-4 4"/></svg>
                 <div style="font-weight:400;color:var(--text-secondary);margin-bottom:4px" id="med-empty-title">Elegir un vehículo</div>
                 <div style="font-size:var(--t-texto)" id="med-empty-sub">Después, elegir un neumático para ver sus mediciones</div>
               </div>
@@ -726,7 +716,7 @@
                   <div class="hist-table-wrap" style="flex:1;min-width:280px">
                     <div class="hist-section-lbl">Historial de mediciones</div>
                     <table class="hist-table">
-                      <thead><tr><th scope="col">Fecha</th><th scope="col">Interno</th><th scope="col">Centro</th><th scope="col">Externo</th><th scope="col">Prom.</th></tr></thead>
+                      <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Interno</th><th scope="col" class="num">Centro</th><th scope="col" class="num">Externo</th><th scope="col" class="num">Mínima</th></tr></thead>
                       <tbody id="med-hist-body"></tbody>
                     </table>
                   </div>
@@ -735,9 +725,9 @@
                     <svg id="med-chart-svg" width="100%" height="130"></svg>
                   </div>
                 </div>
-                <!-- ANÁLISIS PREDICTIVO -->
+                <!-- PROYECCIÓN -->
                 <div class="analysis-block" id="med-analysis-block" style="display:none">
-                  <div class="analysis-title">Análisis predictivo</div>
+                  <div class="analysis-title">Proyección</div>
                   <div class="analysis-cards" id="med-analysis-cards"></div>
                 </div>
               </div>
@@ -1222,18 +1212,19 @@
       <div class="modal-sub" id="corr-sub"></div>
     </div>
     <div class="modal-body">
+      <div class="lote-grid">
       <div class="field"><label for="corr-mm1">Interno (mm)</label>
         <input id="corr-mm1" type="text" inputmode="decimal" autocomplete="off"/></div>
       <div class="field"><label for="corr-mm2">Centro (mm)</label>
         <input id="corr-mm2" type="text" inputmode="decimal" autocomplete="off"/></div>
       <div class="field"><label for="corr-mm3">Externo (mm)</label>
-        <input id="corr-mm3" type="text" inputmode="decimal" autocomplete="off"/>
-        <div class="field-hint">Entre 0 y 30 mm, con un decimal como máximo.</div></div>
-      <div class="field"><label for="corr-motivo">Motivo <span class="label-opt">(obligatorio)</span></label>
+        <input id="corr-mm3" type="text" inputmode="decimal" autocomplete="off"/></div>
+      </div>
+      <div class="field-hint corr-ayuda">Entre 0 y 30 mm, con un decimal como máximo.</div>
+      <div class="field"><label for="corr-motivo">Motivo</label>
         <select id="corr-motivo" data-change="calidad-corregir-motivo"></select></div>
-      <div class="field" id="corr-motivo-texto-wrap"><label for="corr-motivo-texto">Texto del motivo</label>
-        <input id="corr-motivo-texto" type="text" maxlength="300" autocomplete="off"/>
-        <div class="field-hint">Con «otro», describir el motivo (máx. 300 caracteres).</div></div>
+      <div class="field" id="corr-motivo-texto-wrap"><label for="corr-motivo-texto">Descripción del motivo</label>
+        <input id="corr-motivo-texto" type="text" maxlength="300" autocomplete="off"/></div>
       <div id="corr-error" class="cambio-error" role="alert"></div>
     </div>
     <div class="modal-footer">
@@ -1336,12 +1327,12 @@
     <div class="modal-body">
       <div class="field"><label for="cal-motivo">Motivo</label>
         <input id="cal-motivo" type="text" maxlength="300" autocomplete="off"/>
-        <div class="field-hint">Obligatorio. Queda registrado. La medición se conserva y deja de contar en estados, tasas y alertas.</div></div>
+        <div class="field-hint">La medición se conserva y deja de contar en estados, tasas y alertas.</div></div>
       <div id="cal-error" class="cambio-error" role="alert"></div>
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="calidad-cerrar">Cancelar</button>
-      <button class="btn primary" id="cal-confirmar" data-action="calidad-confirmar">Invalidar</button>
+      <button class="btn primary" id="cal-confirmar" data-action="calidad-confirmar">Invalidar medición</button>
     </div>
   </div>
 </div>
@@ -1400,7 +1391,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="costoCerrar">Cancelar</button>
-      <button class="btn primary" id="costo-guardar" data-action="costoGuardar">Guardar</button>
+      <button class="btn primary" id="costo-guardar" data-action="costoGuardar">Registrar costo</button>
     </div>
   </div>
 </div>
@@ -1496,7 +1487,7 @@
         <select id="reca-dictamen" data-change="recaDictamenCambio"><option value="apto">Apto</option><option value="no">No apto</option></select></div>
       <div class="field" id="reca-g-motivo"><label for="reca-motivo">Motivo</label><input type="text" id="reca-motivo" maxlength="300" autocomplete="off"/></div>
       <div id="reca-g-banda">
-        <div class="field-row">
+        <div class="lote-grid">
           <div class="field"><label for="reca-profundidad">Profundidad inicial (mm)</label><input type="number" id="reca-profundidad" min="0" max="30" step="0.1" inputmode="decimal"/></div>
           <div class="field"><label for="reca-banda-marca">Marca de la banda <span class="label-opt">(opcional)</span></label><input type="text" id="reca-banda-marca" maxlength="60" autocomplete="off"/></div>
           <div class="field"><label for="reca-banda-modelo">Modelo de la banda <span class="label-opt">(opcional)</span></label><input type="text" id="reca-banda-modelo" maxlength="60" autocomplete="off"/></div>
@@ -1524,35 +1515,28 @@
       <div class="modal-title" id="cubierta-title">Editar neumático</div>
     </div>
     <div class="modal-body">
-      <div class="field-row">
+      <div class="lote-grid">
         <div class="field"><label for="cb-quema">Número de quema</label>
           <input type="text" id="cb-quema" maxlength="40" autocomplete="off" disabled/>
           <div class="field-hint" id="cb-quema-hint">La quema identifica al neumático y no se edita.</div></div>
         <div class="field"><label for="cb-marca">Marca</label><input type="text" id="cb-marca" maxlength="60" placeholder="Michelin" autocomplete="off"/></div>
-      </div>
-      <div class="field-row">
         <div class="field"><label for="cb-modelo">Modelo <span class="label-opt">(opcional)</span></label><input type="text" id="cb-modelo" maxlength="60" placeholder="X Multi Z" autocomplete="off"/></div>
         <div class="field"><label for="cb-medida">Medida <span class="label-opt">(opcional)</span></label><input type="text" id="cb-medida" maxlength="30" placeholder="295/80 R22.5" autocomplete="off"/></div>
         <div class="field"><label for="cb-dot">DOT <span class="label-opt">(opcional)</span></label><input type="text" id="cb-dot" maxlength="4" inputmode="numeric" placeholder="0825" autocomplete="off"/>
           <div class="field-hint">Semana y año, 4 dígitos.</div></div>
-      </div>
-      <div class="field-row">
         <div class="field"><label for="cb-mm">Profundidad inicial (mm) <span class="label-opt">(opcional)</span></label><input type="number" id="cb-mm" min="0.1" max="30" step="0.1" inputmode="decimal" placeholder="16"/></div>
         <div class="field"><label for="cb-fecha">Fecha de compra <span class="label-opt">(opcional)</span></label><input type="date" id="cb-fecha"/></div>
-        <div class="field" id="cb-precio-wrap"><label for="cb-precio">Precio <span class="label-opt">(opcional)</span></label><input type="number" id="cb-precio" min="0" step="0.01" inputmode="decimal" placeholder="0.00"/></div>
-      </div>
-      <div class="field-row">
+        <div class="field" id="cb-precio-wrap"><label for="cb-precio">Precio <span class="label-opt">(opcional)</span></label><input type="number" id="cb-precio" min="0" step="0.01" inputmode="decimal" placeholder="0,00"/></div>
+        <div class="field" id="cb-condicion-wrap"><label for="cb-condicion">Condición</label><select id="cb-condicion"></select></div>
         <div class="field"><label for="cb-proveedor">Proveedor <span class="label-opt">(opcional)</span></label><input type="text" id="cb-proveedor" maxlength="80" autocomplete="off"/></div>
         <div class="field"><label for="cb-factura">Factura <span class="label-opt">(opcional)</span></label><input type="text" id="cb-factura" maxlength="60" autocomplete="off"/></div>
         <div class="field"><label for="cb-soporte">Soporte <span class="label-opt">(opcional)</span></label><input type="text" id="cb-soporte" maxlength="200" autocomplete="off"/></div>
       </div>
-      <div class="field" id="cb-condicion-wrap"><label for="cb-condicion">Condición</label><select id="cb-condicion"></select>
-        <div class="field-hint">Solo se cambia a Reparado o Recauchutado.</div></div>
       <div id="cb-error" class="cambio-error" role="alert"></div>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" data-action="cubiertaCerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="cb-guardar">Guardar</button>
+      <button type="submit" class="btn primary" id="cb-guardar">Guardar cambios</button>
     </div>
   </form>
 </div>
@@ -1567,27 +1551,26 @@
       <div class="lote-grid">
         <div class="field" id="lt-cliente-wrap"><label for="lt-cliente">Cliente</label>
           <select id="lt-cliente" data-change="loteCliente"></select></div>
-        <div class="field"><label for="lt-marca">Marca *</label><input type="text" id="lt-marca" maxlength="60" placeholder="Michelin" autocomplete="off"/></div>
+        <div class="field"><label for="lt-marca">Marca</label><input type="text" id="lt-marca" maxlength="60" placeholder="Michelin" autocomplete="off"/></div>
         <div class="field"><label for="lt-modelo">Modelo <span class="label-opt">(opcional)</span></label><input type="text" id="lt-modelo" maxlength="60" placeholder="X Multi Z" autocomplete="off"/></div>
         <div class="field"><label for="lt-medida">Medida <span class="label-opt">(opcional)</span></label><input type="text" id="lt-medida" maxlength="30" placeholder="295/80 R22.5" autocomplete="off"/></div>
-        <div class="field"><label for="lt-mm">Profundidad inicial (mm) *</label><input type="number" id="lt-mm" min="0.1" max="30" step="0.1" inputmode="decimal" placeholder="16"/></div>
+        <div class="field"><label for="lt-mm">Profundidad inicial (mm)</label><input type="number" id="lt-mm" min="0.1" max="30" step="0.1" inputmode="decimal" placeholder="16"/></div>
         <div class="field"><label for="lt-fecha">Fecha de compra <span class="label-opt">(opcional)</span></label><input type="date" id="lt-fecha"/></div>
-        <div class="field" id="lt-precio-wrap"><label for="lt-precio">Precio por neumático <span class="label-opt">(opcional)</span></label><input type="number" id="lt-precio" min="0" step="0.01" inputmode="decimal" placeholder="0.00"/></div>
+        <div class="field" id="lt-precio-wrap"><label for="lt-precio">Precio por neumático <span class="label-opt">(opcional)</span></label><input type="number" id="lt-precio" min="0" step="0.01" inputmode="decimal" placeholder="0,00"/></div>
         <div class="field"><label for="lt-proveedor">Proveedor <span class="label-opt">(opcional)</span></label><input type="text" id="lt-proveedor" maxlength="80" autocomplete="off"/></div>
         <div class="field"><label for="lt-factura">Factura <span class="label-opt">(opcional)</span></label><input type="text" id="lt-factura" maxlength="60" autocomplete="off"/></div>
         <div class="field"><label for="lt-soporte">Soporte <span class="label-opt">(opcional)</span></label><input type="text" id="lt-soporte" maxlength="200" autocomplete="off"/></div>
-        <div class="field"><label for="lt-sucursal">Sucursal</label><select id="lt-sucursal"></select></div>
+        <div class="field"><label for="lt-sucursal">Sucursal <span class="label-opt">(opcional)</span></label><select id="lt-sucursal"></select></div>
       </div>
-      <div class="lote-cab" aria-hidden="true"><span></span><span>Número de quema *</span><span>DOT</span><span></span></div>
+      <div class="lote-cab" aria-hidden="true"><span></span><span>Número de quema</span><span>DOT <span class="label-opt">(opcional)</span></span><span></span></div>
       <div id="lote-filas" class="lote-filas"></div>
       <div class="lote-acciones">
-        <button type="button" class="btn ghost" data-action="loteAgregarFila">Agregar fila</button>
-        <span class="field-hint">DOT: semana y año, 4 dígitos (0825). Enter pasa de la quema al DOT y del DOT a un neumático nuevo.</span>
+        <button type="button" class="btn ghost" data-action="loteAgregarFila">Agregar otro neumático</button>
+        <span class="field-hint">DOT: semana y año, 4 dígitos. Enter pasa al campo siguiente y agrega neumáticos.</span>
       </div>
-      <div id="lote-error" class="cambio-error" role="alert"></div>
     </div>
+    <div id="lote-error" class="cambio-error" role="alert"></div>
     <div class="modal-footer">
-      <span class="field-hint lote-ayuda">* Obligatorio</span>
       <button type="button" class="btn ghost" data-action="loteCerrar">Cancelar</button>
       <button type="submit" class="btn primary" id="lt-guardar" disabled>Guardar</button>
     </div>
@@ -1632,7 +1615,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="cubiertaMoverCerrar">Cancelar</button>
-      <button class="btn primary" id="cbm-guardar" data-action="cubiertaMoverGuardar">Guardar</button>
+      <button class="btn primary" id="cbm-guardar" data-action="cubiertaMoverGuardar">Cambiar sucursal</button>
     </div>
   </div>
 </div>

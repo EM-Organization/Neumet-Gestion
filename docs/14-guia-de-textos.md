@@ -17,6 +17,12 @@ Reglas para todo texto visible: títulos, botones, estados vacíos, placeholders
 9. Fechas siempre `dd/mm/aaaa` (con hora, `dd/mm/aaaa, hh:mm`), con `fmtFecha` y `fmtFechaHora` de `domain/formato.js`.
 10. Los comentarios del código explican el porqué, no narran lo obvio; sin tono informal.
 
+Formularios y diálogos:
+
+- Obligatoriedad: solo se marca «(opcional)» en la etiqueta; sin asteriscos ni «(obligatorio)».
+- Botones con verbo y objeto («Registrar costo», «Guardar cambios»), no «Guardar», «Aceptar» o «Enviar» a secas.
+- Un error se muestra una vez: si el diálogo queda abierto, va dentro del diálogo y no se repite en un aviso.
+
 ## 2. Ejemplos antes y después
 
 | Antes | Después |

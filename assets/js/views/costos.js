@@ -58,14 +58,14 @@ registerActions({
       if (error) {
         const m = traducirErrorCosto(error);
         if (m === ERROR_GENERICO_COSTO) console.error(error); // los rechazos de negocio (permiso, datos) no son fallos
-        err(m); showToast(m, true);
+        err(m);
         return;
       }
       const alGuardar = ctx.alGuardar;
       ACTIONS.costoCerrar();
       showToast('Costo registrado');
       if (alGuardar) await alGuardar();
-    } finally { btn.disabled = false; btn.textContent = 'Guardar'; }
+    } finally { btn.disabled = false; btn.textContent = 'Registrar costo'; }
   },
 });
 

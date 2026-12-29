@@ -54,7 +54,7 @@ window.recauchutadoFlow = async function(w, d, sleep, fail, log, cliMode, secuse
   await irA(); // Recauchutado queda abierto para lo que sigue
   // Sin jerga de «vida» (docs/14 §5): banda original / recauchutado nº N, para todos los roles que ven la lista.
   var tl = $('#reca-lista').textContent;
-  if(/\bVida\b|\bvida \d/i.test(tl) || tl.indexOf('Banda original') === -1 || tl.indexOf('Recauchutado nº 1') === -1) fail('reca('+rol+'): banda/vida en la lista: ' + tl);
+  if(/\bVida\b|\bvida \d/i.test(tl) || tl.indexOf('Sin recauchutar') === -1 || tl.indexOf('Recauchutado 1') === -1) fail('reca('+rol+'): banda/vida en la lista: ' + tl);
   if(rol === 'cliente'){
     var textosAcc = all('#reca-lista [data-action="recaAbrir"]').map(function(b){ return b.textContent.trim(); });
     if(textosAcc.indexOf('Aceptar recauchutado') === -1 || textosAcc.indexOf('Rechazar recauchutado') === -1) fail('reca(cliente): textos de las acciones: ' + textosAcc.join('|'));

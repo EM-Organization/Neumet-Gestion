@@ -8,23 +8,15 @@ import { isClienteMode, currentClienteId, currentClienteNombre } from '../core/a
 import { contextoListo, filtrarConsulta } from '../core/seccional.js';
 import { registerView } from '../core/nav.js';
 import { ACTIONS } from '../core/actions.js';
-import { UMBRALES, wearStatus, huellaMinima, analyzeTire, clasificarDesgaste, MEDICIONES_ZONAS } from '../domain/desgaste.js';
+import { UMBRALES, huellaMinima, analyzeTire, clasificarDesgaste, MEDICIONES_ZONAS } from '../domain/desgaste.js';
 import { med } from './mediciones-state.js';
-import { fmtNum, fmtMm, fmtMedida } from '../domain/formato.js';
-import { ESTADOS, BUENO_O_POCO } from '../domain/estado-desgaste.js';
-import { mLast, mTireColor, medDrawTruck, medUpdateCounters } from './mediciones-camion.js';
+import { fmtNum, fmtMm, fmtMedida, fmtFecha, plural } from '../domain/formato.js';
+import { BANDERA_IRREGULAR } from '../domain/estado-desgaste.js';
+import { mLast, mTireColor, colorDeHuella, medDrawTruck, medUpdateCounters } from './mediciones-camion.js';
 import { medSwitchMode, initDispositivoMode } from './mediciones-dispositivo.js';
 import './report.js';
 import { etiquetaCoche } from '../domain/coche.js';
-
-const COLOR_STATUS = {
-  nuevo: '#1a7f37', poco_desgaste: '#1a7f37', mayor_desgaste: '#b25000', desgaste_limite: '#c0392b'
-};
-const FONDO_STATUS = {
-  nuevo: '#34c759', poco_desgaste: '#34c759', mayor_desgaste: '#ff9500', desgaste_limite: '#ff3b30'
-};
-const colorDeStatus = st => COLOR_STATUS[st] || 'var(--text-tertiary)';
-const fondoDeStatus = st => FONDO_STATUS[st] || 'rgba(0,0,0,0.15)';
+import { nombrePosicion } from '../domain/posicion.js';
 
 // Umbral de desgaste desparejo del cliente del vehículo elegido: cada cliente fija el suyo. Si no se pudo leer
 // (sin fila visible o error), queda null y el dominio usa el de la base.
@@ -60,7 +52,7 @@ function mRenderAnalysis(pos){
     items.push(html`
       <div class="analysis-card ${cls}">
         <div class="ac-label">Tasa de desgaste</div>
-        <div class="ac-value ${cls}">${rate} mm/sem</div>
+        <div class="ac-value ${cls}">${rate} mm por semana</div>
         <div class="ac-sub">Basado en ${a.days} días de historial</div>
       </div>`);
   }
@@ -69,14 +61,14 @@ function mRenderAnalysis(pos){
   if(a.daysUntilLimit != null){
     const weeks = Math.round(a.daysUntilLimit / 7);
     let cls, txt;
-    if(a.daysUntilLimit < 30)       { cls='crit'; txt=`~${a.daysUntilLimit} días`; }
-    else if(a.daysUntilLimit < 90)  { cls='warn'; txt=`~${weeks} semanas`; }
-    else                             { cls='ok';   txt=`~${Math.round(a.daysUntilLimit/30)} meses`; }
+    if(a.daysUntilLimit < 30)       { cls='crit'; txt=`${plural(a.daysUntilLimit,'día')} aprox.`; }
+    else if(a.daysUntilLimit < 90)  { cls='warn'; txt=`${plural(weeks,'semana')} aprox.`; }
+    else                             { cls='ok';   txt=`${plural(Math.round(a.daysUntilLimit/30),'mes','meses')} aprox.`; }
     items.push(html`
       <div class="analysis-card ${cls}">
         <div class="ac-label">Vida útil estimada</div>
         <div class="ac-value ${cls}">${txt}</div>
-        <div class="ac-sub">Hasta llegar a 3mm al ritmo actual</div>
+        <div class="ac-sub">Hasta llegar a 3 mm al ritmo actual</div>
       </div>`);
   }
 
@@ -94,7 +86,7 @@ function mRenderAnalysis(pos){
   if(tipoDesgaste === 'irregular' && a.unevenWear != null){
     items.push(html`
       <div class="analysis-card warn">
-        <div class="ac-label">Desgaste desparejo</div>
+        <div class="ac-label">${BANDERA_IRREGULAR.texto}</div>
         <div class="ac-value warn">${fmtNum(a.unevenWear,1)} mm</div>
         <div class="ac-sub">${a.unevenSide ? `Mayor desgaste en el lado ${a.unevenSide}. Revisar alineación o presión.` : 'Diferencia entre huellas. Revisar alineación o presión.'}</div>
       </div>`);
@@ -108,11 +100,8 @@ function mRenderAnalysis(pos){
 export async function medInit(){
   const sel=document.getElementById('med-cliente-select');
   // Panel selector de cliente: ocultar en modo cliente y auto-seleccionar
-  document.getElementById('med-panel-vehiculo').querySelector('.field')?.closest
-  const clientePanel=document.getElementById('med-cliente-select').closest('.field');
-  if(clientePanel) clientePanel.style.display=isClienteMode()?'none':'';
-  document.getElementById('med-cliente-search')?.closest('.field') &&
-    (document.getElementById('med-cliente-search').closest('.field').style.display=isClienteMode()?'none':'');
+  sel.style.display=isClienteMode()?'none':'';
+  document.getElementById('med-cliente-search').closest('.med-search').style.display=isClienteMode()?'none':'';
 
   if(isClienteMode()){
     // En modo cliente: cargar vehículos directamente sin seleccionar cliente
@@ -123,12 +112,12 @@ export async function medInit(){
       .eq('cliente_id',currentClienteId).eq('activo',true)).order('nombre');
     med.vehs=data||[];
     const vs=document.getElementById('med-vehiculo-select');
-    setHtml(vs, joinHtml([html`<option value="">— Seleccionar vehículo —</option>`, med.vehs.map(v=>html`<option value="${v.id}">${etiquetaCoche(v.nombre)}${v.patente?' · '+v.patente:''} (${v.tipo_ruedas} ruedas)</option>`)]));
+    setHtml(vs, joinHtml([html`<option value="">Elegir vehículo</option>`, med.vehs.map(v=>html`<option value="${v.id}">${etiquetaCoche(v.nombre)}${v.patente?' · '+v.patente:''} (${v.tipo_ruedas} ruedas)</option>`)]));
     vs.disabled=false;
   } else {
     const {data}=await db.from('clientes').select('id,nombre').order('nombre');
-    setHtml(sel, joinHtml([html`<option value="">— Seleccionar cliente —</option>`, (data||[]).map(c=>html`<option value="${c.id}">${c.nombre}</option>`)]));
-    setHtml(document.getElementById('med-vehiculo-select'), html`<option value="">— Seleccionar vehículo —</option>`);
+    setHtml(sel, joinHtml([html`<option value="">Elegir cliente</option>`, (data||[]).map(c=>html`<option value="${c.id}">${c.nombre}</option>`)]));
+    setHtml(document.getElementById('med-vehiculo-select'), html`<option value="">Elegir vehículo</option>`);
     document.getElementById('med-vehiculo-select').disabled=true;
   }
   document.getElementById('med-truck-card').style.display='none';
@@ -159,10 +148,10 @@ export function init(){
     document.getElementById('med-counters-card').style.display='none';
     document.getElementById('med-empty').style.display='flex';
     document.getElementById('med-tire-detail').style.display='none';
-    if(!cid){ setHtml(vs, html`<option value="">— Seleccionar vehículo —</option>`); vs.disabled=true; return; }
+    if(!cid){ setHtml(vs, html`<option value="">Elegir vehículo</option>`); vs.disabled=true; return; }
     const {data}=await db.from('vehiculos').select('id,nombre,patente,tipo_ruedas').eq('cliente_id',cid).eq('activo',true).order('nombre');
     med.vehs=data||[];
-    setHtml(vs, joinHtml([html`<option value="">— Seleccionar vehículo —</option>`, med.vehs.map(v=>html`<option value="${v.id}">${etiquetaCoche(v.nombre)}${v.patente?' · '+v.patente:''} (${v.tipo_ruedas} ruedas)</option>`)]));
+    setHtml(vs, joinHtml([html`<option value="">Elegir vehículo</option>`, med.vehs.map(v=>html`<option value="${v.id}">${etiquetaCoche(v.nombre)}${v.patente?' · '+v.patente:''} (${v.tipo_ruedas} ruedas)</option>`)]));
     vs.disabled=false;
   });
 
@@ -208,45 +197,39 @@ export function medSelectTire(pos){
 
   document.getElementById('med-pos-badge').textContent=`P${pos}`;
   const lr=hist[hist.length-1];
-  document.getElementById('med-tire-title').textContent=lr&&lr.idneumatico?`Neumático ID ${lr.idneumatico}`:`Posición ${pos}`;
-  document.getElementById('med-tire-sub').textContent=a!=null?`Promedio actual: ${fmtMm(a)}`:'Sin mediciones recientes';
+  document.getElementById('med-tire-title').textContent=nombrePosicion(pos,parseInt(med.tipoRuedas));
+  document.getElementById('med-tire-sub').textContent=lr&&lr.idneumatico?`Neumático ${lr.idneumatico}`:lr?'':'Sin mediciones recientes';
 
   const statusEl=document.getElementById('med-tire-status');
-  const statusMap={ok:{cls:'ok',txt:BUENO_O_POCO},warn:{cls:'warn',txt:ESTADOS.mayor.texto},crit:{cls:'crit',txt:ESTADOS.limite.texto},neutral:{cls:'',txt:ESTADOS.sinDatos.texto}};
-  const s=statusMap[col.status]||statusMap.neutral;
-  statusEl.className=`tire-status ${s.cls}`;
-  statusEl.textContent=s.txt+(a!=null?` · ${fmtNum(a,1)} mm`:'');
+  statusEl.className=`tire-status ${col.clase}`;
+  setHtml(statusEl, html`${col.simbolo?html`<span aria-hidden="true">${col.simbolo}</span> `:''}${col.texto}${a!=null?html` <strong>${fmtMm(a)}</strong>`:''}`);
 
   // mm values
   const mm=['mm1','mm2','mm3'];
   mm.forEach((m,i)=>{
     const val=lr&&lr[m]!=null?parseFloat(lr[m]):null;
     const pct=val!=null?Math.min(100,(val/12)*100):0;
-    const st=wearStatus(val);
-    const c=colorDeStatus(st);
-    const bc=fondoDeStatus(st);
-    document.getElementById(`med-${m}`).textContent=val!=null?fmtNum(val,1)+' mm':'—';
-    document.getElementById(`med-${m}`).style.color=c;
+    const c=colorDeHuella(val);
+    document.getElementById(`med-${m}`).textContent=fmtMm(val);
+    document.getElementById(`med-${m}`).style.color=c.text;
     document.getElementById(`med-bar${i+1}`).style.width=pct+'%';
-    document.getElementById(`med-bar${i+1}`).style.background=bc;
+    document.getElementById(`med-bar${i+1}`).style.background=c.stroke;
   });
 
   // History table
   const tbody=document.getElementById('med-hist-body');
   if(!hist.length){
-    setHtml(tbody, html`<tr><td colspan="6" style="color:var(--text-tertiary);text-align:center;padding:16px;font-size:var(--t-texto)">Sin registros</td></tr>`);
+    setHtml(tbody, html`<tr><td colspan="5" class="hist-vacio">Sin mediciones registradas</td></tr>`);
   } else {
-    setHtml(tbody, joinHtml(hist.slice().reverse().map((r,i)=>{
+    setHtml(tbody, joinHtml(hist.slice().reverse().map(r=>{
       const pa=huellaMinima(r); // RN-01: el color de la fila sale de la huella mínima
-      const rc=pa==null?'var(--text-tertiary)':colorDeStatus(wearStatus(pa));
-      const fecha=r.created_at?new Date(r.created_at).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit',year:'2-digit'}):'—';
-      const badge=i===0?html`<span style="background:var(--accent-light);color:var(--accent);border-radius:4px;padding:1px 5px;font-size:var(--t-nota);margin-left:4px">Actual</span>`:'';
+      const c=colorDeHuella(pa);
       return html`<tr>
-        <td style="color:var(--text-secondary)">${fecha}${badge}</td>
-        <td style="color:var(--text-secondary)">${fmtMedida(r.mm1)}</td>
-        <td style="color:var(--text-secondary)">${fmtMedida(r.mm2)}</td>
-        <td style="color:var(--text-secondary)">${fmtMedida(r.mm3)}</td>
-        <td style="color:${rc};font-weight:400">${fmtNum(pa,1)}</td>
+        <td>${fmtFecha(r.created_at)}</td>
+        <td class="num">${fmtMedida(r.mm1)}</td>
+        <td class="num">${fmtMedida(r.mm2)}</td>
+        <td class="num">${fmtMedida(r.mm3)}</td>
+        <td class="num" style="color:${c.text}">${c.simbolo?`${c.simbolo} `:''}${fmtMedida(pa)}</td>
       </tr>`;
     })));
   }
@@ -261,11 +244,12 @@ function medDrawChart(hist){
   lienzo.setAttribute('width','100%'); lienzo.replaceChildren();
   const W=lienzo.clientWidth||400;
   // Serie del gráfico: la HUELLA MÍNIMA (RN-01). El promedio no se dibuja aquí.
-  const minimos=hist.map(r=>huellaMinima(r)).filter(x=>x!=null);
+  const puntos=hist.map(r=>({v:huellaMinima(r),fecha:r.created_at})).filter(p=>p.v!=null);
+  const minimos=puntos.map(p=>p.v);
   if(minimos.length<2){
-    const t=svgEl('text',{x:W/2,y:55,'text-anchor':'middle','font-size':'13','font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary}); t.textContent='Insuficientes datos para el gráfico'; lienzo.appendChild(t); return;
+    const t=svgEl('text',{x:W/2,y:55,'text-anchor':'middle','font-size':'13','font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary}); t.textContent='Faltan mediciones para el gráfico'; lienzo.appendChild(t); return;
   }
-  const H=120,pL=32,pR=48,pT=10,pB=24,cW=W-pL-pR,cH=H-pT-pB;
+  const H=120,pL=32,pR=64,pT=10,pB=24,cW=W-pL-pR,cH=H-pT-pB;
   const minV=Math.max(0,Math.min(...minimos)-2), maxV=Math.min(12,Math.max(...minimos)+2);
   const xS=i=>pL+(i/(minimos.length-1))*cW, yS=v=>pT+cH-((v-minV)/(maxV-minV))*cH;
 
@@ -287,16 +271,13 @@ function medDrawChart(hist){
   });
 
   // Threshold lines
-  [[UMBRALES.BAJO_MM,'#34c759'],[UMBRALES.CRITICO_MM,'#ff9500'],[UMBRALES.RETIRO_MM,'#ff3b30']].forEach(([v,c])=>{
+  [UMBRALES.BAJO_MM,UMBRALES.CRITICO_MM,UMBRALES.RETIRO_MM].forEach(v=>{
     if(v<minV||v>maxV) return;
+    const c=colorDeHuella(v).stroke;
     lienzo.appendChild(svgEl('line',{x1:pL,y1:yS(v),x2:pL+cW,y2:yS(v),stroke:c,'stroke-width':'0.8','stroke-dasharray':'4 3',opacity:'0.5'}));
   });
 
-  // Area fill
-  const lastCol=colorDeStatus(wearStatus(minimos[minimos.length-1]));
-  const aPath=`M${xS(0)},${yS(minimos[0])}`+minimos.slice(1).map((v,i)=>`L${xS(i+1)},${yS(v)}`).join('')+`L${xS(minimos.length-1)},${pT+cH}L${pL},${pT+cH}Z`;
-  lienzo.appendChild(svgEl('path',{d:aPath,fill:lastCol+'14',stroke:'none'}));
-
+  const lastCol=colorDeHuella(minimos[minimos.length-1]).stroke;
   // Line
   const lPath=`M${xS(0)},${yS(minimos[0])}`+minimos.slice(1).map((v,i)=>`L${xS(i+1)},${yS(v)}`).join('');
   lienzo.appendChild(svgEl('path',{d:lPath,fill:'none',stroke:lastCol,'stroke-width':'2','stroke-linejoin':'round','stroke-linecap':'round'}));
@@ -304,13 +285,13 @@ function medDrawChart(hist){
   // Dots
   minimos.forEach((v,i)=>{
     const x2=xS(i), y2=yS(v), isLast=i===minimos.length-1;
-    const dc=colorDeStatus(wearStatus(v));
+    const dc=colorDeHuella(v).stroke;
     lienzo.appendChild(svgEl('circle',{cx:x2,cy:y2,r:isLast?4:2.5,fill:isLast?dc:'#fff',stroke:dc,'stroke-width':isLast?0:1.5}));
-    if(isLast){ const vl=svgEl('text',{x:x2+6,y:Math.max(y2-4,11),'font-size':'13','font-family':"'IBM Plex Sans',sans-serif",'font-weight':'400',fill:dc}); vl.textContent=v.toFixed(1)+'mm'; lienzo.appendChild(vl); }
-    // X axis date labels (every 2nd)
-    if(i%2===0||isLast){
-      const xl=svgEl('text',{x:x2,y:pT+cH+14,'text-anchor':'middle','font-size':'13','font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary});
-      xl.textContent=isLast?'Hoy':`-${minimos.length-1-i}`;
+    if(isLast){ const vl=svgEl('text',{x:x2+6,y:Math.max(y2-4,11),'font-size':'13','font-family':"'IBM Plex Sans',sans-serif",'font-weight':'400',fill:dc}); vl.textContent=fmtMm(v); lienzo.appendChild(vl); }
+    // Fechas: la primera, la del medio y la última, para que no se pisen.
+    if(i===0||isLast||(minimos.length>4&&i===Math.floor((minimos.length-1)/2))){
+      const xl=svgEl('text',{x:x2,y:pT+cH+18,'text-anchor':i===0?'start':'middle','font-size':'13','font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary});
+      xl.textContent=fmtFecha(puntos[i].fecha);
       lienzo.appendChild(xl);
     }
   });

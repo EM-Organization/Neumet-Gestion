@@ -197,7 +197,11 @@
       if(!rueda) fail('mediciones: diagrama sin ruedas');
       else { rueda.dispatchEvent(new w.MouseEvent('click',{bubbles:true})); await sleep(900);
         if(!d.querySelector('#med-chart-svg text')) fail('mediciones: el gráfico del neumático no se dibujó');
-        else log.push('mediciones: grafico del neumatico ok'); }
+        else log.push('mediciones: grafico del neumatico ok');
+        // Los contadores daban siempre 0: se comparan con las ruedas con medida del diagrama.
+        var conMedida=Array.prototype.filter.call(d.querySelectorAll('#med-truck-svg g'),function(g){ return g.querySelectorAll('text').length>1; }).length;
+        var suma=['#med-ok','#med-warn','#med-crit'].reduce(function(a,s){ return a+Number($(s).textContent); },0);
+        if(!conMedida || suma!==conMedida) fail('mediciones: los contadores suman '+suma+' y hay '+conMedida+' ruedas medidas'); }
     } else log.push('mediciones: sin vehiculos para el grafico');
     var dm=d.querySelector('[data-mode="device"],[data-mode="dispositivo"]');
     if(dm){ dm.click(); await sleep(600); } else log.push('sin tab modo dispositivo');

@@ -18,7 +18,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   if($('#stk-lista').innerHTML.indexOf('<Multi>') !== -1) fail('stock: HTML sin escapar en el modelo');
   if(!/X <Multi> Z/.test($('#stk-lista').textContent)) fail('stock: no muestra el modelo con signos');
   if(!/Sin sucursal/.test($('#stk-lista').textContent) || !/Montevideo/.test($('#stk-lista').textContent)) fail('stock: ubicaciones');
-  if(!/^\d+ neumáticos · /.test($('#stk-resumen').textContent)) fail('stock: resumen: ' + $('#stk-resumen').textContent);
+  if(!/^\d+ neumáticos Nuevo \d+ /.test($('#stk-resumen').textContent)) fail('stock: resumen: ' + $('#stk-resumen').textContent);
   // Rendimiento: km totales por cubierta («aprox.» y nota si no son confiables; «Sin dato» sin lectura) y CPK solo con permiso de costos.
   var rendDe = function(q){ var f = filas().filter(function(x){ return x.querySelector('.stk-quema').firstChild.textContent.trim() === q; })[0]; return f ? f.querySelector('.stk-rend') : null; };
   var rd1 = rendDe('S-001'), rd2 = rendDe('S-002'), rd3 = rendDe('S-010');
@@ -111,6 +111,11 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
     medidas.push(anchos[wi] + ':' + Math.round(maxFila));
     // Las acciones de cada fila van en una sola línea: sus botones comparten la misma altura de arriba. No se mide la altura de
     // la fila porque ahora muestra también la medida, el DOT y el precio por mm (F8 ola 5).
+    // A 1280 px (ancho de uso real) las acciones comparten línea con los datos: la lista no gasta un renglón por fila.
+    if(anchos[wi] === 1280) all('#stk-lista .stk-fila').forEach(function(f){
+      var ac = f.querySelector('.stk-acc').getBoundingClientRect(), qu = f.querySelector('.stk-quema').getBoundingClientRect();
+      if(ac.top > qu.bottom) fail('stock(1280px): las acciones bajan a otro renglón');
+    });
     if(anchos[wi] >= 940) all('#stk-lista .stk-fila').forEach(function(f){
       var bs = Array.prototype.slice.call(f.querySelectorAll('.stk-acc > button, .stk-acc > .menu-mas'));
       if(bs.some(function(b){ return Math.abs(b.getBoundingClientRect().top - bs[0].getBoundingClientRect().top) > 2; })) fail('stock(' + anchos[wi] + 'px): las acciones se apilan');
@@ -213,7 +218,7 @@ window.stockFlow = async function(w, d, sleep, fail, log, cliMode, secUser){
   fila31.querySelector('[data-action="recaEnviar"]').click(); await sleep(600);
   if(!$('#modal-reca').classList.contains('show') || $('#reca-cubierta').value !== '31') fail('stock: «Enviar a recauchutar» no abrió el modal con la cubierta elegida: ' + $('#reca-cubierta').value);
   if(!visible($('#reca-cubierta-buscar'))) fail('stock: falta el buscador de cubiertas en el modal');
-  if(!/S-001 · Michelin X <Multi> Z/.test($('#reca-cubierta-lista').textContent)) fail('stock: el buscador no muestra la cubierta elegida: ' + $('#reca-cubierta-lista').textContent);
+  if(!/S-001\s+Michelin X <Multi> Z\s+Nuevo/.test($('#reca-cubierta-lista').textContent)) fail('stock: el buscador no muestra la cubierta elegida: ' + $('#reca-cubierta-lista').textContent);
   // El radio debe quedar a la izquierda con su tamaño natural, no ocupando todo el ancho de la fila.
   var radio31 = $('#reca-cubierta-lista .reca-cubierta-fila input[value="31"]');
   var rect31 = radio31.getBoundingClientRect();
