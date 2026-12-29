@@ -58,7 +58,7 @@ async function cargarCliente(){
 const kpi=(cls,n,lbl,sub)=>html`<div class="ficha-kpi ${cls}"><div class="ficha-kpi-n">${n}</div><div class="ficha-kpi-l">${lbl}</div>${sub?html`<div class="ficha-kpi-s">${sub}</div>`:''}</div>`;
 
 // Solo las severidades que tienen alertas: «2 graves, 1 media».
-const textoAlertas=r=>[[r.n_alertas_sev3,'grave'],[r.n_alertas_sev2,'media'],[r.n_alertas_sev1,'leve']].filter(([n])=>n>0).map(([n,t])=>plural(n,t)).join(', ');
+const textoAlertas=r=>[[r.n_alertas_sev3,'para cambiar'],[r.n_alertas_sev2,'para revisar']].filter(([n])=>n>0).map(([n,t])=>`${n} ${t}`).join(', ');
 
 function renderResumen(r){
   const el=document.getElementById('ficha-kpis');

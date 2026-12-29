@@ -375,7 +375,8 @@
   .toggle-thumb { position:absolute; top:3px; left:3px; width:16px; height:16px; background:white; border-radius:50%; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,0.2); pointer-events:none; }
   .toggle-switch input:checked ~ .toggle-thumb { transform:translateX(18px); }
 
-  @media(max-width:880px){
+  /* Hasta 1024 px el menú va en el botón: con la barra lateral fija, las tablas no caben. */
+  @media(max-width:1024px){
     .app { grid-template-columns:1fr; }
     .sidebar { position:fixed; left:-250px; top:0; height:100vh; z-index:50; width:230px; transition:left .25s cubic-bezier(.4,0,.2,1); display:flex; }
     .sidebar.open { left:0; box-shadow:4px 0 24px rgba(0,0,0,0.12); }
@@ -538,7 +539,8 @@
 @media (max-width:640px) {
   .page-header { flex-direction:column; align-items:stretch; gap:12px; }
   .page-header > .btn, .page-header .ficha-actions { align-self:flex-start; }
-  .btn, .nav-item, .alert-chip, .salud-chip, .icon-btn.con-texto { min-height:44px; }
+  .btn, .nav-item, .alert-chip, .salud-chip, .icon-btn, .menu-mas-btn { min-height:44px; }
+  .icon-btn:not(.con-texto) { width:44px; height:44px; }
   /* Enlaces de acción de Inicio («Revisar», «Ver alertas abiertas»): con padding vertical sin cambiar el aspecto de escritorio. */
   .inicio-enlace, .inicio-linea .inicio-enlace, .inicio-aviso .inicio-enlace { min-height:44px; display:inline-flex; align-items:center; padding-top:0; padding-bottom:0; }
   .toolbar { flex-wrap:wrap; }
@@ -1221,3 +1223,15 @@ th.num, td.num, .ciclo-tabla th.num, .ciclo-tabla td.num, .sec-tabla th.num { te
 @media (max-width: 900px) { #view-ficha .ficha-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #view-clientes .table-wrap, #view-dispositivos .table-wrap { position: relative; } /* contiene al rótulo oculto «Acciones»: sin esto ensancha la página en el móvil */
 #sec-lista, #sec-vehiculos, #sec-dispositivos, #sec-usuarios { overflow-x: auto; }
+
+/* ── Alturas y encuadre comunes ── */
+/* Botones, buscadores y selectores de una misma fila miden lo mismo; los botones de fila de tabla (.stk-btn, td) siguen compactos. */
+.page-header .btn, .toolbar .btn, .stk-barra .btn, .modal-footer .btn, .rep-actions .btn,
+.toolbar .search input, .toolbar select, .flota-select, .select-filter { min-height: var(--control-h); }
+.page-header .btn svg, .toolbar .btn svg, .stk-barra .btn svg { width: 16px; height: 16px; flex: none; }
+.page-actions .btn { white-space: nowrap; }
+.inicio-cols { align-items: stretch; }
+.inicio-cols > .inicio-card { height: 100%; box-sizing: border-box; }
+.login-brand { flex-direction: column; gap: var(--space-4); align-items: center; }
+.topbar-start { display: flex; align-items: center; gap: 8px; }
+.col-id { width: 60px; }
