@@ -1,6 +1,6 @@
 # 10 · Tablero del proyecto
 
-> Actualizado: 2026-12-23 (mm iniciales al montar y neumáticos por código, en producción, PR 184; antes: sincronización con el listado de Emenube y distribución `8x2` de nueve coches; antes: ampliación del asistente, issue #169, en `main`, PR 171, migración `20261126110000` aplicada y función desplegada; ola 5 de F8: compra por lote y vida sin tope, migración `20261126100000` aplicada; olas 2 y 3 de F8 en `main`, PR 161 y 162, migraciones `20261126030000` y `20261126040000` aplicadas; ola 4 en `main`, PR 163, migración `20261126050000` aplicada; ola de densidad del panel en `main`, PR 164, sin migración; correcciones de la auditoría UX en `main`, PR 165, sin migración; siguiente en la hoja de ruta: ola 6 de F8; reglas de negocio y decisiones del 25/11, [23](23-reglas-negocio.md)). Fuente de verdad del estado; los PR en GitHub tienen el detalle.
+> Actualizado: 2026-12-29 (repaso de toda la interfaz con la skill `unslop-ui`, en `dev`; antes: mm iniciales al montar y neumáticos por código, en producción, PR 184; antes: sincronización con el listado de Emenube y distribución `8x2` de nueve coches; antes: ampliación del asistente, issue #169, en `main`, PR 171, migración `20261126110000` aplicada y función desplegada; ola 5 de F8: compra por lote y vida sin tope, migración `20261126100000` aplicada; olas 2 y 3 de F8 en `main`, PR 161 y 162, migraciones `20261126030000` y `20261126040000` aplicadas; ola 4 en `main`, PR 163, migración `20261126050000` aplicada; ola de densidad del panel en `main`, PR 164, sin migración; correcciones de la auditoría UX en `main`, PR 165, sin migración; siguiente en la hoja de ruta: ola 6 de F8; reglas de negocio y decisiones del 25/11, [23](23-reglas-negocio.md)). Fuente de verdad del estado; los PR en GitHub tienen el detalle.
 > Flujo (ver `CLAUDE.md`): cambios acumulados en `dev` → revisión con el checklist de [13-checklist-revision-prs.md](13-checklist-revision-prs.md) → PR `dev → main` con CI → migraciones, fusión y despliegue.
 > Procedimientos de operación: [11-runbook-operacion.md](11-runbook-operacion.md). Lo que no pudo verificarse desde el repositorio va marcado **[confirmar]**.
 
@@ -16,6 +16,12 @@
 | CI (`.github/workflows/ci.yml`) | Jobs `secrets`, `static`, `lint`, `build`, `test`, `smoke`, `deno`, `sql` y `e2e` |
 
 ## Hecho
+- **En `dev` (2026-12-29, solo front, sin migración): repaso de toda la interfaz con la skill `unslop-ui`** (regla en `CLAUDE.md`; copia fija en `.claude/skills/unslop-ui/`).
+  - Aplicado: IBM Plex Sans en lugar de Inter; un solo formato de fecha (`dd/mm/aaaa`); encabezados sin mayúsculas forzadas; un botón lleno por vista y botones con verbo y objeto; filas enteras que abren su detalle; sin franjas, degradados, iniciales de colores ni datos encadenados con «·»; filtros que se conservan al recargar; buscador general en un lugar fijo; landing sin emojis ni antetítulos.
+  - Errores corregidos de paso: contadores de Mediciones siempre en 0; «Corregir» del detalle sin efecto si no se había abierto la lista; «Promedio» que mostraba la huella mínima; «Hoy» en mediciones de otra fecha; curva de Balance con valores inexistentes; «mediciónes».
+  - Se dejó a propósito: colores de marca y de estado, chips del diagrama, franjas de la escala de Umbrales, contador de Dispositivos.
+  - No revisado: impresión real de los reportes, envío del formulario de contacto, dispositivos reales y estados de error a la vista.
+  - Clics desde el detalle abierto: cambiar 4, montar 4, retirar 3 y rotar 7, sin cambios; Mediciones pide dos controles menos a la empresa.
 - **En producción (2026-12-23, PR 184; respuestas de la gomería):**
   - «Cambiar neumático» y «Montar» piden la profundidad inicial del neumático nuevo (opcional) y la completan con la última cargada para esa marca y modelo. Migración `20261223000000`, aplicada (docs/08 AN.1).
   - Un neumático sin quema se muestra y se busca por su código («Código 8641») en Stock, Montar, Cambiar, la ficha del vehículo y el buscador general. En este último solo cuenta el código exacto y no desplaza a un número de coche.
@@ -203,6 +209,12 @@
 | Ola 7 de F8: reportes de período | Incluida en el #169, en producción (migración `20261126110000`, apéndice AI): precio de referencia, `reporte_periodo`, rendimiento de descartadas, reportes mensual y trimestral. CA-22, CA-23, CA-24 y CA-27 |
 | Huecos de la hoja de ruta (decisión del PM) | Sin ola en el anexo: CA-01, CA-08, CA-11, CA-13, P0-2 (auxilio) y P0-3 (huella mínima, ya en `main`). Sin ola asignada, a planificar tras la ola 7 |
 | Destino «reparación» del neumático retirado | F1 y F5 cubren «almacenar» y el flujo de recauchutado; **[confirmar]** que «reparación» devuelve la cubierta al stock como «Reparado» |
+
+### Decisiones pendientes del repaso de interfaz (2026-12-29)
+- Landing: «0 errores», «85 %», «100 %» y el titular «sin errores, rápido y fácil» no tienen fuente: respaldar o quitar.
+- Moneda: el precio de compra se muestra como «$» sin decir cuál; el costo de los eventos sale sin moneda; al registrar un costo la moneda es texto libre.
+- «Retirar» no ofrece «Recauchutado» como destino y «Cambiar» sí.
+- Quitar información: cuatro cifras e ID de Clientes, fecha de hoy en Inicio, contadores en cero de Flota; bajar a cinco columnas Stock (6), Neumáticos montados (7) y Uso (9).
 
 ### Decisiones del 2026-11-25
 Cierran las preguntas P-01 a P-12 de la especificación de reglas de negocio; el detalle y las reglas afectadas están en [23](23-reglas-negocio.md) §4. Resumen: una direccional que llega a 8 mm pasa a «Pasar a tracción o eje loco» (P-01); la dirección tiene dos niveles amarillos, «Pasar atrás» a 8 mm o menos y «Pasar atrás ya» bajo 6 mm, y el rojo queda solo para el retiro general bajo 3 mm (P-02); swap a los 20.000 km de tramo, solo en vida 0 (P-03); la regla de km por mm queda apagada hasta configurar un valor (P-04); los camiones usan las distribuciones existentes y se agrega `vehiculos.servicio` (P-05); motivos de movimiento y de baja con «Otro» que exige texto (P-06); la cuarta renovación advierte y pide confirmación, sin bloquear (P-07); el porcentaje de renovación es un indicador del reporte trimestral (P-08); el ahorro usa el precio de referencia del cliente (P-09); el DOT tiene 4 dígitos, formato WWYY (P-10); la caída brusca se mide entre dos mediciones válidas consecutivas (P-11); la numeración es la del diagrama actual, con direccionales 1 a 4 en 8x2 (P-12). Moneda USD por defecto para clientes nuevos y Agencia Central; los datos ya cargados no se convierten. Fuera de alcance: RN-21, la integración con Smartway y RN-32.
