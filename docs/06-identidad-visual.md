@@ -85,7 +85,7 @@ Todos en `assets/brand/` (ver su `README.md` para el catálogo completo).
 
 La identidad **no define tipografía de UI**: el PDF usa Open Sans solo en las etiquetas de la lámina de paleta (valor por defecto de Canva) y la exploración de la pág. 4 es del *wordmark*.
 
-Resuelto el 2026-11-28: el panel usa solo **Inter** (licencia OFL), con tres tamaños y dos grosores. La regla y su prueba están en [14](14-guia-de-textos.md), sección 6. La landing pública conserva sus propias fuentes. Sigue pendiente autoalojar la fuente: hoy se carga desde Google Fonts (privacidad, CSP más estricta, rendimiento; ver `02-auditoria-seguridad.md` §6).
+Resuelto el 2026-11-28 y revisado el 2026-12-29: el panel, sus informes y la landing usan solo **IBM Plex Sans** (licencia OFL), con dos grosores; el panel, además, con tres tamaños. Reemplazó a Inter por la skill `unslop-ui` (punto 13). La regla y su prueba están en [14](14-guia-de-textos.md), sección 6. Sigue pendiente autoalojar la fuente: hoy se carga desde Google Fonts (privacidad, CSP más estricta, rendimiento; ver `02-auditoria-seguridad.md` §6).
 
 ## 5. Tokens de diseño propuestos
 
@@ -178,7 +178,7 @@ La duplicación de tokens (landing y panel definen sus propias variables) debe e
 | B3 | ✅ Sustituir el logo `WhatsApp…jpeg` por `logo-horizontal-*.svg`/isotipo; añadir favicon, `apple-touch-icon`, `theme-color`, `og:image` | B0 |
 | B4 | 🟡 Reemplazar hex hardcodeados del panel (`assets/js/`) y `index.html` por `var(--…)` (landing y `styles.css` hechos; panel migrado a `core/brand.js`) | B2 |
 | B5 | Plantilla de email de `contacto` con nueva paleta + logo (los clientes de correo no soportan `var()` ni SVG: usar PNG alojado y colores inline) | B0 |
-| B6 | Autoalojar Inter; retirar Google Fonts | — |
+| B6 | Autoalojar IBM Plex Sans; retirar Google Fonts | — |
 | B7 | Verificación de contraste automatizada (axe/Lighthouse) y revisión visual por vista | B2–B4 |
 | B8 | ✅ parcial (jpeg borrados; `app-demo.mp4` pendiente) Retirar del repo `assets/img/WhatsApp Image…` y `app-demo.mp4` si ya no se usan | B3 |
 

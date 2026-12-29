@@ -72,7 +72,7 @@
 
   /* Tipografía (docs/14, sección 6): una familia, tres tamaños y dos grosores (400 y 700).
      tests/unit/tipografia.test.mjs falla con cualquier otro valor. */
-  --font:     'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font:     'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --t-titulo: 20px;  /* títulos y cifras destacadas */
   --t-texto:  16px;  /* texto, tablas, botones y formularios */
   --t-nota:   13px;  /* etiquetas, chips y notas */
@@ -84,8 +84,7 @@
 }
 
 /* ── Salud de dispositivos y ficha de cliente ── */
-.badge.gray { background: rgba(56,52,36,0.07); color: var(--text-secondary); }
-.select-filter { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 7px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; cursor: pointer; }
+.select-filter { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; cursor: pointer; }
 .salud-muted { color: var(--text-tertiary); font-size: var(--t-nota); }
 .salud-mac { font-size: var(--t-texto); font-weight: 400; color: var(--text-primary); }
 .salud-fecha { font-size: var(--t-nota); }
@@ -129,14 +128,14 @@
 .sec-alta input { flex: 1; min-width: 200px; }
 .sec-user-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; align-items: end; }
 .sec-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-texto); margin-bottom: 12px; }
-.sec-tabla th { text-align: left; font-size: var(--t-nota); text-transform: uppercase; color: var(--text-tertiary); padding: 6px 8px; }
+.sec-tabla th { text-align: left; font-size: var(--t-nota); color: var(--text-tertiary); padding: 6px 8px; }
 .sec-tabla td { padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: middle; }
 .sec-tabla input[type="text"] { width: 100%; max-width: 260px; }
 .sec-acciones { display: flex; gap: 6px; flex-wrap: wrap; }
-.sec-sub { font-size: var(--t-nota); font-weight: 700; color: var(--text-secondary); margin: 14px 0 6px; text-transform: uppercase; }
+.sec-sub { font-size: var(--t-nota); font-weight: 700; color: var(--text-secondary); margin: 16px 0 8px; }
 /* Campos de texto del ABM de sucursales: mismo aspecto que los selects del panel */
-.sec-alta input, .sec-tabla input[type="text"], .sec-user-form input { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 8px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; }
-.sec-alta input:focus, .sec-tabla input[type="text"]:focus, .sec-user-form input:focus { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); }
+.sec-alta input, .sec-tabla input[type="text"], .sec-user-form input, .lote-fila input { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; }
+.sec-alta input:focus, .sec-tabla input[type="text"]:focus, .sec-user-form input:focus, .lote-fila input:focus { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); }
 
 /* ── Stock de cubiertas individuales ── */
 .stk-resumen { color: var(--text-secondary); font-size: var(--t-texto); margin: 0 0 12px; min-height: 1em; }
@@ -156,11 +155,8 @@
 .stk-btn { padding: 4px 10px; font-size: var(--t-texto); }
 .stk-subtitulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 10px; }
 .stk-subtitulo h3 { margin: 0; font-size: var(--t-texto); font-weight: 700; color: var(--text-secondary); }
-/* Condición: color apagado y siempre con texto */
-.badge.cond-nuevo { background: var(--success-bg); color: var(--success); }
-.badge.cond-usado { background: rgba(56,52,36,0.07); color: var(--text-secondary); }
-.badge.cond-reparado { background: var(--accent-light); color: var(--accent-dark); border: 1px solid var(--accent-border); }
-.badge.cond-recauchutado { background: var(--surface-secondary); color: var(--accent-dark); border: 1px solid var(--border-strong); }
+/* Condición: la dice el texto. Un solo tono neutro; el color queda para el estado de desgaste. */
+.badge.cond-nuevo, .badge.cond-usado, .badge.cond-reparado, .badge.cond-recauchutado { background: rgba(56,52,36,0.07); color: var(--text-secondary); }
 .cambio-retorno { display: none; }
 /* Neumáticos: el título de cada pestaña ya está en la ruta de la barra y en la propia pestaña (docs/14 §1 regla 3);
    queda solo para lectores de pantalla y el botón primario conserva su lugar. */

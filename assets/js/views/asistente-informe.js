@@ -7,7 +7,7 @@ import { pintarBloques } from './asistente-bloques.js';
 import { printDoc } from './report.js';
 
 // Constante propia (sin datos): va sin escapar.
-const ESTILO = `body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;color:#1d1d1f;max-width:780px;margin:24px auto;padding:0 16px;line-height:1.45}
+const ESTILO = `body{font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;color:#1d1d1f;max-width:780px;margin:24px auto;padding:0 16px;line-height:1.45}
 h1{font-size:20px;margin:0 0 4px}h3{font-size:20px;margin:20px 0 6px}h4{font-size:16px;margin:0 0 6px}
 section{margin:16px 0}svg{break-inside:avoid}table{width:100%;border-collapse:collapse;font-size:16px}
 th,td{border-bottom:1px solid #d2d2d7;padding:5px 6px;text-align:left}tr{break-inside:avoid}

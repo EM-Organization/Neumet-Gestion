@@ -60,7 +60,7 @@ export function renderBalanceChart(balanceClients,gastos){
   const maxInc=Math.max(...incomes);
   if(maxInc===0&&expTotal===0){
     const t=ns('text',{x:W/2,y:H/2,'text-anchor':'middle','font-size':'16',
-      'font-family':"'Inter',sans-serif",fill:BRAND.textSecondary});
+      'font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary});
     t.textContent='Cargar precios de clientes y gastos para ver la evolución';
     svgEl.appendChild(t); return;
   }
@@ -120,7 +120,7 @@ export function renderBalanceChart(balanceClients,gastos){
     svgEl.appendChild(ns('line',{x1:pL,y1:y,x2:pL+cW,y2:y,
       stroke:'rgba(0,0,0,0.055)','stroke-width':'1'}));
     const lbl=ns('text',{x:pL-10,y:y+4,'text-anchor':'end',
-      'font-size':'13','font-family':"'Inter',sans-serif",fill:BRAND.textSecondary});
+      'font-size':'13','font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary});
     lbl.textContent=fmtK(v);
     svgEl.appendChild(lbl);
   });
@@ -187,7 +187,7 @@ export function renderBalanceChart(balanceClients,gastos){
     svgEl.appendChild(ns('rect',{x:bx,y:by,width:tw,height:20,rx:'10',
       fill:col,opacity:'0.15'}));
     const lbl=ns('text',{x:bx+tw/2,y:by+14.5,'text-anchor':'middle',
-      'font-size':'13','font-family':"'Inter',sans-serif",'font-weight':'700',fill:col});
+      'font-size':'13','font-family':"'IBM Plex Sans',sans-serif",'font-weight':'700',fill:col});
     lbl.textContent=val;
     svgEl.appendChild(lbl);
   });
@@ -198,7 +198,7 @@ export function renderBalanceChart(balanceClients,gastos){
   months.forEach((m,i)=>{
     if((months.length-1-i)%paso!==0) return;
     const lbl=ns('text',{x:xS(i),y:H-pB+22,'text-anchor':'middle',
-      'font-size':'13','font-family':"'Inter',sans-serif",fill:BRAND.textSecondary});
+      'font-size':'13','font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary});
     lbl.textContent=m.label;
     svgEl.appendChild(lbl);
   });

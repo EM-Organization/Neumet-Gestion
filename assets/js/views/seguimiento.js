@@ -98,7 +98,7 @@ async function imprimir() {
   pintar();
   const lista = elegidas();
   printDoc(html`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Neumáticos montados</title>
-<style>body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;color:#383424;font-size:13px;margin:24px}h1{font-size:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px;text-align:left;vertical-align:top}.seg-sub{display:block;color:#666}</style></head><body>
+<style>body{font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;color:#383424;font-size:13px;margin:24px}h1{font-size:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px;text-align:left;vertical-align:top}.seg-sub{display:block;color:#666}</style></head><body>
 <h1>Neumáticos montados: km y proyección</h1><p>${textoResumen(resumenSeguimiento(lista))}</p>${tabla(lista)}</body></html>`);
 }
 

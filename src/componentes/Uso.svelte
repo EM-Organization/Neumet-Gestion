@@ -5,7 +5,7 @@
   // Meses calendario UTC. El mes en curso no tiene fila (uso_cerrar_mes solo cierra meses terminados): se avisa en vez de mostrar
   // una cifra parcial que parecería definitiva.
   import { onMount } from 'svelte';
-  import { Boton, EstadoVacio, Insignia, Tabla, crearDatos } from '../compartido/index.js';
+  import { Boton, EstadoVacio, Tabla, crearDatos } from '../compartido/index.js';
   import { COLUMNAS, ETIQUETA_ULTIMOS, SELECCION_ULTIMOS, etiquetaMes, filasDeUso, mesEnCurso, mesesElegibles, rangoDeSeleccion } from '../uso/uso.js';
 
   let { ctx, ahora = () => new Date() } = $props();
@@ -15,7 +15,7 @@
   const meses = $derived(mesesElegibles(ahora()));
   const enCurso = $derived(mesEnCurso(ahora()));
   const rangoInicial = () => rangoDeSeleccion(SELECCION_ULTIMOS, ahora());
-  const claseSelect = 'tw:min-h-10 tw:rounded-[9px] tw:border tw:border-[var(--border-strong)] tw:bg-[var(--surface)] tw:px-3 tw:text-[length:var(--t-texto)] tw:text-[var(--text-primary)] tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-[var(--accent-dark)]';
+  const claseSelect = 'tw:min-h-9 tw:rounded-lg tw:border tw:border-[var(--border-strong)] tw:bg-[var(--surface)] tw:px-3 tw:text-[length:var(--t-texto)] tw:text-[var(--text-primary)] tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-[var(--accent-dark)]';
 
   let seleccion = $state(SELECCION_ULTIMOS); // valor del selector «Mes»
   let rango = $state(rangoInicial());
@@ -50,13 +50,13 @@
 </script>
 
 <div class="neumet-isla tw:flex tw:flex-col tw:gap-4" data-isla="uso">
-  <h2 class="tw:text-[length:var(--t-texto)] tw:font-bold tw:text-[var(--text-primary)]">Uso mensual por cliente</h2>
+  <h2 class="tw:text-[length:var(--t-titulo)] tw:font-bold tw:text-[var(--text-primary)]">Uso mensual por cliente</h2>
 
   {#if sinPermiso}
     <EstadoVacio titulo="Sin permiso" detalle="Esta pantalla es solo para el equipo Neumet." />
   {:else}
     <div class="tw:flex tw:flex-wrap tw:items-end tw:gap-4">
-      <label class="tw:flex tw:flex-col tw:gap-1 tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
+      <label class="tw:flex tw:flex-col tw:gap-1 tw:text-[length:var(--t-nota)] tw:text-[var(--text-secondary)]">
         Mes
         <select
           class={claseSelect}
@@ -67,7 +67,7 @@
           {#each meses as k (k)}<option value={k}>{etiquetaMes(k)}</option>{/each}
         </select>
       </label>
-      <label class="tw:flex tw:flex-col tw:gap-1 tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
+      <label class="tw:flex tw:flex-col tw:gap-1 tw:text-[length:var(--t-nota)] tw:text-[var(--text-secondary)]">
         Cliente
         <select
           class={claseSelect}
@@ -80,9 +80,8 @@
       </label>
     </div>
 
-    <p class="tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
-      <Insignia tono="info" texto="En curso: {etiquetaMes(enCurso)}, sin cerrar" />
-      <span>Solo se muestran meses cerrados. Los meses son calendario UTC.</span>
+    <p class="tw:text-[length:var(--t-texto)] tw:text-[var(--text-secondary)]">
+      Solo se muestran meses cerrados, en calendario UTC. En curso: {etiquetaMes(enCurso)}, sin cerrar.
     </p>
 
     {#if estado.fase === 'cargando'}

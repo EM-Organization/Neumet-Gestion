@@ -176,11 +176,11 @@ export async function generarReportePDF(){
 <html lang="es">
 <head>
 <meta charset="UTF-8"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet">
 <title>Reporte NEUMET · ${etiquetaCoche(veh?.nombre)}</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#383424;padding:40px;font-size:16px}
+  body{font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#383424;padding:40px;font-size:16px}
   @media print{body{padding:20px}}
   .header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:24px;border-bottom:2px solid #383424;margin-bottom:28px}
   .brand{font-size:20px;font-weight:700;color:#383424;letter-spacing:-0.5px}

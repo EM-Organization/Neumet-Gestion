@@ -14,14 +14,15 @@ Reglas para todo texto visible: títulos, botones, estados vacíos, placeholders
 6. Los estados vacíos dicen qué pasa y, si hay una acción posible, la ofrecen: «Sin vehículos registrados», «Ningún vehículo coincide. Revisar la matrícula o el número de coche.»
 7. El estado nunca se comunica solo con color: siempre hay texto y símbolo. El rojo se reserva a neumáticos en desgaste límite.
 8. Puntos suspensivos con el carácter «…» (no tres puntos) en estados de carga.
-9. Los comentarios del código explican el porqué, no narran lo obvio; sin tono informal.
+9. Fechas siempre `dd/mm/aaaa` (con hora, `dd/mm/aaaa, hh:mm`), con `fmtFecha` y `fmtFechaHora` de `domain/formato.js`.
+10. Los comentarios del código explican el porqué, no narran lo obvio; sin tono informal.
 
 ## 2. Ejemplos antes y después
 
 | Antes | Después |
 |---|---|
 | Hola, Transportes Alfa | Inicio (con el nombre del cliente en el subtítulo) |
-| Bienvenido / Iniciá sesión para continuar | Acceso / Iniciar sesión para continuar |
+| Bienvenido / Iniciá sesión para continuar | Acceso (sin subtítulo: el botón ya dice «Iniciar sesión») |
 | Todavía no hay vehículos. Cuando se registren vehículos van a aparecer acá. | Sin vehículos registrados |
 | Revisá la matrícula o el número de coche. | Revisar la matrícula o el número de coche. |
 | Elegí la posición… | Elegir posición… |
@@ -105,16 +106,18 @@ Decisión del 2026-11-13, confirmada con un cliente: el operario tiene pocos con
 
 ## 6. Tipografía
 
-Decisión del dueño del 2026-11-28: una sola tipografía, tres tamaños y dos grosores en toda la plataforma.
+Decisión del dueño del 2026-11-28: una sola tipografía, tres tamaños y dos grosores en toda la plataforma. El 2026-12-29 la familia pasó de Inter a **IBM Plex Sans** (skill `unslop-ui`, punto 13): es una letra de origen técnico, distingue I, l y 1 en matrículas y códigos de quema, tiene cifras de ancho fijo y ocupa algo menos de ancho que Inter.
 
 | Regla | Valor |
 |---|---|
-| Familia | **Inter**, también en títulos, matrículas, números de coche, códigos y gráficos. Sin segunda tipografía |
+| Familia | **IBM Plex Sans**, también en títulos, matrículas, números de coche, códigos y gráficos. Sin segunda tipografía |
 | Tamaños | **20 px** (`--t-titulo`): títulos y cifras destacadas. **16 px** (`--t-texto`): texto, tablas, botones y formularios. **13 px** (`--t-nota`): etiquetas, chips y notas |
 | Grosores | **400** (normal) y **700** (negrita) |
 
 - La jerarquía se da con tamaño, grosor y color. Las cifras usan ancho tabular.
 - Los tamaños y la familia salen de las variables de `assets/css/tokens.css`; en SVG se escriben los mismos valores.
 - Alcance: panel, textos de los gráficos, informes imprimibles e islas de `src/`. El logo no cambia.
-- Excepciones: la landing pública (`index.html` de la raíz); el informe descargado del asistente, que no puede cargar fuentes externas y cae en la tipografía del sistema si el equipo no tiene Inter; y los diagramas SVG que se escalan con la pantalla, donde el tamaño declarado es el nominal.
+- La landing pública (`index.html` de la raíz) usa la misma familia y los mismos grosores, con tamaños propios para titulares (32 y 48 px).
+- Sin mayúsculas forzadas ni letras espaciadas en etiquetas y encabezados de tabla.
+- Excepciones: el informe descargado del asistente, que no puede cargar fuentes externas y cae en la tipografía del sistema si el equipo no tiene IBM Plex Sans; y los diagramas SVG que se escalan con la pantalla, donde el tamaño declarado es el nominal.
 - `tests/unit/tipografia.test.mjs` falla ante otra familia, tamaño o grosor.

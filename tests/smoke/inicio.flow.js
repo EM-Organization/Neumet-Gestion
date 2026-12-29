@@ -33,7 +33,7 @@ window.inicioFlow = async function(w, d, sleep, fail, log, cliMode){
   if(um.length !== 4) fail('inicio('+rol+'): últimas mediciones: se esperaban 4 vehículos, hay '+um.length);
   else {
     var t0 = um[0].textContent.replace(/\s+/g, ' ');
-    if(!/Coche 101/.test(t0) || /Camión/.test(t0) || /Coche 101 · Coche/.test(t0) || !/AB123CD/.test(t0) || !/14\/6\/2026/.test(t0)) fail('inicio('+rol+'): últimas mediciones: falta nombre, matrícula, coche o fecha: '+t0);
+    if(!/Coche 101/.test(t0) || /Camión/.test(t0) || /Coche 101 · Coche/.test(t0) || !/AB123CD/.test(t0) || !/14\/06\/2026/.test(t0)) fail('inicio('+rol+'): últimas mediciones: falta nombre, matrícula, coche o fecha: '+t0);
     // Una fila por vehículo: el peor cambio (estado primero, luego la mayor caída) y su diferencia en mm.
     if(!/Buen estado/.test(t0) ||!/\u22120,4/.test(t0)) fail('inicio('+rol+'): últimas mediciones: falta la comparativa: '+t0);
     // Sin repetir «(informativo)» por fila: va una vez en el pie del bloque.

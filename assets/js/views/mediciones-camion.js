@@ -48,7 +48,7 @@ function medDrawTire(svg, cx, cy, pos, TW, TH, isSingle, isAbove){
     const t=svgEl('text',{
       x:cx, y:cy,
       'text-anchor':'middle', 'dominant-baseline':'middle',
-      'font-size':'13', 'font-family':"'Inter',sans-serif",
+      'font-size':'13', 'font-family':"'IBM Plex Sans',sans-serif",
       'font-weight':'700', fill:col.text
     });
     t.textContent=a.toFixed(1);
@@ -68,7 +68,7 @@ function medDrawTire(svg, cx, cy, pos, TW, TH, isSingle, isAbove){
   const ly=isAbove ? y-7 : y+RH+14;
   const pl=svgEl('text',{
     x:cx, y:ly, 'text-anchor':'middle',
-    'font-size':'13', 'font-family':"'Inter',sans-serif",
+    'font-size':'13', 'font-family':"'IBM Plex Sans',sans-serif",
     'font-weight': isSel?'700':'400',
     fill: isSel ? col.stroke : 'rgba(56,52,36,0.38)',
     'letter-spacing':'0.04em'
@@ -224,7 +224,7 @@ export function medDrawTruck(){
   const labelF=svgEl('text',{
     x:(bodyX1+axleXs[0])/2, y:midY, 'dominant-baseline':'middle',
     'text-anchor':'middle', 'font-size':'13',
-    'font-family':"'Inter',sans-serif", 'font-weight':'400',
+    'font-family':"'IBM Plex Sans',sans-serif", 'font-weight':'400',
     fill:INK+'0.35)', 'letter-spacing':'0.14em'
   });
   labelF.textContent='FRENTE';
@@ -235,7 +235,7 @@ export function medDrawTruck(){
     const t=svgEl('text',{
       x:ax+8, y:bodyTop+22,
       'text-anchor':'start', 'font-size':'13',
-      'font-family':"'Inter',sans-serif", 'font-weight':'400',
+      'font-family':"'IBM Plex Sans',sans-serif", 'font-weight':'400',
       fill:INK+'0.28)', 'letter-spacing':'0.06em'
     });
     t.textContent=`EJE ${i+1}`;

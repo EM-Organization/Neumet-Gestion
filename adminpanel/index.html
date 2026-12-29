@@ -10,8 +10,7 @@
 <meta name="theme-color" content="#383424">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-<!-- PROVISORIO: reemplazar por tipografía de marca (ver docs/06 §4) -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/tokens.css"/>
 <link rel="stylesheet" href="../assets/css/styles.css"/>
 </head>
@@ -37,11 +36,10 @@
       <img class="login-logo" src="../assets/brand/logo/logo-horizontal-claro.svg" alt="NEUMET" width="220" height="24"/>
     </div>
     <div class="login-title">Acceso</div>
-    <div class="login-sub">Iniciar sesión para continuar</div>
     <div class="login-error" id="login-error"></div>
     <form class="login-form" id="login-form">
       <div class="field"><label for="login-email">Correo electrónico</label><input type="email" id="login-email" placeholder="correo@empresa.com" required autocomplete="email"/></div>
-      <div class="field"><label for="login-password">Contraseña</label><input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password"/>
+      <div class="field"><label for="login-password">Contraseña</label><input type="password" id="login-password" required autocomplete="current-password"/>
         <button type="button" class="login-ver" id="login-ver" aria-pressed="false" aria-controls="login-password">Mostrar contraseña</button></div>
       <button type="submit" class="login-btn" id="login-btn">Iniciar sesión</button>
     </form>
@@ -66,7 +64,6 @@
     <div class="brand">
       <div>
         <img class="brand-logo" src="../assets/brand/logo/logo-horizontal-oscuro.svg" alt="NEUMET" width="160" height="17"/>
-        <div class="brand-sub">Gestión de flota</div>
       </div>
     </div>
     <nav class="sidebar-nav" aria-label="Principal">
@@ -154,6 +151,10 @@
         </button>
         <h1 class="breadcrumb"><button type="button" class="breadcrumb-parent" id="breadcrumb-parent" data-action="irA" hidden></button><span class="breadcrumb-sep" id="breadcrumb-sep" aria-hidden="true" hidden> › </span><span id="breadcrumb-current">Inicio</span></h1>
       </div>
+      <!-- Antes del buscador: así el buscador queda siempre en el borde derecho, con o sin selector. -->
+      <label class="sec-selector" id="sec-selector" style="display:none"><span>Sucursal</span>
+        <select id="sec-select" class="flota-select" data-change="seccionalCambiar" aria-label="Sucursal"></select>
+      </label>
       <form class="busq busq-barra" id="busq-global" role="search" data-buscador autocomplete="off">
         <label class="sr-only" for="busq-global-input">Buscar vehículo por matrícula, número de coche o número de quema</label>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -161,9 +162,6 @@
         <kbd class="busq-atajo" aria-hidden="true">/</kbd>
         <ul class="busq-resultados" id="busq-global-res" hidden></ul>
       </form>
-      <label class="sec-selector" id="sec-selector" style="display:none"><span>Sucursal</span>
-        <select id="sec-select" class="flota-select" data-change="seccionalCambiar" aria-label="Sucursal"></select>
-      </label>
       <div class="status-pill disconnected" id="status-pill" role="status" hidden>
         <div class="status-dot"></div>
         <span id="status-text">Sin conexión</span>

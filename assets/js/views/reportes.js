@@ -245,10 +245,10 @@ function buildDoc(rows, truncated, actual) {
     <td>${etiquetaCoche(t.nombre)}</td><td>${t.patente || '—'}</td><td>Pos. ${t.posicion ?? '—'}</td><td>${t.idneumatico ?? '—'}</td>
     <td style="font-weight:700;color:${COLOR[t.estado]}">${LABEL[t.estado]}</td><td>${fmtMm(t.minimo)}</td><td>${fmtMm(t.promedio)}</td><td>${fmtDate(t.created_at)}</td></tr>`));
   return html`<!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet"><title>Reporte NEUMET · ${titulo}</title>
+<html lang="es"><head><meta charset="UTF-8"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet"><title>Reporte NEUMET · ${titulo}</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;color:#383424;padding:40px;font-size:16px}
+  body{font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;color:#383424;padding:40px;font-size:16px}
   @media print{body{padding:20px}}
   .header{padding-bottom:20px;border-bottom:2px solid #383424;margin-bottom:24px}
   .brand{font-size:20px;font-weight:700}.brand span{color:#615A3F}

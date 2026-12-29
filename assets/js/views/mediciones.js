@@ -263,7 +263,7 @@ function medDrawChart(hist){
   // Serie del gráfico: la HUELLA MÍNIMA (RN-01). El promedio no se dibuja aquí.
   const minimos=hist.map(r=>huellaMinima(r)).filter(x=>x!=null);
   if(minimos.length<2){
-    const t=svgEl('text',{x:W/2,y:55,'text-anchor':'middle','font-size':'13','font-family':"'Inter',sans-serif",fill:BRAND.textSecondary}); t.textContent='Insuficientes datos para el gráfico'; lienzo.appendChild(t); return;
+    const t=svgEl('text',{x:W/2,y:55,'text-anchor':'middle','font-size':'13','font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary}); t.textContent='Insuficientes datos para el gráfico'; lienzo.appendChild(t); return;
   }
   const H=120,pL=32,pR=48,pT=10,pB=24,cW=W-pL-pR,cH=H-pT-pB;
   const minV=Math.max(0,Math.min(...minimos)-2), maxV=Math.min(12,Math.max(...minimos)+2);
@@ -283,7 +283,7 @@ function medDrawChart(hist){
     if(v<minV||v>maxV) return;
     const y=yS(v);
     lienzo.appendChild(svgEl('line',{x1:pL,y1:y,x2:pL+cW,y2:y,stroke:'rgba(0,0,0,0.07)','stroke-width':'0.5','stroke-dasharray':'3 3'}));
-    const lbl=svgEl('text',{x:pL-4,y:y+3.5,'text-anchor':'end','font-size':'13','font-family':"'Inter',sans-serif",fill:BRAND.textSecondary}); lbl.textContent=v; lienzo.appendChild(lbl);
+    const lbl=svgEl('text',{x:pL-4,y:y+3.5,'text-anchor':'end','font-size':'13','font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary}); lbl.textContent=v; lienzo.appendChild(lbl);
   });
 
   // Threshold lines
@@ -306,10 +306,10 @@ function medDrawChart(hist){
     const x2=xS(i), y2=yS(v), isLast=i===minimos.length-1;
     const dc=colorDeStatus(wearStatus(v));
     lienzo.appendChild(svgEl('circle',{cx:x2,cy:y2,r:isLast?4:2.5,fill:isLast?dc:'#fff',stroke:dc,'stroke-width':isLast?0:1.5}));
-    if(isLast){ const vl=svgEl('text',{x:x2+6,y:Math.max(y2-4,11),'font-size':'13','font-family':"'Inter',sans-serif",'font-weight':'400',fill:dc}); vl.textContent=v.toFixed(1)+'mm'; lienzo.appendChild(vl); }
+    if(isLast){ const vl=svgEl('text',{x:x2+6,y:Math.max(y2-4,11),'font-size':'13','font-family':"'IBM Plex Sans',sans-serif",'font-weight':'400',fill:dc}); vl.textContent=v.toFixed(1)+'mm'; lienzo.appendChild(vl); }
     // X axis date labels (every 2nd)
     if(i%2===0||isLast){
-      const xl=svgEl('text',{x:x2,y:pT+cH+14,'text-anchor':'middle','font-size':'13','font-family':"'Inter',sans-serif",fill:BRAND.textSecondary});
+      const xl=svgEl('text',{x:x2,y:pT+cH+14,'text-anchor':'middle','font-size':'13','font-family':"'IBM Plex Sans',sans-serif",fill:BRAND.textSecondary});
       xl.textContent=isLast?'Hoy':`-${minimos.length-1-i}`;
       lienzo.appendChild(xl);
     }
