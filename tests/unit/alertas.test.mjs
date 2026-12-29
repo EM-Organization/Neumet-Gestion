@@ -180,13 +180,13 @@ describe('recuadro «cambiar» y «revisar»', () => {
       { color: 'orange', simbolo: '◎', texto: '3 para revisar' },
     ]);
   });
-  test('tiempoRelativo: minutos, horas, días; sin fecha, «–»', () => {
+  test('tiempoRelativo: minutos, horas, días; sin fecha, «—»', () => {
     const hace = ms => new Date(AHORA - ms).toISOString();
     assert.equal(tiempoRelativo(hace(30 * 60000), AHORA), 'hace 30 min');
     assert.equal(tiempoRelativo(hace(26 * 3600000), AHORA), 'hace 1 día');
     assert.equal(tiempoRelativo(hace(3 * 86400000), AHORA), 'hace 3 días');
-    assert.equal(tiempoRelativo(null, AHORA), '–');
-    assert.equal(tiempoRelativo('no es fecha', AHORA), '–');
+    assert.equal(tiempoRelativo(null, AHORA), '—');
+    assert.equal(tiempoRelativo('no es fecha', AHORA), '—');
   });
 });
 

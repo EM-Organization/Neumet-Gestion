@@ -8,7 +8,7 @@ import { showToast, userError, relDate } from '../core/ui.js';
 import { chip, estadoVacio, estadoCarga, estadoError, filaEstado, miniVehiculo } from '../core/componentes.js';
 import { fmtNum, fmtFecha, fmtFechaHora, plural, comaDecimal } from '../domain/formato.js';
 import { isClienteMode, esAdmin, esAdminEmpresa } from '../core/auth.js';
-import { registerView, reloadActiveView, switchView } from '../core/nav.js';
+import { registerView, reloadActiveView, switchView, actualizarPantalla } from '../core/nav.js';
 import { registerActions, runAction } from '../core/actions.js';
 import { menuMas } from '../core/menu-mas.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
@@ -18,7 +18,7 @@ import { filtrarAlertas } from '../domain/flota.js';
 import {
   estadoAlerta, etiquetaEstadoAlerta, contarPorEstadoAlerta, filtrarPorEstadoAlerta, hastaSilencio, validarNota,
   traducirErrorAlerta, DIAS_SILENCIO, CHIP_ESTADO_ALERTA, presentacionAlerta, detalleAlerta, tiempoRelativo,
-  esParaCambiar, filtrarPorProblema, ordenarParaAtender,
+  esParaCambiar, filtrarPorProblema, ordenarParaAtender, PRESENTACION_ALERTA,
 } from '../domain/alertas.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { nombrePosicion, modeloMini, agruparPorVehiculo } from '../domain/posicion.js';
@@ -30,6 +30,8 @@ let visibles = POR_TANDA;
 const chipEstado = e => chip(CHIP_ESTADO_ALERTA[e][0], etiquetaEstadoAlerta(e), CHIP_ESTADO_ALERTA[e][1]);
 // Un solo filtro por estado, con chips de una sola elección. Arranca en «Abiertas»: es lo que hay que atender.
 let estadoSel = 'abierta';
+// Aparte de los select: sus opciones llegan con los datos, después de restaurar los filtros.
+let tipoSel = '', clienteSel = '';
 const ETIQUETA_FILTRO = { '': 'Todas', abierta: 'Abiertas', reconocida: 'Reconocidas', silenciada: 'Silenciadas' };
 let alertas = [];
 let clientes = [];
@@ -41,8 +43,8 @@ let ocupado = false;
 function filtros() {
   return {
     estado: estadoSel,
-    tipo: $('alert-tipo')?.value || '',
-    clienteId: isClienteMode() ? '' : ($('alert-cliente')?.value || ''),
+    tipo: tipoSel,
+    clienteId: isClienteMode() ? '' : clienteSel,
   };
 }
 
@@ -88,14 +90,13 @@ function fila(a, mostrarCliente, repetido, delGrupo) {
   // El estado solo se muestra cuando la alerta no está abierta: la abierta es el caso normal y no necesita rótulo.
   const estadoHtml = estado === 'abierta' ? '' : html`<div class="alerta-estado">${chipEstado(estado)}${estado === 'silenciada' ? html`<div class="flota-cliente">Hasta ${fmtFecha(a.silenciada_hasta)}</div>` : ''}</div>`;
   const reconocer = puedeGestionar(a) && estado === 'abierta'
-    ? html`<button type="button" class="btn ghost stk-btn" data-action="alertasReconocer" data-args="${JSON.stringify([a.alerta_id])}">Reconocer</button>`
+    ? html`<button type="button" class="btn stk-btn" data-action="alertasReconocer" data-args="${JSON.stringify([a.alerta_id])}">Reconocer</button>`
     : '';
   return html`<tr class="${repetido ? 'alert-sigue' : ''}" data-severidad="${a.severidad}" data-tipo="${a.tipo}" data-estado="${estado}" data-vehiculo="${a.vehiculo_id}" data-posicion="${a.posicion ?? ''}">
     <td data-label="Vehículo y posición">${celdaVehiculo(a, cli, repetido, delGrupo)}</td>
     <td data-label="Problema"><span class="alerta-tipo">${chip(tipo.color, tipo.etiqueta, tipo.simbolo)}</span>${dato ? html` <span class="alerta-dato">${dato}</span>` : ''}${estadoHtml}</td>
-    <td data-label="Abierta hace" title="${fmtFechaHora(a.abierta_at)}">${tiempoRelativo(a.abierta_at)}</td>
-    <td data-label="Reconocer">${reconocer}</td>
-    <td data-label="Más">${menuAcciones(a, estado)}</td>
+    <td data-label="Abierta" title="${fmtFechaHora(a.abierta_at)}">${tiempoRelativo(a.abierta_at)}</td>
+    <td class="alert-acc" data-label="Acciones">${reconocer}${menuAcciones(a, estado)}</td>
   </tr>`;
 }
 
@@ -139,7 +140,7 @@ export function render() {
       const repetido = agrupado && i > 0 && aLaVista[i - 1].vehiculo_id === a.vehiculo_id;
       return fila(a, mostrarCliente, repetido, agrupado && !repetido ? porVehiculo.get(a.vehiculo_id) : 0);
     }))
-    : filaEstado(5, alertas.length
+    : filaEstado(4, alertas.length
       ? estadoVacio('Ninguna alerta coincide con el filtro')
       : hayFiltroSeccional() ? estadoVacio(enSucursal('Sin alertas de desgaste límite abiertas', nombreSucursal(sucursalSeleccionada())), AYUDA_TODAS_SUCURSALES)
       : estadoVacio('Sin alertas de desgaste límite abiertas')));
@@ -163,10 +164,9 @@ function pintarTipos(lista, elegido) {
 function fillFiltros() {
   const sel = $('alert-cliente');
   if (sel && !isClienteMode()) {
-    const actual = sel.value;
     setHtml(sel, joinHtml([html`<option value="">Todos los clientes</option>`,
       ...clientes.map(r => html`<option value="${r.cliente_id}">${r.nombre}</option>`)]));
-    sel.value = actual;
+    sel.value = clienteSel;
   }
 }
 
@@ -190,7 +190,7 @@ export async function load() {
   if (clave !== claveCargada) {
     $('alert-count').textContent = '';
     setHtml($('alert-chips'), html``);
-    setHtml($('alert-tbody'), filaEstado(5, estadoCarga('Cargando alertas…')));
+    setHtml($('alert-tbody'), filaEstado(4, estadoCarga('Cargando alertas…')));
   }
   const [al, res, est, vtp] = await Promise.all([
     fetchAll((from, to) => db.from('v_alertas').select('*').order('vehiculo_id').order('posicion').range(from, to),
@@ -202,7 +202,7 @@ export async function load() {
   ]);
   if (mia !== carga) return;
   pintarAviso(); // antes del retorno por error: el aviso no depende de que la lista cargue
-  if (al.error || res.error) { console.error(al.error || res.error); claveCargada = null; setHtml($('alert-tbody'), filaEstado(5, estadoError('', 'loadAlertas'))); return; }
+  if (al.error || res.error) { console.error(al.error || res.error); claveCargada = null; setHtml($('alert-tbody'), filaEstado(4, estadoError('', 'loadAlertas'))); return; }
   claveCargada = clave;
   alertas = filtrarFilas(al.rows);
   tipos = vtp.error ? new Map() : new Map(vtp.rows.map(v => [v.id, tipoLayout(v)]));
@@ -234,6 +234,7 @@ registerActions({
     estadoSel = e;
     visibles = POR_TANDA;
     render();
+    actualizarPantalla();
   },
   // Desde Inicio: abre Alertas en «Abiertas», aunque antes se hubiera elegido otro filtro.
   alertasVerAbiertas() {
@@ -275,11 +276,29 @@ registerActions({
 
 export function init() {
   // Cambiar de cliente vuelve al filtro «Abiertas».
-  const desdeArriba = () => { visibles = POR_TANDA; render(); };
-  $('alert-cliente').addEventListener('change', () => { estadoSel = 'abierta'; $('alert-tipo').value = ''; desdeArriba(); });
-  $('alert-tipo').addEventListener('change', desdeArriba);
+  const desdeArriba = () => { visibles = POR_TANDA; render(); actualizarPantalla(); };
+  const url = new URLSearchParams(location.search);
+  if (url.get('vista') === 'alertas') pantalla.restaurar(Object.fromEntries(url));
+  $('alert-cliente').addEventListener('change', e => { clienteSel = e.target.value; estadoSel = 'abierta'; tipoSel = ''; desdeArriba(); });
+  $('alert-tipo').addEventListener('change', e => { tipoSel = e.target.value; desdeArriba(); });
   $('alert-orden').addEventListener('change', desdeArriba);
   $('alert-tbody').addEventListener('click', abrirFila);
+  $('alerta-nota').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('alerta-confirmar').click(); } });
 }
 
-registerView('alertas', 'Alertas', load);
+// Filtros que sobreviven a la recarga y a «atrás» (core/nav.js). «Abiertas» y «Agrupadas por vehículo» son lo normal: no van en la dirección.
+const pantalla = {
+  estado: () => ({ estado: estadoSel || 'todas', tipo: tipoSel, cliente: clienteSel, orden: $('alert-orden').value }),
+  restaurar: e => {
+    estadoSel = e.estado === 'todas' ? '' : Object.hasOwn(CHIP_ESTADO_ALERTA, e.estado) ? e.estado : 'abierta';
+    tipoSel = /^sev:(cambiar|revisar)$/.test(e.tipo) || Object.hasOwn(PRESENTACION_ALERTA, e.tipo) ? e.tipo : '';
+    clienteSel = e.cliente || '';
+    $('alert-orden').value = e.orden === 'antiguas' ? 'antiguas' : 'vehiculo';
+    visibles = POR_TANDA;
+  },
+  query: e => `?${new URLSearchParams({
+    vista: 'alertas', ...(e && e.estado !== 'abierta' && { estado: e.estado }), ...(e?.tipo && { tipo: e.tipo }),
+    ...(e?.cliente && { cliente: e.cliente }), ...(e?.orden === 'antiguas' && { orden: e.orden }),
+  })}`,
+};
+registerView('alertas', 'Alertas', load, { pantalla });

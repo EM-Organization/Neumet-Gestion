@@ -95,9 +95,8 @@
   .stat-trend.blue { color: var(--accent-dark); }
   .stat-trend.orange { color: var(--warning); }
   /* DASHBOARD */
-  .dash-kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
-  .dash-kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; transition: box-shadow .15s; }
-  .dash-kpi-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+  .dash-kpi-row { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin-bottom: 24px; }
+  .dash-kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; display: flex; align-items: center; gap: 16px; }
   .dash-kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
   .dash-kpi-icon svg { width: 22px; height: 22px; }
   .dash-kpi-val { font-size: var(--t-titulo); font-weight: 700; color: var(--text-primary); letter-spacing: -0.03em; line-height: 1; }
@@ -435,16 +434,18 @@
   .flota-select { background:var(--surface); border:1px solid var(--border-strong); border-radius:9px; padding:7px 12px; font-size:var(--t-texto); font-family:var(--font); color:var(--text-primary); outline:none; cursor:pointer; }
   .flota-select:focus { border-color:var(--accent-dark); box-shadow:0 0 0 3px var(--accent-light); }
   #flota-grid { grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:12px; }
-  .flota-card { border-left:4px solid var(--border-strong); display:flex; flex-direction:column; gap:8px; }
+  .flota-card { display:flex; flex-direction:column; gap:8px; cursor:pointer; }
+  @media (hover: hover) { .flota-card:hover { background:var(--surface-2); } }
+  #view-flota .search input { height:38px; padding-left:12px; }
+  #flota-msg:empty, #alert-msg:empty { min-height:0; margin:0; }
   .flota-card .dash-fleet-name { margin-bottom:0; }
   .flota-cliente { font-size:var(--t-nota); color:var(--text-tertiary); }
   .flota-n { font-weight:700; }
   .flota-n.red { color:var(--danger); } .flota-n.orange { color:var(--warning); } .flota-n.green { color:var(--success); } .flota-n.gray { color:var(--text-secondary); }
   .flota-meta { font-size:var(--t-nota); color:var(--text-secondary); line-height:1.5; }
-  .flota-link { align-self:flex-start; padding-left:0; color:var(--accent-dark); text-decoration:underline; }
   .flota-vacio { padding:24px; text-align:center; color:var(--text-tertiary); font-size:var(--t-texto); }
   [aria-busy="true"] { opacity:.6; }
-  @media (min-width: 701px) { .alert-mismo > .mini-veh, .alert-mismo .alert-veh, .alert-mismo .dash-fleet-pat { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } .alert-sigue > td { border-top-color:transparent; } }
+  @media (min-width: 701px) { .alert-mismo .alert-veh, .alert-mismo .dash-fleet-pat { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; } .alert-sigue > td { border-top-color:transparent; } .alert-mismo > .mini-veh { opacity:0; } }
   .alert-grupo { color:var(--text-secondary); font-size:var(--t-nota); }
   .ver-mas { display:block; margin:12px auto 0; }
   .odo-lista { list-style:none; padding:0; margin:0; max-height:50vh; overflow-y:auto; }
@@ -462,16 +463,18 @@
   .parque-cifras strong { display:block; font-size:var(--t-titulo); }
   .parque-filtros { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
   .parque-recap { margin:0 0 10px; font-size:var(--t-texto); }
-  .parque-tabla { width:100%; border-collapse:collapse; font-size:var(--t-texto); }
+  .parque-tabla { width:100%; border-collapse:collapse; font-size:var(--t-texto); font-variant-numeric:tabular-nums; }
   .parque-tabla th, .parque-tabla td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--border-strong); font-weight:400; }
   .parque-tabla th:first-child { text-align:left; }
   @media (max-width: 700px) { .parque-tabla { table-layout:fixed; font-size:var(--t-nota); } .parque-tabla th, .parque-tabla td { padding:6px 3px; overflow-wrap:anywhere; hyphens:auto; } .parque-tabla thead th { font-size:var(--t-nota); text-transform:none; letter-spacing:0; } }
   .parque-esqueleto span { display:block; height:16px; margin:10px 0; border-radius:6px; background:var(--surface-secondary); }
   .seg-sub { display:block; color:var(--text-secondary); font-size:var(--t-nota); }
+  .seg-tabla { margin-top:8px; }
+  .seg-tabla .num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .seg-falta { color:var(--text-secondary); font-size:var(--t-nota); }
   .alert-chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-  .alert-chip { display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border-strong); border-radius:999px; padding:5px 12px 5px 6px; font:inherit; font-size:var(--t-texto); font-weight:700; color:var(--text-primary); cursor:pointer; }
-  .alert-chip.active { border-color:var(--accent-dark); box-shadow:0 0 0 3px var(--accent-light); }
+  .alert-chip { display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border-strong); border-radius:999px; padding:5px 12px; font:inherit; font-size:var(--t-texto); font-weight:700; color:var(--text-primary); cursor:pointer; }
+  .alert-chip.active { border-color:var(--accent-dark); background:var(--accent-light); }
   /* Odómetro y ciclo de vida */
   .ciclo-modal { max-height: 90vh; }
   .ciclo-odo { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 18px; }
@@ -544,7 +547,7 @@
   .page-header { flex-direction:column; align-items:stretch; gap:12px; }
   .page-header > .btn, .page-header .ficha-actions { align-self:flex-start; }
   .btn, .nav-item, .alert-chip, .salud-chip, .icon-btn.con-texto { min-height:44px; }
-  /* Enlaces de acción de Inicio («Revisar ›», «Ver todas las alertas ›»): con padding vertical sin cambiar el aspecto de escritorio. */
+  /* Enlaces de acción de Inicio («Revisar», «Ver alertas abiertas»): con padding vertical sin cambiar el aspecto de escritorio. */
   .inicio-enlace, .inicio-linea .inicio-enlace, .inicio-aviso .inicio-enlace { min-height:44px; display:inline-flex; align-items:center; padding-top:0; padding-bottom:0; }
   .toolbar { flex-wrap:wrap; }
   .toolbar .search, .toolbar select, .flota-select, .select-filter { flex:1 1 100%; max-width:100%; }
@@ -812,19 +815,23 @@
 .inicio-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .inicio-cols { margin-bottom: 16px; }
 .inicio-cols .inicio-card { margin-bottom: 0; }
-.inicio-lista { list-style: none; margin: 0; padding: 0; }
+/* El relleno de la fila sale de la tarjeta: el texto y el botón quedan en los mismos bordes que el título. */
+.inicio-lista { list-style: none; margin: 0 -8px; padding: 0; }
 .inicio-lista li + li { border-top: 1px solid var(--border); }
-.inicio-fila { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: 0; padding: 10px 4px; font: inherit; color: var(--text-primary); cursor: pointer; border-radius: 8px; }
+.inicio-fila { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: 0; padding: 10px 8px; font: inherit; color: var(--text-primary); cursor: pointer; }
 .inicio-fila:hover { background: var(--surface-2); }
 .inicio-fila:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 0; }
 .inicio-fila-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .inicio-fila-nom { font-weight: 700; font-size: var(--t-texto); overflow-wrap: anywhere; }
 .inicio-fila-causa { font-size: var(--t-texto); color: var(--text-secondary); }
 .inicio-fila-ir { color: var(--text-tertiary); font-size: var(--t-titulo); }
-.inicio-semanas { font-size: var(--t-nota); color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.inicio-dato { display: flex; flex-direction: column; gap: 2px; text-align: right; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.inicio-dato strong { color: var(--text-primary); }
+.datos { display: inline-flex; flex-wrap: wrap; gap: 0 16px; }
 .inicio-enlace { background: none; border: 0; padding: 8px 0 0; font: inherit; font-size: var(--t-texto); font-weight: 700; color: var(--accent-dark); cursor: pointer; text-decoration: underline; }
 .inicio-linea .inicio-enlace { padding: 0; }
-.inicio-linea { font-size: var(--t-texto); color: var(--text-secondary); margin: 16px 2px 0; }
+.inicio-linea { font-size: var(--t-texto); color: var(--text-secondary); margin: 16px 0 0; }
+.inicio-h + .inicio-linea { margin: 0 0 8px; }
 .inicio-card .empty-state { padding: 16px 0; text-align: left; }
 .inicio-card .empty-title { font-weight: 400; font-size: var(--t-texto); margin: 0; }
 @media (max-width: 860px) { .inicio-cols { grid-template-columns: 1fr; } }
@@ -847,6 +854,9 @@
 .alert-tabla td { padding-top: 8px; padding-bottom: 8px; }
 /* Vehículo y posición en dos líneas: el mini va a la izquierda y más bajo, así la fila no apila tres renglones. */
 .alert-vp { gap: 8px; }
+.alert-acc { text-align: right; white-space: nowrap; }
+#alert-umbral-aviso, #alert-ayuda { margin-top: 12px; }
+#alert-umbral-aviso:not([hidden]) + #alert-ayuda { margin-top: 4px; }
 .alert-tabla .alert-vp .mini-veh { height: 36px; }
 .alert-pos { font-size: var(--t-texto); color: var(--text-secondary); }
 /* El vehículo abre su ficha: se ve como enlace, no como botón con el borde del navegador, y conserva el foco visible. */
@@ -903,18 +913,13 @@
 .mv-sd { fill: #e4e1d2; }
 .mv-aus { fill: none; stroke: #c9c5b0; stroke-width: 2; stroke-dasharray: 5 4; }
 .mv-dest { stroke: #383424; stroke-width: 7; }
-.inicio-fila-mini { gap: 8px 14px; flex-wrap: wrap; padding: 8px 4px; cursor: default; }
+.inicio-fila-mini { gap: 8px 14px; flex-wrap: wrap; padding: 8px; }
 /* En las listas de Inicio el mini acompaña al texto (tres renglones): a la altura de este, la fila no pasa de ~72 px y entra más de lo urgente. */
-.inicio-fila-mini .mini-veh { height: 56px; }
-.inicio-fila-mini:hover { background: none; }
+.inicio-fila-mini .mini-veh { height: 56px; width: 42px; }
 .inicio-fila-mini .inicio-fila-txt { flex: 1 1 160px; }
 .inicio-fila-pos { font-size: var(--t-nota); color: var(--text-primary); }
-.inicio-ver { flex: none; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 12px; font: inherit; font-size: var(--t-texto); font-weight: 700; color: var(--accent-dark); cursor: pointer; white-space: nowrap; }
-.inicio-ver:hover { background: var(--surface-2); }
-.inicio-ver:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
 .pos-mini { display: flex; align-items: center; gap: 10px; }
 .pos-mini .mini-veh { height: 52px; }
-@media (max-width: 480px) { .inicio-fila-mini .inicio-ver { margin-left: 0; } }
 
 /* Montar y retirar neumáticos (detalle del vehículo) */
 .vd-vacio { border: 1px dashed var(--border-strong); border-radius: 12px; padding: 16px; margin-bottom: 4px; }
@@ -965,7 +970,7 @@
 .cambio-modal .modal-body > .field { margin-bottom: 12px; }
 
 /* Calidad de las mediciones (F3): aviso de Inicio, indicador del detalle y lista de revisión. */
-.inicio-aviso { font-size: var(--t-texto); margin: 0 2px 16px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border-strong); border-left: 3px solid var(--text-secondary); border-radius: 8px; color: var(--text-primary); }
+.inicio-aviso { font-size: var(--t-texto); margin: 0 0 16px; padding: 12px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--text-primary); }
 .inicio-aviso .inicio-enlace { padding: 0; margin-left: 4px; }
 .vd-calidad { margin-top: 14px; }
 .vd-calidad:empty { display: none; }
@@ -1142,18 +1147,27 @@
 @media (max-width: 900px) { .umb-estados, .umb-grupos { grid-template-columns:1fr; } .umb-escala { flex-wrap:wrap; } }
 
 /* Trabajos de la semana e inspecciones */
-.trab-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-top: 12px; }
+.trab-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.trab-card + .trab-card { margin-top: 12px; }
+/* La cabecera de estas pestañas lleva el total y la fecha: no se pliega como la de Neumáticos (tokens.css). */
+#view-trabajos .page-header, #view-inspecciones .page-header, #view-inspeccionados .page-header { height: auto; min-height: 40px; margin: 0 0 12px; }
 .trab-cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
 .trab-titulo { font-size: var(--t-texto); font-weight: 700; margin: 0; }
 .trab-titulo .alert-veh { font-size: var(--t-texto); }
 .trab-acciones { list-style: none; margin: 8px 0 0; padding: 0; }
-.trab-acciones li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 0; }
+.trab-acciones li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 40px; padding: 4px 8px; margin: 0 -8px; border-radius: 8px; }
+.trab-acciones li:has(.trab-pos), #mes-tbody tr[data-vehiculo] { cursor: pointer; }
+@media (hover: hover) { .trab-acciones li:has(.trab-pos):hover { background: var(--surface-2); } }
 .trab-pos { font: inherit; color: var(--accent-dark); background: none; border: 0; padding: 0; min-height: 32px; cursor: pointer; text-decoration: underline; }
 .trab-dato { color: var(--text-secondary); }
-.trab-revisada { opacity: .75; }
 .trab-marca { display: flex; align-items: center; gap: 8px; }
-.trab-card summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; margin-top: 6px; }
+.trab-card summary { cursor: pointer; padding: 6px 0; margin-top: 4px; }
 .trab-tabla { width: 100%; }
+.trab-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
+.trab-mm { padding-right: 9px; } /* igual que el chip: los decimales quedan en la misma línea */
+.trab-pos-tabla { overflow-x: auto; }
+.trab-pos-tabla th, .trab-pos-tabla td { padding: 8px 0 8px 16px; background: none; }
+.trab-pos-tabla th:first-child, .trab-pos-tabla td:first-child { padding-left: 0; }
 .trab-fecha { display: flex; align-items: center; gap: 8px; }
 .trab-fecha input { font: inherit; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 @media (max-width: 760px) { .trab-pos { min-height: 44px; } }

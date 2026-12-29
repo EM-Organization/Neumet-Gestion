@@ -28,10 +28,12 @@ window.flotaFlow = async function(w, d, sleep, fail, log){
   if(all('#flota-grid .flota-card').length !== 2) fail('flota: filtro por estado');
   setSel('#flota-estado', '');
 
+  if(!w.history.state || !w.history.state.estado || w.history.state.estado.cliente !== '' || !('q' in w.history.state.estado)) fail('flota: los filtros no quedan en el historial');
+
   // Enlace al vehículo: abre el detalle
   var link = $('#flota-grid .flota-card [data-action="verVehiculo"]');
   if(!link){ fail('flota: sin enlace Ver vehiculo'); return; }
-  link.click(); await sleep(900);
+  link.closest('.flota-card').click(); await sleep(900);
   if(!$('#view-vehiculo-detalle').classList.contains('active')) fail('flota: el enlace no abre el detalle');
   if($('#breadcrumb-parent').hidden || !/Estado de la flota/.test($('#breadcrumb-parent').textContent)) fail('flota: la miga debe mostrar Estado de la flota ('+$('#breadcrumb-parent').textContent+')');
 
@@ -49,8 +51,8 @@ window.flotaFlow = async function(w, d, sleep, fail, log){
   if(!rows()[0].querySelector('[data-action="verVehiculo"]')) fail('alertas: falta enlace al vehiculo');
   if(Array.prototype.filter.call(rows(), function(r){ return r.querySelector('.pos-mini .mini-veh .mv-dest'); }).length !== 2) fail('alertas: cada alerta de rueda debe mostrar el mini vehículo con la rueda resaltada');
   if(!/Delantera izquierda/.test(rows()[0].textContent) || /(^|\s)P\d/.test(rows()[0].textContent)) fail('alertas: posición sin nombre: '+rows()[0].textContent);
-  // Cinco columnas: vehículo y posición, problema, abierta hace, reconocer y más (docs/10 ola 5).
-  if($('#view-alertas thead').querySelectorAll('th').length !== 5) fail('alertas: la tabla debe tener 5 columnas');
+  // Cuatro columnas: vehículo y posición, problema, abierta y acciones (sin columnas vacías para el equipo Neumet).
+  if($('#view-alertas thead').querySelectorAll('th').length !== 4) fail('alertas: la tabla debe tener 4 columnas');
   if(!/Vehículo y posición/.test($('#view-alertas thead').textContent)) fail('alertas: falta la columna Vehículo y posición');
   if(d.body.innerHTML.indexOf('<Crítica>') !== -1 || d.body.innerHTML.indexOf('<Beta>') !== -1) fail('alertas: HTML sin escapar');
   // F10 PR 10: el equipo Neumet no opera dentro de una empresa. Ve las alertas y puede ir al vehículo, sin reconocer, silenciar ni resolver.
@@ -66,6 +68,7 @@ window.flotaFlow = async function(w, d, sleep, fail, log){
   chipN(2).click(); await sleep(100);
   if(rows().length !== 1 || rows()[0].querySelector('[data-action="alertasReconocer"]')) fail('alertas: filtro reconocidas');
   if(chipN(2).getAttribute('aria-pressed') !== 'true' || chipN(1).getAttribute('aria-pressed') !== 'false') fail('alertas: aria-pressed del chip activo');
+  if(!w.history.state || !w.history.state.estado || w.history.state.estado.estado !== 'reconocida') fail('alertas: el filtro no queda en el historial (recarga y «atrás»)');
   chipN(3).click(); await sleep(100);
   if(rows().length !== 1 || rows()[0].querySelector('[data-action="alertasQuitarSilencio"]')) fail('alertas: filtro silenciadas');
   chipN(0).click(); await sleep(100);
@@ -191,5 +194,12 @@ window.alertasClienteFlow = async function(w, d, sleep, fail, log){
   if(!/km desde el montaje/.test(subSwap) || /swap/i.test(subSwap)) fail('alertas(cliente): el modal de la primera rotación debe decir «… km desde el montaje»: ' + subSwap);
   $('#modal-alerta [data-action="alertasCerrarResolver"]').click(); await sleep(200);
   fx.alertasExtra = null;
+  // «Atrás» devuelve Alertas con el filtro que tenía esa pantalla, no con el último usado.
+  all('#alert-chips [data-action="alertasEstado"]')[2].click(); await sleep(200);
+  $('.nav-item[data-view="inicio"]').click(); await sleep(700);
+  $('#inicio-contenido [data-action="alertasVerAbiertas"]').click(); await sleep(500);
+  if(!/Abiertas/.test($('#alert-chips [aria-pressed="true"]').textContent)) fail('alertas(cliente): desde Inicio debe abrir en Abiertas');
+  w.history.back(); await sleep(900); w.history.back(); await sleep(900);
+  if(!$('#view-alertas').classList.contains('active') || !/Reconocidas/.test($('#alert-chips [aria-pressed="true"]').textContent)) fail('alertas(cliente): «atrás» no recupera el filtro Reconocidas: ' + $('#alert-chips [aria-pressed="true"]').textContent);
   log.push('alertas-cliente: reconocer, silenciar y resolver conservados');
 };

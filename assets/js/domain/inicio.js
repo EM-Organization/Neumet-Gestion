@@ -90,7 +90,7 @@ function causaDe(filas, ref) {
   const anormal = filas.filter(f => !esAuxilio(f) && evaluarDesgaste(f, ref).mayorAlNormal);
   if (anormal.length) {
     const presentes = new Set(anormal.flatMap(f => banderasDe(evaluarDesgaste(f, ref))));
-    const causa = BANDERAS.filter(b => presentes.has(b)).map(b => b.texto).join(' · ');
+    const causa = BANDERAS.filter(b => presentes.has(b)).map(b => b.texto).join(' y ');
     return { nivel: 'anormal', rango: 3, n: anormal.length, posiciones: posiciones(anormal), causa };
   }
   const sinMedir = filas.filter(f => f.sin_medir);
@@ -223,6 +223,6 @@ export function desgasteAlto(neumaticos) {
   return { posicion: altos[0].posicion, caida: -altos[0].comparativa.dif, otras: altos.length - 1 };
 }
 
-// Rueda que «Ver vehículo» deja seleccionada en la ficha. Con desgaste alto, la de mayor caída: es lo que solo este bloque
+// Rueda que la fila deja seleccionada en la ficha. Con desgaste alto, la de mayor caída: es lo que solo este bloque
 // revela (el peor estado ya lo listan Requieren atención y los colores del mini). Si no, la del peor cambio. Sin ninguna, null.
 export const ruedaParaVer = (peor, alto) => (alto ? alto.posicion : peor ? peor.posicion : null);

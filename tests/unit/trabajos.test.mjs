@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { presentacionAccion, datoAccion, lunesDeLaSemana, bajada, textoBajada, resumenInspeccion, pestanaVecina } from '../../assets/js/domain/trabajos.js';
+import { presentacionAccion, datoAccion, lunesDeLaSemana, bajada, textoBajada, datosInspeccion, pestanaVecina } from '../../assets/js/domain/trabajos.js';
 
 test('solo retirar va en rojo', () => {
   assert.equal(presentacionAccion('retirar').color, 'red');
@@ -31,8 +31,8 @@ test('bajada entre mediciones', () => {
 
 test('resumen de una inspección', () => {
   const pos = [{ mm: 9, mm_antes: 11 }, { mm: 8, mm_antes: null }];
-  assert.equal(resumenInspeccion({ km: 3000, posiciones: pos }), '2 posiciones · mayor bajada 2,0 mm · 3.000 km desde la anterior');
-  assert.equal(resumenInspeccion({ km: null, posiciones: [pos[1]] }), '1 posición · sin medición anterior');
+  assert.deepEqual(datosInspeccion({ km: 3000, posiciones: pos }), ['2 posiciones', 'mayor bajada 2,0 mm', '3.000 km desde la anterior']);
+  assert.deepEqual(datosInspeccion({ km: null, posiciones: [pos[1]] }), ['1 posición', 'sin medición anterior']);
 });
 
 test('las flechas recorren las pestañas con vuelta', () => {

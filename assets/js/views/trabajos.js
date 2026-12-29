@@ -5,8 +5,9 @@ import { db } from '../core/supabase.js';
 import { html, setHtml, joinHtml } from '../core/html.js';
 import { showToast, userError } from '../core/ui.js';
 import { chip, estadoVacio, estadoCarga, estadoError, filaEstado } from '../core/componentes.js';
+import { datos, abrirConLaFila } from '../core/filas.js';
 import { isClienteMode, currentClienteId } from '../core/auth.js';
-import { registerView, switchView } from '../core/nav.js';
+import { registerView, switchView, actualizarPantalla } from '../core/nav.js';
 import { registerActions } from '../core/actions.js';
 import { contextoListo, hayFiltroSeccional, sucursalSeleccionada, nombreSucursal } from '../core/seccional.js';
 import { enSucursal, AYUDA_TODAS_SUCURSALES } from '../domain/seccional.js';
@@ -17,7 +18,7 @@ import { nombrePosicion } from '../domain/posicion.js';
 import { tipoLayout } from '../domain/distribucion.js';
 import { fmtFecha, fmtMm, plural } from '../domain/formato.js';
 import {
-  pestanaVecina, presentacionAccion, datoAccion, lunesDeLaSemana, bajada, textoBajada, resumenInspeccion,
+  pestanaVecina, presentacionAccion, datoAccion, lunesDeLaSemana, bajada, textoBajada, datosInspeccion,
 } from '../domain/trabajos.js';
 
 const $ = id => document.getElementById(id);
@@ -40,7 +41,7 @@ function filaAccion(vehiculo, tipo, a) {
   const conPos = a.posicion !== null && a.posicion !== undefined;
   const dato = datoAccion(a);
   return html`<li>${chip(p.color, p.texto, p.simbolo)}
-    <button type="button" class="trab-pos" data-action="verVehiculo" data-args="${JSON.stringify(conPos ? [vehiculo, a.posicion] : [vehiculo])}">${conPos ? nombrePosicion(a.posicion, tipo) : 'Vehículo'}</button>
+    ${conPos ? html`<button type="button" class="trab-pos" data-action="verVehiculo" data-args="${JSON.stringify([vehiculo, a.posicion])}">${nombrePosicion(a.posicion, tipo)}</button>` : ''}
     ${dato ? html`<span class="trab-dato">${dato}</span>` : ''}</li>`;
 }
 
@@ -80,24 +81,24 @@ let guardando = false;
 function tarjetaInspeccion(v) {
   const tipo = tipoLayout(v);
   const revisada = !!v.revisada_at;
-  return html`<section class="trab-card ${revisada ? 'trab-revisada' : ''}" data-vehiculo="${v.vehiculo_id}">
+  return html`<section class="trab-card" data-vehiculo="${v.vehiculo_id}">
     <div class="trab-cab">
       <div>
         <h3 class="trab-titulo">${nombreVehiculo(v.nombre, [v.vehiculo_id])}${v.patente ? html` <span class="dash-fleet-pat">${v.patente}</span>` : ''}</h3>
-        <div class="trab-dato">${resumenInspeccion(v)}</div>
+        <div class="trab-dato">${datos(datosInspeccion(v))}</div>
       </div>
       ${revisada
     ? html`<div class="trab-marca">${chip('green', 'Revisada', '✓')} <button type="button" class="btn ghost" data-action="inspeccionMarcar" data-args="${JSON.stringify([v.vehiculo_id, false])}">Deshacer</button></div>`
-    : html`<button type="button" class="btn primary" data-action="inspeccionMarcar" data-args="${JSON.stringify([v.vehiculo_id, true])}">Marcar revisada</button>`}
+    : html`<button type="button" class="btn" data-action="inspeccionMarcar" data-args="${JSON.stringify([v.vehiculo_id, true])}">Marcar revisada</button>`}
     </div>
     <details><summary>Ver posiciones</summary>
-      <div class="table-wrap"><table class="trab-tabla">
-        <thead><tr><th scope="col">Posición</th><th scope="col">Anterior</th><th scope="col">Actual</th><th scope="col">Cambio</th></tr></thead>
+      <div class="trab-pos-tabla"><table class="trab-tabla">
+        <thead><tr><th scope="col">Posición</th><th scope="col" class="num">Anterior</th><th scope="col" class="num">Actual</th><th scope="col" class="num">Cambio</th></tr></thead>
         <tbody>${joinHtml(v.posiciones.map(p => html`<tr>
           <td>${nombrePosicion(p.posicion, tipo)}${p.sospechosa ? html` ${chip('orange', 'A revisar', '◎')}` : ''}</td>
-          <td>${fmtMm(p.mm_antes)}${p.antes_at ? html` <span class="trab-dato">${fmtFecha(p.antes_at)}</span>` : ''}</td>
-          <td>${fmtMm(p.mm)}</td>
-          <td>${textoBajada(bajada(p))}</td></tr>`))}</tbody>
+          <td class="num">${p.antes_at ? html`<span class="trab-dato">${fmtFecha(p.antes_at)}</span> ` : ''}${fmtMm(p.mm_antes)}</td>
+          <td class="num">${fmtMm(p.mm)}</td>
+          <td class="num">${textoBajada(bajada(p))}</td></tr>`))}</tbody>
       </table></div>
     </details>
   </section>`;
@@ -106,7 +107,7 @@ function tarjetaInspeccion(v) {
 function pintarInspecciones() {
   const pendientes = inspecciones.filter(v => !v.revisada_at).length;
   $('insp-total').textContent = inspecciones.length
-    ? `${plural(inspecciones.length, 'vehículo')} · ${pendientes ? `${pendientes} sin revisar` : 'todo revisado'}` : '';
+    ? `${plural(inspecciones.length, 'vehículo')}, ${pendientes ? `${pendientes} sin revisar` : 'todo revisado'}` : '';
   setHtml($('insp-lista'), inspecciones.length
     ? joinHtml(inspecciones.map(tarjetaInspeccion))
     : vacio('Sin mediciones en esta fecha'));
@@ -130,8 +131,7 @@ async function marcar(vehiculoId, revisada) {
   try {
     const { error } = await db.rpc('inspeccion_revisar', { p_vehiculo_id: Number(vehiculoId), p_fecha: $('insp-fecha').value, p_revisada: !!revisada });
     if (error) { showToast(userError(error), true); return; }
-    showToast(revisada ? 'Inspección revisada' : 'Marca quitada');
-    // Se actualiza en el lugar: recargar reordenaría la lista bajo el cursor.
+    // Sin aviso: la tarjeta cambia a la vista y el total se anuncia. Se actualiza en el lugar: recargar reordenaría la lista bajo el cursor.
     const v = inspecciones.find(x => x.vehiculo_id === Number(vehiculoId));
     if (v) v.revisada_at = revisada ? new Date().toISOString() : null;
     pintarInspecciones();
@@ -139,22 +139,23 @@ async function marcar(vehiculoId, revisada) {
 }
 
 // ── Del mes ──
+let mes = ''; // vacío = el mes actual
 // Solo lo que pide acción se marca (mayor desgaste y límite): el resto queda como dato.
 function celdaMinimo(mm, th) {
   const id = wearStatus(mm, th);
-  if (id !== 'limite' && id !== 'mayor') return fmtMm(mm);
+  if (id !== 'limite' && id !== 'mayor') return html`<span class="trab-mm">${fmtMm(mm)}</span>`;
   return html`<span class="badge ${id === 'limite' ? 'red' : 'orange'}" title="${ESTADOS[id].texto}"><span aria-hidden="true">${ESTADOS[id].simbolo}</span> ${fmtMm(mm)}<span class="sr-only">, ${ESTADOS[id].texto}</span></span>`;
 }
 async function cargarMes() {
   const mio = ++pedido;
   const tbody = $('mes-tbody');
   $('mes-total').textContent = '';
-  setHtml(tbody, filaEstado(5, estadoCarga('Cargando coches…')));
+  setHtml(tbody, filaEstado(5, estadoCarga('Cargando vehículos…')));
   await contextoListo();
   const filas = [];
   let data = null;
   for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
-    const r = await db.rpc('vehiculos_inspeccionados', { p_cliente_id: currentClienteId, p_mes: $('mes-mes').value || null, p_pagina: pagina, p_por_pagina: POR_PAGINA, p_sucursal_id: sucursal() });
+    const r = await db.rpc('vehiculos_inspeccionados', { p_cliente_id: currentClienteId, p_mes: mes || null, p_pagina: pagina, p_por_pagina: POR_PAGINA, p_sucursal_id: sucursal() });
     if (mio !== pedido) return;
     if (r.error) { console.error(r.error); setHtml(tbody, filaEstado(5, estadoError('', 'trabajosRecargar'))); return; }
     data = r.data; filas.push(...data.vehiculos);
@@ -165,15 +166,15 @@ async function cargarMes() {
   if (mio !== pedido) return;
   const th = umbralesEstado(umbralesDe(u.data?.[0]));
   $('mes-mes').value = data.mes;
-  $('mes-total').textContent = `${plural(data.total_vehiculos, 'coche')}${filas.length < data.total_vehiculos ? ' (lista incompleta)' : ''}`;
+  $('mes-total').textContent = `${plural(data.total_vehiculos, 'vehículo')}${filas.length < data.total_vehiculos ? ' (lista incompleta)' : ''}`;
   setHtml(tbody, filas.length
     ? joinHtml(filas.map(v => html`<tr data-vehiculo="${v.id}">
         <td>${nombreVehiculo(v.numero_coche || v.matricula, [Number(v.id)])}${v.numero_coche && v.matricula ? html` <span class="dash-fleet-pat">${v.matricula}</span>` : ''}</td>
         <td>${v.sucursal || '—'}</td>
         <td>${fmtFecha(v.ultima_inspeccion)}</td>
-        <td>${v.cantidad_inspecciones}</td>
-        <td>${celdaMinimo(v.mm_minimo, th)}</td></tr>`))
-    : filaEstado(5, vacio('Sin coches inspeccionados en el mes')));
+        <td class="num">${v.cantidad_inspecciones}</td>
+        <td class="num">${celdaMinimo(v.mm_minimo, th)}</td></tr>`))
+    : filaEstado(5, vacio('Sin vehículos inspeccionados en el mes')));
 }
 const loadMes = () => (isClienteMode() ? cargarMes() : undefined);
 
@@ -208,10 +209,26 @@ export function init() {
       ir(otra);
     });
   });
-  $('mes-mes').addEventListener('change', loadMes);
-  $('insp-fecha').addEventListener('change', e => { fecha = e.target.value || null; loadInspecciones(); });
+  const url = new URLSearchParams(location.search);
+  if (url.get('vista') === 'inspecciones') pantallaDia.restaurar({ fecha: url.get('fecha') });
+  if (url.get('vista') === 'inspeccionados') pantallaMes.restaurar({ mes: url.get('mes') });
+  $('mes-mes').addEventListener('change', () => { mes = $('mes-mes').value; actualizarPantalla(); loadMes(); });
+  $('insp-fecha').addEventListener('change', e => { fecha = e.target.value || null; actualizarPantalla(); loadInspecciones(); });
+  abrirConLaFila($('trab-lista'), '.trab-acciones li', '.trab-pos');
+  abrirConLaFila($('mes-tbody'), 'tr', '.alert-veh');
 }
 
+// El día y el mes elegidos sobreviven a la recarga y a «atrás» (core/nav.js).
+const pantallaDia = {
+  estado: () => ({ fecha }),
+  restaurar: e => { fecha = /^\d{4}-\d{2}-\d{2}$/.test(e.fecha) ? e.fecha : null; },
+  query: e => `?vista=inspecciones${e?.fecha ? `&fecha=${e.fecha}` : ''}`,
+};
+const pantallaMes = {
+  estado: () => ({ mes }),
+  restaurar: e => { mes = /^\d{4}-\d{2}$/.test(e.mes) ? e.mes : ''; },
+  query: e => `?vista=inspeccionados${e?.mes ? `&mes=${e.mes}` : ''}`,
+};
 registerView('trabajos', 'Trabajos', load);
-registerView('inspecciones', 'Inspecciones', loadInspecciones, { menu: 'trabajos' });
-registerView('inspeccionados', 'Coches inspeccionados', loadMes, { menu: 'trabajos' });
+registerView('inspecciones', 'Inspecciones', loadInspecciones, { menu: 'trabajos', pantalla: pantallaDia });
+registerView('inspeccionados', 'Vehículos inspeccionados', loadMes, { menu: 'trabajos', pantalla: pantallaMes });
