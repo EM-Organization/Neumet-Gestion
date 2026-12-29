@@ -16,6 +16,12 @@ Reglas para todo texto visible: títulos, botones, estados vacíos, placeholders
 8. Puntos suspensivos con el carácter «…» (no tres puntos) en estados de carga.
 9. Los comentarios del código explican el porqué, no narran lo obvio; sin tono informal.
 
+Formularios y diálogos:
+
+- Obligatoriedad: solo se marca «(opcional)» en la etiqueta; sin asteriscos ni «(obligatorio)».
+- Botones con verbo y objeto («Registrar costo», «Guardar cambios»), no «Guardar», «Aceptar» o «Enviar» a secas.
+- Un error se muestra una vez: si el diálogo queda abierto, va dentro del diálogo y no se repite en un aviso.
+
 ## 2. Ejemplos antes y después
 
 | Antes | Después |

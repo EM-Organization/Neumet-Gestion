@@ -26,8 +26,6 @@ export const CONDICIONES = [
 export const CONDICIONES_MANUALES = CONDICIONES.filter(c => c.id === 'reparado' || c.id === 'recauchutado');
 
 export const etiquetaCondicion = id => (CONDICIONES.find(c => c.id === id) || {}).label || String(id ?? '—');
-// Clase del distintivo; el texto siempre acompaña al color.
-export const claseCondicion = id => (CONDICIONES.some(c => c.id === id) ? `cond-${id}` : 'cond-usado');
 
 const vacio = v => v === null || v === undefined || String(v).trim() === '';
 const idONull = v => (vacio(v) ? null : Number(v));

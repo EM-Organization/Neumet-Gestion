@@ -1,11 +1,12 @@
 // Mediciones: exportación CSV y reporte imprimible (PDF vía ventana de impresión).
 import { db } from '../core/supabase.js';
-import { html, setHtml } from '../core/html.js';
+import { html } from '../core/html.js';
 import { showToast, userError } from '../core/ui.js';
 import { ACTIONS } from '../core/actions.js';
 import { UMBRALES, wearStatus, huellaMinima } from '../domain/desgaste.js';
 import { ESTADOS, BUENO_O_POCO } from '../domain/estado-desgaste.js';
 import { med } from './mediciones-state.js';
+import { fmtFecha, fmtMm } from '../domain/formato.js';
 import { etiquetaCoche } from '../domain/coche.js';
 
 export async function exportMedicionesCSV(){
@@ -22,7 +23,7 @@ export async function exportMedicionesCSV(){
     .order('created_at',{ascending:false});
 
   btn.disabled=false;
-  setHtml(btn, html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Exportar CSV`);
+  btn.textContent='Exportar CSV';
 
   if(error){ showToast(userError(error),true); return; }
   if(!data||!data.length){ showToast('No hay mediciones para exportar',true); return; }
@@ -30,7 +31,7 @@ export async function exportMedicionesCSV(){
   const vehNombre=veh?veh.nombre:'vehiculo';
   const rows=[['Fecha','Posición','Interno (mm)','Centro (mm)','Externo (mm)','Promedio (mm)']];
   data.forEach(r=>{
-    const fecha=new Date(r.created_at).toLocaleString('es-UY',{timeZone:'America/Montevideo',hour12:false});
+    const fecha=new Date(r.created_at).toLocaleString('es-UY',{timeZone:'America/Montevideo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
     rows.push([fecha,r.posicion,r.mm1??'',r.mm2??'',r.mm3??'',r.promedio!=null?parseFloat(r.promedio).toFixed(1):'']);
   });
 
@@ -85,12 +86,6 @@ export async function generarReportePDF(){
     const neumMap={};
     (neums||[]).forEach(n=>{ neumMap[n.posicion]=n; });
 
-    const fmtDate=s=>s?new Date(s).toLocaleDateString('es-UY',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
-    const fmtMM=v=>v!=null?parseFloat(v).toFixed(1)+'mm':'—';
-    const fmtAvg=arr=>{
-      const vals=arr.map(x=>x.promedio!=null?parseFloat(x.promedio):null).filter(v=>v!=null);
-      return vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)+'mm':'—';
-    };
     const statusColor=mm=>{
       if(mm==null) return '#8e8e93';
       const st=wearStatus(mm);
@@ -100,7 +95,7 @@ export async function generarReportePDF(){
       if(mm==null) return ESTADOS.sinDatos.texto;
       const st=wearStatus(mm);
       const e=st==='desgaste_limite'?ESTADOS.limite:st==='mayor_desgaste'?ESTADOS.mayor:st==='poco_desgaste'?ESTADOS.poco:ESTADOS.bueno;
-      return e.texto.toUpperCase();
+      return `${e.simbolo} ${e.texto}`;
     };
 
     // Construir filas de la tabla de neumáticos
@@ -139,24 +134,21 @@ export async function generarReportePDF(){
       let variacion='';
       if(sparkVals.length>=2){
         const diff=sparkVals[sparkVals.length-1]-sparkVals[0];
-        const diffStr=diff.toFixed(1);
-        variacion=diff<0
-          ?html`<span style="color:#c0392b">▼ ${Math.abs(diff).toFixed(1)}mm</span>`
-          :html`<span style="color:#1a7f37">▲ ${diffStr}mm</span>`;
+        variacion=diff<0?`−${fmtMm(Math.abs(diff))}`:`+${fmtMm(diff)}`; // gastarse es lo normal: sin rojo ni flecha
       }
 
       return html`<tr>
-        <td style="font-weight:700;color:var(--text-primary)">Pos. ${pos}</td>
+        <td style="font-weight:700;color:var(--text-primary)">P${pos}</td>
         <td>${(n?.marca||'—')}</td>
         <td>${(n?.modelo||'—')}</td>
-        <td>${n?.fecha_compra?fmtDate(n.fecha_compra):'—'}</td>
+        <td>${n?.fecha_compra?fmtFecha(`${n.fecha_compra}T00:00:00`):'—'}</td>
         <td style="text-align:center">
           <span style="display:inline-block;padding:2px 8px;border-radius:5px;font-size:13px;font-weight:700;background:${color}18;color:${color};border:1px solid ${color}40">
             ${label}
           </span><br>
-          <span style="font-size:16px;font-weight:700;color:${color}">${fmtMM(minMM)}</span>
+          <span style="font-size:16px;font-weight:700;color:${color}">${fmtMm(minMM)}</span>
         </td>
-        <td style="text-align:center">${fmtDate(ultima?.created_at||null)}</td>
+        <td style="text-align:center">${fmtFecha(ultima?.created_at)}</td>
         <td style="text-align:center">${sparkSVG}</td>
         <td style="text-align:center">${variacion||'—'}</td>
       </tr>`;
@@ -177,7 +169,7 @@ export async function generarReportePDF(){
 <head>
 <meta charset="UTF-8"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-<title>Reporte NEUMET · ${etiquetaCoche(veh?.nombre)}</title>
+<title>Reporte NEUMET, ${etiquetaCoche(veh?.nombre)}</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#383424;padding:40px;font-size:16px}
@@ -197,13 +189,12 @@ export async function generarReportePDF(){
   .kpi.warn .kpi-n,.kpi.mayor .kpi-n{color:#b25000}
   .kpi.crit .kpi-n,.kpi.limite .kpi-n{color:#c0392b}
   .kpi.total .kpi-n{color:#383424}
-  h3{font-size:13px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#615A3F;margin-bottom:12px}
+  h3{font-size:13px;font-weight:700;color:#615A3F;margin-bottom:12px}
   table{width:100%;border-collapse:collapse;font-size:16px}
   thead tr{background:#EBEBEB}
-  th{padding:10px 12px;text-align:left;font-size:13px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#615A3F;border-bottom:1px solid #e5e5ea}
+  th{padding:10px 12px;text-align:left;font-size:13px;font-weight:700;color:#615A3F;border-bottom:1px solid #e5e5ea}
   td{padding:11px 12px;border-bottom:1px solid #f2f2f2;vertical-align:middle}
   tr:last-child td{border-bottom:none}
-  .footer{margin-top:32px;padding-top:16px;border-top:1px solid #e5e5ea;font-size:13px;color:#615A3F;display:flex;justify-content:space-between}
   @media print{
     .no-print{display:none}
     table{page-break-inside:avoid}
@@ -218,16 +209,16 @@ export async function generarReportePDF(){
   </div>
   <div class="report-meta">
     <div><strong>Vehículo:</strong> ${(etiquetaCoche(veh?.nombre)||'—')}</div>
-    <div><strong>Patente:</strong> ${(veh?.patente||'—')}</div>
-    <div><strong>Fecha:</strong> ${fmtDate(new Date().toISOString())}</div>
+    <div><strong>Matrícula:</strong> ${(veh?.patente||'—')}</div>
+    <div><strong>Fecha:</strong> ${fmtFecha(new Date())}</div>
   </div>
 </div>
 
 <div class="kpis">
   <div class="kpi total"><div class="kpi-n">${posiciones.length}</div><div class="kpi-l">Posiciones totales</div></div>
-  <div class="kpi ok"><div class="kpi-n">${nuevo + poco}</div><div class="kpi-l">${BUENO_O_POCO} (≥5mm)</div></div>
-  <div class="kpi mayor"><div class="kpi-n">${mayor}</div><div class="kpi-l">${ESTADOS.mayor.texto} (3–4.9mm)</div></div>
-  <div class="kpi limite"><div class="kpi-n">${limite}</div><div class="kpi-l">${ESTADOS.limite.texto} (&lt;3mm)</div></div>
+  <div class="kpi ok"><div class="kpi-n">${nuevo + poco}</div><div class="kpi-l">${BUENO_O_POCO} (5 mm o más)</div></div>
+  <div class="kpi mayor"><div class="kpi-n">${mayor}</div><div class="kpi-l">${ESTADOS.mayor.texto} (de 3 a 4,9 mm)</div></div>
+  <div class="kpi limite"><div class="kpi-n">${limite}</div><div class="kpi-l">${ESTADOS.limite.texto} (menos de 3 mm)</div></div>
 </div>
 
 <h3>Detalle por posición</h3>
@@ -247,11 +238,6 @@ export async function generarReportePDF(){
   <tbody>${filasNeums}</tbody>
 </table>
 
-<div class="footer">
-  <span>NEUMET · Sistema de gestión de neumáticos</span>
-  <span>Generado el ${fmtDate(new Date().toISOString())}</span>
-</div>
-
 </body>
 </html>`;
 
@@ -261,7 +247,7 @@ export async function generarReportePDF(){
     showToast(userError(e),true);
   } finally{
     btn.disabled=false;
-    setHtml(btn, html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> Reporte PDF`);
+    btn.textContent='Reporte imprimible';
   }
 }
 

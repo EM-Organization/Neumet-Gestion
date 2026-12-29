@@ -94,6 +94,17 @@ window.visualScene = async function(name, w, d, sleep, fail, log){
     'odometros': async function(){ nav('vehiculos'); await sleep(900); click('#btn-odometros'); await sleep(700); if(!$('#odo-lista input')) fail('escena '+name+': sin vehículos'); },
     'stock-detalle': async function(){ nav('stock'); await sleep(900); click('#stk-lista .stk-ver'); await sleep(700); if(!$('#modal-neumatico').classList.contains('show')) fail('escena '+name+': sin detalle'); },
     'mediciones': async function(){ nav('mediciones'); await sleep(800); },
+    'mediciones-rueda': async function(){
+      nav('mediciones'); await sleep(800);
+      var elegir = function(id){ var s = $(id); s.value = s.options[1].value; s.dispatchEvent(new w.Event('change',{bubbles:true})); };
+      if($('#med-cliente-select').getClientRects().length){ elegir('#med-cliente-select'); await sleep(700); }
+      elegir('#med-vehiculo-select'); await sleep(900);
+      var g = $('#med-truck-svg g[cursor="pointer"]'); if(!g){ fail('escena '+name+': sin ruedas'); return; }
+      g.dispatchEvent(new w.MouseEvent('click',{bubbles:true})); await sleep(700); $('#med-detail-card').scrollIntoView(); await sleep(200);
+    },
+    'mediciones-dispositivo': async function(){ nav('mediciones'); await sleep(800); click('[data-mode="dispositivo"]'); await sleep(700); click('#med-device-list .device-item'); await sleep(700); click('#med-sessions-list .session-item'); await sleep(700); },
+    'stock-editar': async function(){ nav('stock'); await sleep(800); click('[data-cubierta="31"] [data-action="cubiertaEditar"]'); await sleep(500); },
+    'stock-sin-resultados': async function(){ nav('stock'); await sleep(800); var i = $('#search-stock'); i.value = 'zzz'; i.dispatchEvent(new w.Event('input',{bubbles:true})); await sleep(300); },
     'clientes': async function(){ nav('clientes'); await sleep(800); },
     'ficha': async function(){ nav('clientes'); await sleep(800); click('#tbody-clientes [data-action="abrirFichaCliente"]'); await sleep(900); },
     'stock': async function(){ nav('stock'); await sleep(800); },

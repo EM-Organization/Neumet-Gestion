@@ -7,6 +7,7 @@ import { TIPO_LABEL, textoNota } from '../domain/ciclo-vida.js';
 import { fmtNum, fmtFecha, fmtMm } from '../domain/formato.js';
 import { huellaMinima } from '../domain/desgaste.js';
 import { codigoSinQuema } from '../domain/quema.js';
+import { etiquetaBanda } from '../domain/recauchutado.js';
 import { etiquetaCoche } from '../domain/coche.js';
 
 const $ = id => document.getElementById(id);
@@ -16,11 +17,11 @@ const dato = (t, v) => (v === null || v === undefined || v === '' ? '' : html`<d
 
 function datos(c, extra) {
   return html`<dl class="neu-datos">${joinHtml([
-    dato('Número de quema', c.numero_quema || 'Sin cargar'), dato('Código', codigoSinQuema(c)), dato('Condición', extra.condicion), dato('Vida', c.vida ? `Recauchutado ${c.vida}` : 'Sin recauchutar'),
+    dato('Número de quema', c.numero_quema || 'Sin cargar'), dato('Código', codigoSinQuema(c)), dato('Condición', extra.condicion), dato('Vida', etiquetaBanda(c.vida)),
     dato('Ubicación', extra.ubicacion), dato('Medida', c.medida), dato('DOT', c.dot),
     dato('Profundidad inicial', c.profundidad_inicial_mm === null || c.profundidad_inicial_mm === undefined ? 'Sin cargar' : fmtMm(c.profundidad_inicial_mm)),
     dato('Fecha de compra', c.fecha_compra ? fmtFecha(new Date(`${c.fecha_compra}T00:00:00`)) : ''), dato('Precio', extra.precio),
-    dato('Proveedor', c.proveedor), dato('Factura', c.factura), dato('Soporte', c.soporte), dato('Km', extra.km), dato('Costo por km', extra.cpk),
+    dato('Proveedor', c.proveedor), dato('Factura', c.factura), dato('Soporte', c.soporte), dato('Km totales', extra.km), dato('Costo por km', extra.cpk),
   ])}</dl>`;
 }
 
@@ -50,10 +51,11 @@ export async function abrirDetalleNeumatico(c, extra) {
   if (mio !== pedido) return;
   const vehiculos = new Map((v.data || []).map(x => [x.id, x]));
   setHtml($('neu-det-cuerpo'), html`${datos(c, extra)}
-    <h4>Mediciones</h4>${mediciones.length ? html`<table class="ciclo-tabla"><thead><tr><th scope="col">Fecha</th><th scope="col">Vehículo</th><th scope="col">Huella mínima</th></tr></thead><tbody>${
-      joinHtml(mediciones.map(m => html`<tr><td data-label="Fecha">${fmtFecha(m.created_at)}</td><td data-label="Vehículo">${m.vehiculo_id ? nombreDe(vehiculos, m.vehiculo_id) : '—'}</td><td data-label="Huella mínima">${fmtMm(huellaMinima(m))}</td></tr>`))}</tbody></table>`
+    <h4>Mediciones</h4>${mediciones.length ? html`<table class="ciclo-tabla"><thead class="th-natural"><tr><th scope="col">Fecha</th><th scope="col">Vehículo</th><th scope="col" class="num">Huella mínima</th></tr></thead><tbody>${
+      joinHtml(mediciones.map(m => html`<tr><td data-label="Fecha">${fmtFecha(m.created_at)}</td><td data-label="Vehículo">${m.vehiculo_id ? nombreDe(vehiculos, m.vehiculo_id) : '—'}</td><td data-label="Huella mínima" class="num">${fmtMm(huellaMinima(m))}</td></tr>`))}</tbody></table>`
     : html`<p class="seg-sub">Sin mediciones registradas.</p>`}
-    <h4>Historial</h4>${eventos.length ? html`<ul class="vd-eventos">${joinHtml(eventos.map(e => html`<li><strong>${fmtFecha(e.created_at)}</strong> · ${TIPO_LABEL[e.tipo] || e.tipo}${e.vehiculo_id ? ` · ${nombreDe(vehiculos, e.vehiculo_id)}` : ''}${e.odometro_km !== null && e.odometro_km !== undefined ? ` · ${fmtNum(e.odometro_km)} km` : ''}${e.notas ? ` · ${textoNota(e.notas)}` : ''}</li>`))}</ul>`
+    <h4>Historial</h4>${eventos.length ? html`<table class="ciclo-tabla"><thead class="th-natural"><tr><th scope="col">Fecha</th><th scope="col">Movimiento</th><th scope="col">Vehículo</th><th scope="col" class="num">Odómetro</th></tr></thead><tbody>${
+      joinHtml(eventos.map(e => html`<tr><td data-label="Fecha">${fmtFecha(e.created_at)}</td><td data-label="Movimiento"><span>${TIPO_LABEL[e.tipo] || e.tipo}${e.notas ? html`<span class="seg-sub">${textoNota(e.notas)}</span>` : ''}</span></td><td data-label="Vehículo">${e.vehiculo_id ? nombreDe(vehiculos, e.vehiculo_id) : '—'}</td><td data-label="Odómetro" class="num">${e.odometro_km !== null && e.odometro_km !== undefined ? `${fmtNum(e.odometro_km)} km` : '—'}</td></tr>`))}</tbody></table>`
     : html`<p class="seg-sub">Sin movimientos registrados.</p>`}`);
 }
 

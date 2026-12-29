@@ -6,6 +6,8 @@ import { isClienteMode, currentClienteId } from '../core/auth.js';
 import { ACTIONS } from '../core/actions.js';
 import { med } from './mediciones-state.js';
 import { medDrawTruck, medUpdateCounters } from './mediciones-camion.js';
+import { fmtFechaHora, fmtMm, plural } from '../domain/formato.js';
+import { estadoCarga } from '../core/componentes.js';
 import { etiquetaCoche } from '../domain/coche.js';
 
 // ── MEDICIONES TABS ──
@@ -18,18 +20,20 @@ export function medSwitchMode(mode){
   document.getElementById('med-panel-dispositivo').style.display= isVeh?'none':'block';
   document.getElementById('med-counters-card').style.display    = 'none';
   document.getElementById('med-sessions-card').style.display    = isVeh?'none':'flex';
+  // Exportar y el reporte parten del vehículo elegido: por dispositivo no tienen de dónde salir.
+  document.querySelector('.med-acciones').style.display        = isVeh?'':'none';
   document.getElementById('med-truck-card').style.display       = 'none';
   document.getElementById('med-empty').style.display            = 'flex';
   document.getElementById('med-tire-detail').style.display      = 'none';
   document.getElementById('med-loading').style.display          = 'none';
   document.getElementById('med-empty-title').textContent        = isVeh?'Elegir un vehículo':'Elegir una sesión';
-  document.getElementById('med-empty-sub').textContent          = isVeh?'Después, elegir un neumático para ver sus mediciones':'Elegir un dispositivo y una sesión para ver el estado del camión';
+  document.getElementById('med-empty-sub').textContent          = isVeh?'Después, elegir un neumático para ver sus mediciones':'Elegir un dispositivo y una sesión para ver el estado del vehículo';
   med.tireData={}; med.selPos=null;
   if(!isVeh) medDeviceLoadDevices();
 }
 
 async function medDeviceLoadDevices(){
-  setHtml(document.getElementById('med-device-list'), html`<div class="loading-state"><div class="spinner"></div></div>`);
+  setHtml(document.getElementById('med-device-list'), estadoCarga());
 
   // MACs con mediciones (filtrar por cliente si aplica)
   let macQuery=db.from('mediciones').select('device_id').not('device_id','is',null);
@@ -63,15 +67,16 @@ function medDeviceRenderList(){
     (d.cliente||'').toLowerCase().includes(q)
   );
   if(!filtered.length){
-    setHtml(container, html`<div style="padding:20px;text-align:center;font-size:var(--t-texto);color:var(--text-tertiary)">Sin dispositivos</div>`);
+    setHtml(container, html`<div class="med-vacio">${q?'Ningún dispositivo coincide':'Sin dispositivos con mediciones'}</div>`);
     return;
   }
   setHtml(container, joinHtml(filtered.map(d=>html`
-    <div class="device-item ${med.selDevice===d.mac?'active':''}" data-mac="${d.mac}">
-      <div style="font-family:var(--font);font-size:var(--t-texto);font-weight:700;color:var(--text-primary)">${d.mac}</div>
-      ${d.nombre?html`<div style="font-size:var(--t-nota);color:var(--text-secondary);margin-top:1px">${d.nombre}${d.cliente?' · '+d.cliente:''}</div>`:''}
-      ${!d.registered?html`<div style="font-size:var(--t-nota);color:var(--warning);margin-top:1px">● No registrado</div>`:''}
-    </div>`)));
+    <button type="button" class="device-item ${med.selDevice===d.mac?'active':''}" data-mac="${d.mac}" aria-pressed="${med.selDevice===d.mac?'true':'false'}">
+      <strong>${d.nombre||d.mac}</strong>
+      ${d.nombre?html`<span class="med-sub">${d.mac}</span>`:''}
+      ${d.cliente?html`<span class="med-sub">${d.cliente}</span>`:''}
+      ${!d.registered?html`<span class="med-sub med-aviso">No registrado</span>`:''}
+    </button>`)));
 }
 
 export function initDispositivoMode(){
@@ -87,8 +92,8 @@ export function initDispositivoMode(){
 
 ACTIONS.medDeviceSelect=async function(mac){
   med.selDevice=mac; medDeviceRenderList();
-  document.getElementById('med-sessions-sub').textContent=mac;
-  setHtml(document.getElementById('med-sessions-list'), html`<div class="loading-state"><div class="spinner"></div>Cargando sesiones…</div>`);
+  document.getElementById('med-sessions-sub').textContent=med.allDevices.find(d=>d.mac===mac)?.nombre||mac;
+  setHtml(document.getElementById('med-sessions-list'), estadoCarga('Cargando sesiones…'));
   document.getElementById('med-sessions-card').style.display='flex';
 
   const {data,error}=await db
@@ -125,33 +130,22 @@ ACTIONS.medDeviceSelect=async function(mac){
 function medDeviceRenderSessions(){
   const container=document.getElementById('med-sessions-list');
   if(!med.deviceSessions.length){
-    setHtml(container, html`<div style="padding:32px;text-align:center;font-size:var(--t-texto);color:var(--text-tertiary)">Sin sesiones registradas</div>`);
+    setHtml(container, html`<div class="med-vacio">Sin sesiones registradas</div>`);
     return;
   }
   setHtml(container, joinHtml(med.deviceSessions.map((s,i)=>{
     const isActive=med.selSession===i;
-    const fecha=new Date(s.firstDate).toLocaleString('es-AR',{
-      day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'
-    });
     const posiciones=new Set(s.meds.map(m=>m.posicion)).size;
     const avgs=s.meds.map(m=>m.promedio!=null?parseFloat(m.promedio):null).filter(v=>v!=null);
-    const prom=avgs.length?(avgs.reduce((a,b)=>a+b,0)/avgs.length).toFixed(1):null;
+    const prom=avgs.length?fmtMm(avgs.reduce((a,b)=>a+b,0)/avgs.length):null;
     const veh=s.vehiculo;
     const rawLabel=s.patente_raw||s.numero_raw||null;
-    const vehNom=veh
-      ?`${etiquetaCoche(veh.nombre)}${veh.patente?' · '+veh.patente:''}`
-      :rawLabel?html`<span style="color:var(--warning)">Sin asignar · ${rawLabel}</span>`:'Sin matrícula';
-    const dotColor=isActive?'var(--accent-dark)':'var(--text-tertiary)';
-    return html`<div class="session-item ${isActive?'active':''}" data-action="medDeviceSessionSelect" data-args="[${i}]">
-      <div class="session-dot" style="background:${dotColor}"></div>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:var(--t-texto);font-weight:${isActive?'700':'400'};color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${vehNom}</div>
-        <div style="font-size:var(--t-nota);color:var(--text-secondary);margin-top:2px">
-          ${fecha} &nbsp;·&nbsp; ${posiciones} rueda${posiciones!==1?'s':''}${prom?html` &nbsp;·&nbsp; prom. <b>${prom}mm</b>`:''}
-        </div>
-      </div>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px;color:var(--text-tertiary);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
-    </div>`;
+    return html`<button type="button" class="session-item ${isActive?'active':''}" data-action="medDeviceSessionSelect" data-args="[${i}]" aria-pressed="${isActive?'true':'false'}">
+      <span>${veh?html`<strong>${etiquetaCoche(veh.nombre)}</strong>`:html`<strong class="med-aviso">Sin asignar</strong>`} <span class="med-sub">${(veh?veh.patente:rawLabel)||'Sin matrícula'}</span></span>
+      <span>${fmtFechaHora(s.firstDate)}</span>
+      <span class="num">${plural(posiciones,'rueda')}</span>
+      <span class="num">${prom?html`${prom} <span class="med-sub">promedio</span>`:'—'}</span>
+    </button>`;
   })));
 }
 

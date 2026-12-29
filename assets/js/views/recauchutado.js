@@ -6,11 +6,12 @@ import { showToast, userError } from '../core/ui.js';
 import { isClienteMode, currentClienteId, esAdmin, esAdminEmpresa, onLogout } from '../core/auth.js';
 import { ACTIONS, registerActions } from '../core/actions.js';
 import { registerView, vistaActiva, reloadActiveView } from '../core/nav.js';
+import { estadoCarga, estadoError } from '../core/componentes.js';
 import { fmtFecha } from '../domain/formato.js';
 import { MONEDA_DEFECTO, monedaInicial } from '../domain/costos.js';
 import { pestanasVisibles, PESTANA_RECAUCHUTADO } from '../domain/neumaticos.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
-import { ordenarCubiertas, etiquetaCubierta } from '../domain/stock-cubiertas.js';
+import { ordenarCubiertas, etiquetaCubierta, etiquetaCondicion, nombreUbicacion } from '../domain/stock-cubiertas.js';
 import { claveBusqueda } from '../domain/vehiculo-busqueda.js';
 import {
   etiquetaEstado, etiquetaBanda, accionesDe, cubiertasEnviables, validarEnvio, validarDictamen, validarRechazo, validarAceptacion,
@@ -34,14 +35,14 @@ const puedeGestionar = () => esAdminEmpresa();
 let procesos = [], cubiertas = [], sucursales = [], clientes = [], modal = null, cargaN = 0, guardando = false;
 
 const nombreCliente = id => (clientes.find(c => String(c.id) === String(id)) || {}).nombre || '';
-const etiquetaProceso = p => `${p.numero_quema || p.idneumatico || 'Sin quema'} · ${p.marca || 'Sin marca'}${p.modelo ? ' ' + p.modelo : ''}`;
+const etiquetaProceso = p => `${p.numero_quema || p.idneumatico || 'Sin quema'}, ${p.marca || 'Sin marca'}${p.modelo ? ' ' + p.modelo : ''}`;
 // Tras el turno del observador de core/modal-a11y.js, que al abrir enfoca el primer campo.
 const enfocar = id => setTimeout(() => { const el = $(id); if (el && el.getClientRects().length) el.focus(); }, 60);
 const err = msg => { $('reca-error').textContent = msg || ''; };
 const fechaTxt = f => (f ? fmtFecha(new Date(f + 'T00:00:00')) : '—');
 const MAX_LISTA_RECA = 50;
 
-// Texto visible de una cubierta en el buscador del modal (mismo formato que en el selector de Montar).
+// Texto con el que se busca una cubierta en el modal (mismo formato que en el selector de Montar).
 const textoCubierta = c => etiquetaCubierta(c, sucursales);
 
 function filtrarCubiertasReca(libres, texto) {
@@ -65,7 +66,8 @@ function pintarCubiertas(libres, texto, seleccionadaId) {
     return;
   }
   setHtml(lista, html`${filtradas.map(c => html`<label class="reca-cubierta-fila"><input type="radio" name="reca-cubierta-opt" value="${c.id}" ${String(seleccionadaId) === String(c.id) ? 'checked' : ''} data-change="recaCubiertaElegir"/>
-    <span class="reca-cubierta-txt">${textoCubierta(c)}</span></label>`)}${
+    <span class="reca-cubierta-quema">${identificadorCubierta(c)}</span> <span>${[c.marca || 'Sin marca', c.modelo].filter(Boolean).join(' ')}</span>
+    <span>${etiquetaCondicion(c.condicion)}</span> <span>${nombreUbicacion(c.sucursal_id, sucursales)}</span></label>`)}${
     libres.length > MAX_LISTA_RECA ? html`<div class="reca-cubierta-vacio">Se muestran ${filtradas.length} de ${libres.length}. Usar el buscador para acotar.</div>` : ''}`);
   $('reca-cubierta').value = seleccionadaId === undefined || seleccionadaId === null ? '' : String(seleccionadaId);
 }
@@ -95,16 +97,16 @@ function render() {
     ${procesos.map(p => html`<li class="stk-fila reca-fila" data-proceso="${p.id}">
       <span class="stk-quema">${identificadorCubierta(p)}<span class="stk-sub">${p.marca || 'Sin marca'}${p.modelo ? ' ' + p.modelo : ''}</span>${ver ? html`<span class="stk-sub">${nombreCliente(p.cliente_id) || 'Sin cliente'}</span>` : ''}</span>
       <span class="stk-desc">${p.proveedor}</span>
-      <span class="stk-cond"><span class="badge">${etiquetaEstado(p.estado)}</span>${p.motivo ? html`<span class="stk-sub">${p.motivo}</span>` : ''}</span>
+      <span class="stk-cond">${etiquetaEstado(p.estado)}${p.motivo ? html`<span class="stk-sub">${p.motivo}</span>` : ''}</span>
       <span class="stk-loc">${fechaTxt(p.fecha_envio)}</span>
       <span class="stk-compra">${etiquetaBanda(p.vida_nueva !== null && p.vida_nueva !== undefined ? p.vida_nueva : p.vida_origen)}</span>
-      <span class="stk-acc">${puedeGestionar() ? accionesDe(p.estado).map(a => html`<button type="button" class="btn ghost stk-btn" data-action="recaAbrir" data-args='["${a.id}",${p.id}]'>${a.label}</button>`) : ''}</span>
+      <span class="stk-acc">${puedeGestionar() ? accionesDe(p.estado).map(a => html`<button type="button" class="btn${a.id === 'rechazar' ? ' ghost' : ''} stk-btn" data-action="recaAbrir" data-args='["${a.id}",${p.id}]'>${a.label}</button>`) : ''}</span>
     </li>`)}</ul>`);
 }
 
 export async function loadRecauchutado() {
   const mio = ++cargaN;
-  setHtml($('reca-lista'), html`<div class="loading-state"><div class="spinner"></div></div>`);
+  setHtml($('reca-lista'), estadoCarga());
   const [rp, rc, rs, rcl] = await Promise.all([
     fetchAll((from, to) => {
       let q = db.from('recauchutados')
@@ -123,7 +125,13 @@ export async function loadRecauchutado() {
     esAdmin() ? db.from('clientes').select('id,nombre').is('deleted_at', null).order('nombre') : Promise.resolve({ data: [] }),
   ]);
   if (mio !== cargaN) return;
-  if (rp.error || rc.error) { showToast(userError(rp.error || rc.error), true); return false; }
+  if (rp.error || rc.error) {
+    const m = userError(rp.error || rc.error);
+    // Desde Stock la lista no está a la vista: el fallo se avisa. En su pantalla se dice en el lugar, con la salida.
+    if (vistaActiva() !== 'recauchutado') showToast(m, true);
+    setHtml($('reca-lista'), estadoError('', 'loadRecauchutado'));
+    return false;
+  }
   procesos = rp.rows || [];
   cubiertas = rc.rows || [];
   sucursales = rs.error ? [] : (rs.data || []);
@@ -174,7 +182,7 @@ registerActions({
     }
     pintarCubiertas(libres, $('reca-cubierta-buscar').value, modal.cubiertaId);
     mostrarCampos('enviar'); err('');
-    $('reca-guardar').textContent = 'Enviar';
+    $('reca-guardar').textContent = TITULOS.enviar;
     $('modal-reca').classList.add('show');
     enfocar(elegida !== null ? 'reca-proveedor' : 'reca-cubierta-buscar');
   },
@@ -190,7 +198,7 @@ registerActions({
     $('reca-moneda').value = moneda; $('reca-fecha').value = hoyISO(); $('reca-fecha').max = hoyISO();
     setHtml($('reca-sucursal'), opcionesSucursal(p.cliente_id));
     mostrarCampos(modo, 'apto'); err('');
-    $('reca-guardar').textContent = modo === 'aceptar' ? 'Aceptar' : modo === 'rechazar' ? 'Rechazar' : 'Guardar';
+    $('reca-guardar').textContent = TITULOS[modo];
     $('modal-reca').classList.add('show');
     enfocar({ dictamen: 'reca-dictamen', aceptar: 'reca-profundidad', rechazar: 'reca-motivo' }[modo]);
   },
@@ -226,7 +234,7 @@ registerActions({
       if (error) {
         const m = traducirErrorRecauchutado(error);
         if (m === ERROR_GENERICO_RECAUCHUTADO) console.error(error); // los rechazos de negocio no son fallos
-        err(m); showToast(m, true);
+        err(m);
         return;
       }
       ACTIONS.recaCerrar();
