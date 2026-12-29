@@ -13,7 +13,8 @@
   :where(html, body) { font-variant-numeric: tabular-nums; }
   html, body { background: var(--bg); color: var(--text-primary); font-family: var(--font); font-size: var(--t-texto); -webkit-font-smoothing: antialiased; min-height: 100vh; }
   /* Barra de desplazamiento fina y con su lugar reservado en el panel: el contenido no cambia de ancho entre pantallas. */
-  html:has(#app:not(.hidden)) { scrollbar-gutter: stable; }
+  /* Barra siempre presente, no scrollbar-gutter: el lugar reservado en la raíz se pinta de blanco junto al fondo gris. */
+  html:has(#app:not(.hidden)) { overflow-y: scroll; }
   * { scrollbar-width: thin; scrollbar-color: rgba(56,52,36,0.3) transparent; }
   ::selection { background: var(--accent-border); }
 
@@ -434,8 +435,8 @@
   .odo-estado:empty { display:none; }
   .odo-resumen { margin-right:auto; font-size:var(--t-nota); color:var(--text-secondary); }
   .stk-fila[data-cubierta] { cursor:pointer; }
-  @media (hover: hover) { .stk-fila[data-cubierta]:hover { background:var(--surface-2); } .stk-fila[data-cubierta]:hover .stk-ver { text-decoration:underline; } }
-  .stk-ver { background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; text-align:left; text-underline-offset:3px; }
+  @media (hover: hover) { .stk-fila[data-cubierta]:hover { background:var(--surface-2); } }
+  .stk-ver { background:none; border:0; padding:0; font:inherit; color:inherit; cursor:pointer; text-align:left; text-decoration:underline; text-underline-offset:3px; }
   #neu-det-cuerpo h4 { margin:24px 0 8px; font-size:var(--t-texto); font-weight:700; }
   .neu-datos { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px 16px; margin:0 0 16px; }
   .neu-datos dt { font-size:var(--t-nota); color:var(--text-secondary); }
@@ -451,6 +452,8 @@
   .parque-esqueleto span { display:block; height:16px; margin:10px 0; border-radius:6px; background:var(--surface-secondary); }
   .seg-sub { display:block; color:var(--text-secondary); font-size:var(--t-nota); }
   .seg-tabla { margin-top:8px; }
+  .seg-tabla th:first-child { min-width:176px; }
+  .seg-tabla .dash-fleet-pat + .seg-sub { margin-top:4px; }
   .seg-tabla .num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .seg-falta { color:var(--text-secondary); font-size:var(--t-nota); }
   .alert-chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
@@ -758,7 +761,7 @@
 .page-header { align-items: center; gap: 12px 16px; margin-bottom: 24px; min-height: 40px; }
 .page-header > :first-child { margin-right: auto; } /* con dos acciones, ninguna queda suelta en el medio */
 /* El texto del botón sin borde termina en el mismo borde derecho que el contenido. */
-@media (min-width: 641px) { .page-header > .btn.ghost:last-child, .page-header > .page-actions > .btn.ghost:last-child { margin-right: -13px; } }
+@media (min-width: 641px) { .page-header > .btn.ghost:last-child, .page-header > :last-child > .btn.ghost:last-child { margin-right: -13px; } }
 .page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sub-tabs-bar { gap: 4px; padding: 0; margin: 0 0 24px; background: none; border-bottom: 1px solid var(--border-strong); }
 .sub-tab { padding: 10px 16px; }
@@ -853,6 +856,7 @@
 /* Vehículo y posición en dos líneas: el mini va a la izquierda y más bajo, así la fila no apila tres renglones. */
 .alert-vp { gap: 8px; }
 .alert-acc { text-align: right; white-space: nowrap; }
+.alert-acc > * + * { margin-left: 8px; }
 #alert-umbral-aviso, #alert-ayuda { margin-top: 12px; }
 #alert-umbral-aviso:not([hidden]) + #alert-ayuda { margin-top: 4px; }
 .alert-tabla .alert-vp .mini-veh { height: 36px; }
@@ -896,8 +900,7 @@
 .breadcrumb-parent:hover { text-decoration: underline; }
 .breadcrumb-parent[hidden], .breadcrumb-sep[hidden] { display: none; }
 .breadcrumb-sep { color: var(--text-secondary); }
-.link-fila { background: none; border: 0; padding: 0; font: inherit; font-weight: 400; color: var(--text-primary); cursor: pointer; text-align: left; }
-.link-fila:hover { text-decoration: underline; }
+.link-fila { background: none; border: 0; padding: 0; font: inherit; font-weight: 400; color: var(--text-primary); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .link-fila:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; border-radius: 4px; }
 @media (max-width: 760px) {
   .topbar { height: auto; flex-wrap: wrap; padding: 8px 12px; row-gap: 8px; }

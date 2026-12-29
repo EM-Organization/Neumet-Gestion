@@ -51,10 +51,10 @@ export function textoAvisoInicio(n) {
   return k === 1 ? '1 medición requiere revisión' : `${fmtNum(k)} mediciones requieren revisión`;
 }
 
-// [{zona:'Interno', valor:'9,5 mm'}, ...] (interno, centro, externo). Un valor ausente se muestra «—», nunca 0.
+// [{zona:'Interna', valor:'9,5 mm'}, ...] (interna, centro, externa). Un valor ausente se muestra «—», nunca 0.
 export function valoresHuellas(r) {
   // Con el nombre de la zona: tres números sueltos no dicen cuál es el borde que hay que mirar.
-  const zonas = ['Interno', 'Centro', 'Externo'];
+  const zonas = ['Interna', 'Centro', 'Externa'];
   return [r.mm1, r.mm2, r.mm3].map((x, i) => ({ zona: zonas[i], valor: fmtMm(x) }));
 }
 

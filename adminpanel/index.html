@@ -666,7 +666,7 @@
               </div>
               <div class="med-acciones">
                 <button id="med-export-btn" data-action="exportMedicionesCSV" class="btn">Exportar CSV</button>
-                <button id="med-report-btn" data-action="generarReportePDF" class="btn">Reporte imprimible</button>
+                <button id="med-report-btn" data-action="generarReportePDF" class="btn">Imprimir reporte</button>
               </div>
             </div>
 
@@ -710,15 +710,15 @@
                   <span class="tire-status" id="med-tire-status">—</span>
                 </div>
                 <div class="mm-grid">
-                  <div class="mm-box"><div class="mm-val" id="med-mm1">—</div><div class="mm-lbl">Interno</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar1" style="width:0%"></div></div></div>
+                  <div class="mm-box"><div class="mm-val" id="med-mm1">—</div><div class="mm-lbl">Interna</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar1" style="width:0%"></div></div></div>
                   <div class="mm-box"><div class="mm-val" id="med-mm2">—</div><div class="mm-lbl">Centro</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar2" style="width:0%"></div></div></div>
-                  <div class="mm-box"><div class="mm-val" id="med-mm3">—</div><div class="mm-lbl">Externo</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar3" style="width:0%"></div></div></div>
+                  <div class="mm-box"><div class="mm-val" id="med-mm3">—</div><div class="mm-lbl">Externa</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar3" style="width:0%"></div></div></div>
                 </div>
                 <div style="display:flex;gap:0;flex-wrap:wrap">
                   <div class="hist-table-wrap" style="flex:1;min-width:280px">
                     <div class="hist-section-lbl">Historial de mediciones</div>
                     <table class="hist-table">
-                      <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Interno</th><th scope="col" class="num">Centro</th><th scope="col" class="num">Externo</th><th scope="col" class="num">Mínima</th></tr></thead>
+                      <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Interna</th><th scope="col" class="num">Centro</th><th scope="col" class="num">Externa</th><th scope="col" class="num">Mínima</th></tr></thead>
                       <tbody id="med-hist-body"></tbody>
                     </table>
                   </div>
@@ -1217,11 +1217,11 @@
     </div>
     <div class="modal-body">
       <div class="lote-grid">
-      <div class="field"><label for="corr-mm1">Interno (mm)</label>
+      <div class="field"><label for="corr-mm1">Interna (mm)</label>
         <input id="corr-mm1" type="text" inputmode="decimal" autocomplete="off"/></div>
       <div class="field"><label for="corr-mm2">Centro (mm)</label>
         <input id="corr-mm2" type="text" inputmode="decimal" autocomplete="off"/></div>
-      <div class="field"><label for="corr-mm3">Externo (mm)</label>
+      <div class="field"><label for="corr-mm3">Externa (mm)</label>
         <input id="corr-mm3" type="text" inputmode="decimal" autocomplete="off"/></div>
       </div>
       <div class="field-hint corr-ayuda">Entre 0 y 30 mm, con un decimal como máximo.</div>

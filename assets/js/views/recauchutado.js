@@ -92,7 +92,7 @@ function render() {
   }
   // El equipo Neumet ve procesos de varios clientes: el cliente va bajo la cubierta (como en Stock) para no tocar la grilla de 6 columnas.
   const ver = esAdmin();
-  setHtml(lista, html`${ver ? html`<p class="stk-resumen">Vista de solo lectura: los procesos los gestiona el administrador de cada empresa.</p>` : ''}<ul class="stk-lista reca-lista" aria-label="Recauchutados">
+  setHtml(lista, html`${ver ? html`<p class="stk-resumen">Vista de solo lectura: los procesos los gestiona el administrador de cada empresa.</p>` : ''}<ul class="stk-lista reca-lista${ver ? ' sin-acciones' : ''}" aria-label="Recauchutados">
     <li class="stk-cab reca-fila" aria-hidden="true"><span>Neumático${ver ? ' y cliente' : ''}</span><span>Proveedor</span><span>Estado</span><span>Envío</span><span>Banda</span><span></span></li>
     ${procesos.map(p => html`<li class="stk-fila reca-fila" data-proceso="${p.id}">
       <span class="stk-quema">${identificadorCubierta(p)}<span class="stk-sub">${p.marca || 'Sin marca'}${p.modelo ? ' ' + p.modelo : ''}</span>${ver ? html`<span class="stk-sub">${nombreCliente(p.cliente_id) || 'Sin cliente'}</span>` : ''}</span>

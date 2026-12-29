@@ -37,9 +37,9 @@ test('textoAvisoInicio: vacío sin mediciones por revisar; singular y plural', (
 
 test('valoresHuellas: zona y valor de cada huella; dato no medido se muestra «—», nunca 0', () => {
   const texto = r => valoresHuellas(r).map(h => `${h.zona} ${h.valor}`);
-  assert.deepEqual(texto({ mm1: 9.5, mm2: 9, mm3: 8.75 }), ['Interno 9,5 mm', 'Centro 9,0 mm', 'Externo 8,7 mm']);
-  assert.deepEqual(texto({ mm1: 9, mm2: null, mm3: undefined }), ['Interno 9,0 mm', 'Centro —', 'Externo —']);
-  assert.deepEqual(texto({ mm1: 0, mm2: 0, mm3: 0 }), ['Interno 0,0 mm', 'Centro 0,0 mm', 'Externo 0,0 mm']);
+  assert.deepEqual(texto({ mm1: 9.5, mm2: 9, mm3: 8.75 }), ['Interna 9,5 mm', 'Centro 9,0 mm', 'Externa 8,7 mm']);
+  assert.deepEqual(texto({ mm1: 9, mm2: null, mm3: undefined }), ['Interna 9,0 mm', 'Centro —', 'Externa —']);
+  assert.deepEqual(texto({ mm1: 0, mm2: 0, mm3: 0 }), ['Interna 0,0 mm', 'Centro 0,0 mm', 'Externa 0,0 mm']);
 });
 
 test('agruparPorNeumatico: por idneumatico (esté donde esté) o por posición si no lo tiene', () => {

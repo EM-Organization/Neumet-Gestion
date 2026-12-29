@@ -41,7 +41,7 @@ function filaAccion(vehiculo, tipo, a) {
   const conPos = a.posicion !== null && a.posicion !== undefined;
   const dato = datoAccion(a);
   return html`<li>${chip(p.color, p.texto, p.simbolo)}
-    ${conPos ? html`<button type="button" class="trab-pos" data-action="verVehiculo" data-args="${JSON.stringify([vehiculo, a.posicion])}">${nombrePosicion(a.posicion, tipo)}</button>` : ''}
+    <button type="button" class="trab-pos" data-action="verVehiculo" data-args="${JSON.stringify(conPos ? [vehiculo, a.posicion] : [vehiculo])}">${conPos ? nombrePosicion(a.posicion, tipo) : 'Ver vehículo'}</button>
     ${dato ? html`<span class="trab-dato">${dato}</span>` : ''}</li>`;
 }
 

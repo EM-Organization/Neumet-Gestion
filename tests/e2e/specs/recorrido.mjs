@@ -113,7 +113,7 @@ export function registrar(env) {
       await irA(p, 'stock');
       await p.esperar(`${marcas()}.length === ${lotes.length}`, { que: `${lotes.length} lotes de stock` });
       assert.deepEqual(await p.eval(marcas()), lotes.map(l => l.marca));
-      assert.match(await texto(p, '#tbody-stock'), new RegExp(`0 / ${lotes[0].cantidad} ud\\.`));
+      assert.match(await texto(p, '#tbody-stock'), new RegExp(`0 de ${lotes[0].cantidad}`));
       assert.equal(await p.eval(`document.querySelectorAll('#tbody-stock button[data-sa]').length`), 0, 'el cliente no edita ni elimina lotes');
       assert.equal(await p.eval(`!!document.querySelector('[data-action="openStockModal"]')`), false, 'nadie agrega lotes desde el panel (legado, solo lectura)');
       await p.esperar(`document.querySelectorAll('#stk-lista .stk-fila').length > 0`, { que: 'cubiertas del cliente' });

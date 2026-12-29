@@ -247,7 +247,7 @@ export async function generarReportePDF(){
     showToast(userError(e),true);
   } finally{
     btn.disabled=false;
-    btn.textContent='Reporte imprimible';
+    btn.textContent='Imprimir reporte';
   }
 }
 

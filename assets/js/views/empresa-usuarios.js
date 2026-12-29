@@ -14,7 +14,7 @@ import {
 
 // Empresa > Usuarios (docs/17 §4.3): el administrador de empresa ve, crea, quita y repone a los usuarios de su empresa.
 // La lista sale de la RPC usuarios_empresa_listar; quitar y reponer van por Edge Functions (cierran también la sesión en Auth).
-// «Quitar acceso» borra el perfil: el usuario figura como «Quitado» y se puede reponer. La autorización la decide la base.
+// «Quitar acceso» borra el perfil: el usuario figura como «Acceso quitado» y se puede reponer. La autorización la decide la base.
 const $ = id => document.getElementById(id);
 let usuarios = [], sucursales = [], miId = null, ocupado = false;
 // Por usuario: qué ofrecer tras una respuesta que no dejó la operación hecha (502, 403 recargar_lista, elegir_sucursal...).
@@ -65,7 +65,7 @@ function render() {
   if (!usuarios.length) { setHtml(tbody, filaEstado(4, estadoVacio('Sin usuarios', 'Crear el primero con el formulario de arriba.'))); return; }
   setHtml(tbody, joinHtml(ordenarUsuarios(usuarios).map(u => {
     // Solo el acceso quitado lleva etiqueta: lo normal no la necesita.
-    const estado = u.estado === ESTADO_QUITADO ? chip('gray', 'Quitado', '–') : 'Vigente';
+    const estado = u.estado === ESTADO_QUITADO ? chip('gray', 'Acceso quitado', '–') : 'Con acceso';
     const p = pendientes.get(u.user_id);
     return html`<tr data-user="${u.user_id}" data-estado="${u.estado}">
       <td>${u.email || ('ID ' + String(u.user_id).slice(0, 8))}${u.user_id === miId ? html` <span class="badge gray">Sesión actual</span>` : ''}<div class="salud-muted emp-movil">${textoAlcance(u)}</div><div class="emp-movil">${estado}</div>${p ? html`<div class="salud-muted" role="status">${p.mensaje}</div>` : ''}</td>
