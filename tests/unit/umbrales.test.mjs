@@ -1,7 +1,7 @@
 // Tests de domain/umbrales.js (puro). Ejecutar: npm test
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAMPOS_UMBRAL, camposBasicos, camposAvanzados, validarUmbrales, validarHisteresis, resumenFlota, aNumero } from '../../assets/js/domain/umbrales.js';
+import { CAMPOS_UMBRAL, camposBasicos, camposAvanzados, validarUmbrales, validarHisteresis, resumenFlota, aNumero, valorUmbral, leerUmbral } from '../../assets/js/domain/umbrales.js';
 
 const OK = { umbral_bajo_mm: '8', umbral_critico_mm: '5', alerta_histeresis_mm: '0,5', umbral_retiro_mm: '3', dias_sin_medir_alerta: '30', irregularidad_mm: '2', direccion_aviso_mm: '8', direccion_limite_mm: '6', caida_brusca_mm: '5', swap_km: '20000' };
 
@@ -119,13 +119,13 @@ describe('pasar atrás y swap (direccion_aviso_mm, direccion_limite_mm, swap_km)
     const dec = validarUmbrales({ ...OK, direccion_aviso_mm: '8,25' });
     assert.equal(dec.ok, false); assert.equal(dec.campo, 'direccion_aviso_mm'); assert.match(dec.error, /máximo un decimal/);
   });
-  test('swap_km es entero entre 1000 y 200000', () => {
+  test('swap_km es entero entre 1.000 y 200.000', () => {
     for (const s of ['999', '200001', '20000,5']) {
       const v = validarUmbrales({ ...OK, swap_km: s });
       assert.equal(v.ok, false, s); assert.equal(v.campo, 'swap_km');
     }
-    assert.match(validarUmbrales({ ...OK, swap_km: '999' }).error, /entero entre 1000 y 200000/);
-    assert.ok(validarUmbrales({ ...OK, swap_km: '999' }).error.startsWith('Primera rotación a los (km): entero entre 1000 y 200000'));
+    assert.match(validarUmbrales({ ...OK, swap_km: '999' }).error, /entero entre 1\.000 y 200\.000/);
+    assert.ok(validarUmbrales({ ...OK, swap_km: '999' }).error.startsWith('Primera rotación a los (km): entero entre 1.000 y 200.000'));
     assert.equal(validarUmbrales({ ...OK, swap_km: '1000' }).ok, true);
     assert.equal(validarUmbrales({ ...OK, swap_km: '200000' }).ok, true);
     assert.equal(validarUmbrales({ ...OK, swap_km: '' }).campo, 'swap_km');
@@ -209,4 +209,13 @@ describe('resumenFlota', () => {
     assert.equal(resumenFlota(null).pctNuevo, 0);
     assert.equal(resumenFlota({ n_sin_datos: 2 }).conDatos, 0);
   });
+});
+
+test('km con punto de miles: se muestran y se leen igual; en los mm el punto sigue siendo decimal', () => {
+  assert.equal(valorUmbral('swap_km', 20000), '20.000');
+  assert.equal(leerUmbral('swap_km', '20.000'), '20000');
+  assert.equal(leerUmbral('swap_km', '20000'), '20000');
+  assert.equal(valorUmbral('alerta_histeresis_mm', 0.5), '0,5');
+  assert.equal(leerUmbral('umbral_bajo_mm', '7.500'), '7.500');
+  assert.equal(valorUmbral('umbral_bajo_mm', null), '');
 });

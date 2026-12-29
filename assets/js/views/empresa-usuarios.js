@@ -64,12 +64,13 @@ function render() {
   const tbody = $('tbody-empresa-usuarios');
   if (!usuarios.length) { setHtml(tbody, filaEstado(4, estadoVacio('Sin usuarios', 'Crear el primero con el formulario de arriba.'))); return; }
   setHtml(tbody, joinHtml(ordenarUsuarios(usuarios).map(u => {
-    const quitado = u.estado === ESTADO_QUITADO;
+    // Solo el acceso quitado lleva etiqueta: lo normal no la necesita.
+    const estado = u.estado === ESTADO_QUITADO ? chip('gray', 'Quitado', '–') : 'Vigente';
     const p = pendientes.get(u.user_id);
     return html`<tr data-user="${u.user_id}" data-estado="${u.estado}">
-      <td>${u.email || ('ID ' + String(u.user_id).slice(0, 8))}${u.user_id === miId ? html` <span class="badge gray">Sesión actual</span>` : ''}<div class="salud-muted emp-movil">${textoAlcance(u)}</div><div class="emp-movil">${quitado ? chip('gray', 'Quitado', '–') : chip('green', 'Vigente', '✓')}</div>${p ? html`<div class="salud-muted" role="status">${p.mensaje}</div>` : ''}</td>
+      <td>${u.email || ('ID ' + String(u.user_id).slice(0, 8))}${u.user_id === miId ? html` <span class="badge gray">Sesión actual</span>` : ''}<div class="salud-muted emp-movil">${textoAlcance(u)}</div><div class="emp-movil">${estado}</div>${p ? html`<div class="salud-muted" role="status">${p.mensaje}</div>` : ''}</td>
       <td>${textoAlcance(u)}</td>
-      <td>${quitado ? chip('gray', 'Quitado', '–') : chip('green', 'Vigente', '✓')}</td>
+      <td>${estado}</td>
       <td><div class="actions">${botonesFila(u)}</div></td>
     </tr>`;
   })));

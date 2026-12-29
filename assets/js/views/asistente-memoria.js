@@ -5,7 +5,7 @@
 // un contador de generación: lo que llega después de cerrar, de abrir otra empresa o de cerrar sesión no se pinta.
 import { db } from '../core/supabase.js';
 import { html, setHtml, joinHtml } from '../core/html.js';
-import { confirmDialog, userError } from '../core/ui.js';
+import { userError } from '../core/ui.js';
 import { ACTIONS } from '../core/actions.js';
 import { onLogout } from '../core/auth.js';
 import { fmtFecha } from '../domain/formato.js';
@@ -18,6 +18,7 @@ let cliente = null;
 let entradas = [];
 let editando = null;    // id de la entrada en edición
 let ocupado = false;
+let vaciando = false;   // «Vaciar memoria» ya se pulsó una vez y espera la segunda
 let generacion = 0;
 
 const nombreTipo = id => TIPOS_MEMORIA.find(t => t.id === id)?.texto ?? 'Otro';
@@ -32,7 +33,7 @@ function filaActiva(e) {
       <button type="button" class="btn ghost" data-mem-cancelar>Cancelar</button></form></td></tr>`;
   }
   const vence = e.vence_at ? `, vence el ${fmtFecha(`${e.vence_at}T12:00:00`)}` : '';
-  return html`<tr><td>${nombreTipo(e.tipo)}</td><td>${e.texto}</td><td>${e.autor || '—'} · ${fmtFecha(e.editada_at)}${vence}</td>
+  return html`<tr><td>${nombreTipo(e.tipo)}</td><td>${e.texto}</td><td>${e.autor || '—'}<span class="seg-sub">${fmtFecha(e.editada_at)}${vence}</span></td>
     <td><button type="button" class="btn ghost" data-mem-editar="${e.id}">Editar</button></td></tr>`;
 }
 
@@ -45,7 +46,7 @@ function pintar() {
   setHtml($('asis-mem-lista'), joinHtml([
     activas.length ? tabla(activas.map(filaActiva))
       : html`<p class="asis-mem-vacia">Sin entradas. Se agregan al pedirle al asistente que recuerde algo.</p>`,
-    borradas.length ? html`<details id="asis-mem-borradas"${abierta ? html` open` : ''}><summary>Borradas (${borradas.length})</summary>${tabla(borradas.map(e => html`<tr><td>${nombreTipo(e.tipo)}</td><td>${e.texto}</td><td>${e.autor || '—'} · ${fmtFecha(e.editada_at)}</td><td><button type="button" class="btn ghost" data-mem-restaurar="${e.id}">Restaurar</button></td></tr>`))}</details>` : '',
+    borradas.length ? html`<details id="asis-mem-borradas"${abierta ? html` open` : ''}><summary>Borradas (${borradas.length})</summary>${tabla(borradas.map(e => html`<tr><td>${nombreTipo(e.tipo)}</td><td>${e.texto}</td><td>${e.autor || '—'}<span class="seg-sub">${fmtFecha(e.editada_at)}</span></td><td><button type="button" class="btn ghost" data-mem-restaurar="${e.id}">Restaurar</button></td></tr>`))}</details>` : '',
   ]));
   $('asis-mem-vaciar').disabled = ocupado || !activas.length;
   $('asis-mem-lista').querySelectorAll('button, input').forEach(el => { el.disabled = ocupado; });
@@ -65,6 +66,7 @@ export async function abrirMemoria(clienteId) {
   cliente = clienteId;
   entradas = []; editando = null; ocupado = false;
   aviso('');
+  pedirVaciar(false);
   setHtml($('asis-mem-lista'), html`<p class="asis-mem-vacia">Cargando…</p>`);
   $('asis-mem-vaciar').disabled = true;
   $('modal-memoria').classList.add('show');
@@ -81,6 +83,7 @@ async function escribir(funcion, args, hecho) {
   if (ocupado) return;
   const gen = generacion;
   ocupado = true;
+  pedirVaciar(false);
   aviso('');
   // El texto escrito queda en el campo si la base lo rechaza: solo se deshabilita, no se repinta.
   $('asis-mem-lista').querySelectorAll('button, input').forEach(el => { el.disabled = true; });
@@ -110,16 +113,27 @@ function guardar(id) {
     { p_tipo: entrada.tipo, p_texto: texto, p_id: id, p_origen: 'persona', p_vence: entrada.vence_at }, 'Entrada guardada.');
 }
 
-async function vaciar() {
-  if (ocupado) return;
-  const gen = generacion;
-  const ok = await confirmDialog('Vaciar la memoria', 'Se borran todas las entradas de la empresa. Quedan en «Borradas» y se pueden restaurar.', 'Vaciar', true);
-  if (ok && gen === generacion) escribir('asistente_memoria_borrar', { p_id: null, p_origen: 'persona' }, 'Memoria vaciada.');
+// La confirmación va en la misma ventana, sin abrir otra encima. Cualquier otra acción la descarta.
+function pedirVaciar(si) {
+  vaciando = si;
+  $('asis-mem-vaciar').textContent = si ? 'Vaciar todas las entradas' : 'Vaciar memoria';
+  $('asis-mem-vaciar').classList.toggle('danger', si);
+}
+
+function vaciar(e) {
+  if (ocupado || e.detail > 1) return; // el segundo clic de un doble clic no confirma
+  if (!vaciando) {
+    pedirVaciar(true);
+    aviso('Se borran todas las entradas de la empresa. Quedan en «Borradas» y se pueden restaurar.');
+    return;
+  }
+  escribir('asistente_memoria_borrar', { p_id: null, p_origen: 'persona' }, 'Memoria vaciada.');
 }
 
 function alPulsar(e) {
   const boton = e.target.closest('button');
   if (!boton) return;
+  if (vaciando) { pedirVaciar(false); aviso(''); }
   const { memEditar, memBorrar, memRestaurar, memCancelar } = boton.dataset;
   if (memEditar) { editando = Number(memEditar); aviso(''); pintar(); $('asis-mem-texto').focus(); }
   else if (memCancelar !== undefined) { editando = null; aviso(''); pintar(); }

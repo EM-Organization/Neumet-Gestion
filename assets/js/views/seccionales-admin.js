@@ -1,6 +1,7 @@
 import { db } from '../core/supabase.js';
 import { html, setHtml } from '../core/html.js';
 import { showToast, userError } from '../core/ui.js';
+import { chip } from '../core/componentes.js';
 import { isClienteMode } from '../core/auth.js';
 import { registerActions } from '../core/actions.js';
 import { mensajeErrorSeccional } from '../domain/seccional.js';
@@ -25,13 +26,13 @@ function opciones(seleccion, primera) {
 }
 
 function renderLista() {
-  setHtml($('sec-lista'), secs.length ? html`<table class="sec-tabla"><thead><tr><th>Sucursal</th><th>Vehículos</th><th>Dispositivos</th><th>Usuarios</th></tr></thead><tbody>${
+  setHtml($('sec-lista'), secs.length ? html`<table class="sec-tabla"><thead><tr><th scope="col">Sucursal</th><th scope="col" class="num">Vehículos</th><th scope="col" class="num">Dispositivos</th><th scope="col" class="num">Usuarios</th></tr></thead><tbody>${
     secs.map(s => html`<tr data-sucursal="${s.id}">
       <td>${s.nombre}</td>
-      <td>${vehs.filter(v => String(v.sucursal_id) === String(s.id)).length}</td>
-      <td>${disps.filter(d => String(d.sucursal_id) === String(s.id)).length}</td>
-      <td>${usuarios.filter(u => u.estado !== ESTADO_QUITADO && String(u.sucursal_id) === String(s.id)).length}</td></tr>`)}</tbody></table>`
-    : html`<div class="salud-muted">Este cliente aún no tiene sucursales: todos sus usuarios ven toda la flota.</div>`);
+      <td class="num">${vehs.filter(v => String(v.sucursal_id) === String(s.id)).length}</td>
+      <td class="num">${disps.filter(d => String(d.sucursal_id) === String(s.id)).length}</td>
+      <td class="num">${usuarios.filter(u => u.estado !== ESTADO_QUITADO && String(u.sucursal_id) === String(s.id)).length}</td></tr>`)}</tbody></table>`
+    : html`<div class="salud-muted">Sin sucursales: todos sus usuarios ven toda la flota.</div>`);
 }
 
 function renderAsignacion() {
@@ -49,8 +50,8 @@ function renderUsuarios() {
   const lista = ordenarUsuarios(usuarios);
   setHtml($('sec-usuarios'), lista.length ? html`<table class="sec-tabla"><thead><tr><th>Usuario</th><th>Alcance</th><th>Estado</th></tr></thead><tbody>${
     lista.map(u => html`<tr data-user="${u.user_id}"><td>${u.email || ('ID ' + String(u.user_id).slice(0, 8))}</td>
-      <td><span class="badge ${sinValor(u.sucursal_id) ? 'blue' : 'orange'}">${textoAlcance(u)}</span></td>
-      <td>${u.estado === ESTADO_QUITADO ? 'Acceso quitado' : 'Con acceso'}</td></tr>`)}</tbody></table>`
+      <td>${textoAlcance(u)}</td>
+      <td>${u.estado === ESTADO_QUITADO ? chip('gray', 'Acceso quitado', '–') : 'Con acceso'}</td></tr>`)}</tbody></table>`
     : html`<div class="salud-muted">Sin usuarios.</div>`);
 }
 

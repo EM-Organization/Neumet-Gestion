@@ -2,9 +2,11 @@
 import { svgEl as ns } from '../core/svg.js';
 import { BRAND } from '../core/brand.js';
 
+const COLOR_RESULTADO='#1a7f37', COLOR_GASTOS='#c0392b'; // = --success y --danger, los de la leyenda
+
 function fmtK(n){
   const abs=Math.abs(n);
-  if(abs>=1000000) return (n/1000000).toFixed(1)+'M';
+  if(abs>=1000000) return (n/1000000).toFixed(1).replace('.',',')+'M';
   if(abs>=1000)    return (n/1000).toFixed(0)+'k';
   return String(Math.round(n));
 }
@@ -27,7 +29,7 @@ export function renderBalanceChart(balanceClients,gastos){
 
   const W=svgEl.parentElement.clientWidth||700;
   svgEl.setAttribute('width',W);
-  const H=280, pL=66, pR=28, pT=24, pB=42;
+  const H=280, pL=66, pR=64, pT=24, pB=42;
   const cW=W-pL-pR, cH=H-pT-pB;
 
   // Últimos 12 meses
@@ -76,44 +78,13 @@ export function renderBalanceChart(balanceClients,gastos){
   const yS=v=>pT+cH-((v-vMin)/range)*cH;
   const y0=yS(0);
 
-  // Catmull-Rom → Bezier cúbico
-  function smoothLine(pts){
-    if(pts.length<2) return `M${pts[0][0]},${pts[0][1]}`;
-    const t=0.4;
-    let d=`M${pts[0][0]},${pts[0][1]}`;
-    for(let i=0;i<pts.length-1;i++){
-      const p0=pts[Math.max(i-1,0)], p1=pts[i], p2=pts[i+1], p3=pts[Math.min(i+2,pts.length-1)];
-      const cp1x=p1[0]+(p2[0]-p0[0])*t, cp1y=p1[1]+(p2[1]-p0[1])*t;
-      const cp2x=p2[0]-(p3[0]-p1[0])*t, cp2y=p2[1]-(p3[1]-p1[1])*t;
-      d+=` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0]},${p2[1]}`;
-    }
-    return d;
-  }
+  // Tramos rectos: una curva suavizada dibuja valores que no existen entre dos meses.
+  const linea=pts=>pts.map(([x,y],i)=>`${i?'L':'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 
   const incPts =months.map((_,i)=>[xS(i), yS(incomes[i])]);
   const profPts=months.map((_,i)=>[xS(i), yS(profits[i])]);
-  const lastProfit=profits[profits.length-1];
-  const profColor=lastProfit>=0?'#34c759':'#ff3b30';
-  const profColorAlpha=lastProfit>=0?'rgba(52,199,89,0.18)':'rgba(255,59,48,0.14)';
 
-  // ── DEFS: gradientes de relleno ──
-  const defs=ns('defs',{});
-
-  // Gradiente ingresos (dorado → transparente)
-  const gInc=ns('linearGradient',{id:'gInc',x1:'0',y1:'0',x2:'0',y2:'1'});
-  gInc.appendChild(ns('stop',{offset:'0%','stop-color':BRAND.accent,'stop-opacity':'0.22'}));
-  gInc.appendChild(ns('stop',{offset:'100%','stop-color':BRAND.accent,'stop-opacity':'0'}));
-  defs.appendChild(gInc);
-
-  // Gradiente resultado (verde o rojo → transparente)
-  const gProf=ns('linearGradient',{id:'gProf',x1:'0',y1:'0',x2:'0',y2:'1'});
-  gProf.appendChild(ns('stop',{offset:'0%','stop-color':profColor,'stop-opacity':'0.25'}));
-  gProf.appendChild(ns('stop',{offset:'100%','stop-color':profColor,'stop-opacity':'0'}));
-  defs.appendChild(gProf);
-
-  svgEl.appendChild(defs);
-
-  // ── GRILLA — muy sutil, estilo Apple ──
+  // ── GRILLA ──
   niceGridVals(vMin,vMax,5).forEach(v=>{
     const y=yS(v);
     if(y<pT-2||y>pT+cH+2) return;
@@ -131,64 +102,26 @@ export function renderBalanceChart(balanceClients,gastos){
       stroke:'rgba(0,0,0,0.1)','stroke-width':'1','stroke-dasharray':'3 3'}));
   }
 
-  // ── ÁREAS de relleno (con gradiente) ──
-  // Ingresos
-  if(maxInc>0){
-    const aInc=smoothLine(incPts)+` L${xS(months.length-1)},${pT+cH} L${xS(0)},${pT+cH} Z`;
-    svgEl.appendChild(ns('path',{d:aInc,fill:'url(#gInc)',stroke:'none'}));
-  }
-  // Resultado
-  const aProf=smoothLine(profPts)+` L${xS(months.length-1)},${pT+cH} L${xS(0)},${pT+cH} Z`;
-  svgEl.appendChild(ns('path',{d:aProf,fill:'url(#gProf)',stroke:'none'}));
-
   // ── LÍNEA DE GASTOS (punteada horizontal) ──
   if(expTotal>0){
     svgEl.appendChild(ns('line',{
       x1:pL,y1:yS(expTotal),x2:pL+cW,y2:yS(expTotal),
-      stroke:'rgba(192,57,43,0.55)','stroke-width':'1.8','stroke-dasharray':'7 5'}));
+      stroke:COLOR_GASTOS,'stroke-width':'1.8','stroke-dasharray':'7 5'}));
   }
 
-  // ── LÍNEA DE RESULTADO (suavizada) ──
-  svgEl.appendChild(ns('path',{d:smoothLine(profPts),fill:'none',stroke:profColor,
-    'stroke-width':'2.5','stroke-linecap':'round','stroke-linejoin':'round'}));
-
-  // ── LÍNEA DE INGRESOS (suavizada, dorada) ──
-  svgEl.appendChild(ns('path',{d:smoothLine(incPts),fill:'none',stroke:BRAND.ink,
-    'stroke-width':'2.5','stroke-linecap':'round','stroke-linejoin':'round'}));
-
-  // ── PUNTOS EN CADA MES (pequeños, Apple style) ──
-  months.forEach((_,i)=>{
-    const isLast=i===months.length-1;
-    // Ingresos
-    svgEl.appendChild(ns('circle',{cx:xS(i),cy:yS(incomes[i]),r:isLast?'5':'2.5',
-      fill:'white',stroke:BRAND.ink,'stroke-width':'2'}));
-    // Resultado
-    svgEl.appendChild(ns('circle',{cx:xS(i),cy:yS(profits[i]),r:isLast?'5':'2.5',
-      fill:'white',stroke:profColor,'stroke-width':'2'}));
+  // ── RESULTADO E INGRESOS: línea, un punto por mes y el valor del último mes a la derecha ──
+  const ult=months.length-1;
+  const series=[[profPts,COLOR_RESULTADO,profits],[incPts,BRAND.ink,incomes]];
+  series.forEach(([pts,color])=>{
+    svgEl.appendChild(ns('path',{d:linea(pts),fill:'none',stroke:color,'stroke-width':'2.5','stroke-linejoin':'round'}));
+    pts.forEach(([cx,cy],i)=>svgEl.appendChild(ns('circle',{cx,cy,r:i===ult?'4.5':'2.5',fill:i===ult?color:'white',stroke:color,'stroke-width':'2'})));
   });
-
-  // Puntos en la línea de ingresos
-  incomes.forEach((v,i)=>{
-    const isLast=i===months.length-1;
-    svgEl.appendChild(ns('circle',{cx:xS(i),cy:yS(v),r:isLast?'4.5':'2.5',
-      fill:isLast?BRAND.ink:'white',stroke:BRAND.ink,'stroke-width':'1.8'}));
-  });
-
-  // ── VALOR DEL ÚLTIMO MES (badge flotante) ──
-  [[incPts,BRAND.ink,incomes,'Ingresos'],[profPts,profColor,profits,'Resultado']].forEach(([pts,col,vals])=>{
-    const i=pts.length-1;
-    const [cx,cy]=pts[i];
-    const val=fmtK(vals[i]);
-    const tw=val.length*8+16;
-    const bx=Math.min(cx-tw/2, pL+cW-tw-4);
-    const by=cy-30;
-    // Fondo del badge: blanco debajo del tinte para que las líneas no crucen la cifra
-    svgEl.appendChild(ns('rect',{x:bx,y:by,width:tw,height:20,rx:'10',fill:'white'}));
-    svgEl.appendChild(ns('rect',{x:bx,y:by,width:tw,height:20,rx:'10',
-      fill:col,opacity:'0.15'}));
-    const lbl=ns('text',{x:bx+tw/2,y:by+14.5,'text-anchor':'middle',
-      'font-size':'13','font-family':"'IBM Plex Sans',sans-serif",'font-weight':'700',fill:col});
-    lbl.textContent=val;
+  // Ingresos nunca queda por debajo del resultado: si las dos cifras se tocan, se separan a partes iguales.
+  const separar=Math.max(0,16-(profPts[ult][1]-incPts[ult][1]))/2;
+  series.forEach(([pts,color,valores],n)=>{
+    const lbl=ns('text',{x:pts[ult][0]+10,y:pts[ult][1]+4.5+(n===0?separar:-separar),
+      'font-size':'13','font-family':"'IBM Plex Sans',sans-serif",'font-weight':'700',fill:color});
+    lbl.textContent=fmtK(valores[ult]);
     svgEl.appendChild(lbl);
   });
 

@@ -1,7 +1,7 @@
 // Tests de domain/salud.js (puro). Ejecutar: npm test
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { filtrarSalud, contarPorEstado, textoDias, infoEstado } from '../../assets/js/domain/salud.js';
+import { filtrarSalud, contarPorEstado, textoDias, infoEstado, textoRegistro } from '../../assets/js/domain/salud.js';
 
 const R = [
   { dispositivo_id: 1, cliente_id: 1, mac_address: 'AA:01', nombre: 'Sensor A', estado: 'activo', dias_sin_actividad: 1, total_mediciones: 50 },
@@ -37,6 +37,12 @@ describe('contarPorEstado', () => {
   test('total y por estado', () => assert.deepEqual(contarPorEstado(R), { total: 5, activo: 1, sin_actividad: 1, caido: 2, nunca: 1 }));
   test('respeta el cliente', () => assert.deepEqual(contarPorEstado(R, 1), { total: 2, activo: 1, sin_actividad: 0, caido: 1, nunca: 0 }));
   test('vacío', () => assert.equal(contarPorEstado(undefined).total, 0));
+});
+
+test('aviso de registro: singular, plural y solo lo que hubo', () => {
+  assert.equal(textoRegistro('AA', { vehiculos_creados: 1, mediciones_vinculadas: 3 }), 'Dispositivo AA registrado, 1 vehículo creado, 3 mediciones vinculadas');
+  assert.equal(textoRegistro('AA', { vehiculos_creados: 0, mediciones_vinculadas: 1 }), 'Dispositivo AA registrado, 1 medición vinculada');
+  assert.equal(textoRegistro('AA', null), 'Dispositivo AA registrado');
 });
 
 describe('textoDias / infoEstado', () => {

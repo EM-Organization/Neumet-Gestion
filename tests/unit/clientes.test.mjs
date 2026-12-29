@@ -19,7 +19,7 @@ describe('validarAlta', () => {
     assert.equal(validarAlta({ nombre: 'A', email: '  ' }).ok, false);
     assert.equal(validarAlta().ok, false);
   });
-  test('email inválido', () => assert.match(validarAlta({ nombre: 'A', email: 'foo' }).error, /email/));
+  test('email inválido', () => assert.match(validarAlta({ nombre: 'A', email: 'foo' }).error, /correo/));
 });
 
 describe('cuerpoCrearCliente', () => {
@@ -32,7 +32,7 @@ describe('mensajeErrorCrearCliente', () => {
   test('texto de email existente', () => assert.match(mensajeErrorCrearCliente(500, 'User already registered'), /Ya existe/));
   test('403', () => assert.match(mensajeErrorCrearCliente(403, 'forbidden'), /permiso/));
   test('400 password', () => assert.match(mensajeErrorCrearCliente(400, 'password too short'), /12 caracteres/));
-  test('400 email', () => assert.match(mensajeErrorCrearCliente(400, 'email inválido'), /email/));
+  test('400 email', () => assert.match(mensajeErrorCrearCliente(400, 'email inválido'), /correo/));
   test('400 genérico', () => assert.match(mensajeErrorCrearCliente(400, ''), /inválidos/));
   test('otro', () => assert.match(mensajeErrorCrearCliente(undefined, undefined), /No se pudo/));
 });

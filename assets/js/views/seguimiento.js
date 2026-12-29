@@ -32,19 +32,19 @@ const elegidas = () => filtrarSeguimiento(filas || [], { texto: $('seg-texto').v
 
 function tabla(lista) {
   return html`<table class="ciclo-tabla seg-tabla"><thead><tr><th scope="col">Vehículo y posición</th><th scope="col">Neumático</th><th scope="col">Tipo</th>
-    <th scope="col">Huella inicial / actual</th><th scope="col" class="num">Km vida actual</th><th scope="col" class="num">Km acumulados</th><th scope="col">Proyección</th></tr></thead>
+    <th scope="col" class="num">Huella inicial / actual</th><th scope="col" class="num">Km vida actual</th><th scope="col" class="num">Km acumulados</th><th scope="col">Proyección</th></tr></thead>
     <tbody>${joinHtml(lista.map(f => html`<tr>
       <td data-label="Vehículo y posición"><div>${etiquetaCoche(f.vehiculo)}${f.patente ? html` <span class="dash-fleet-pat">${f.patente}</span>` : ''}<span class="seg-sub">${f.posicionTexto}</span></div></td>
       <td data-label="Neumático"><div>${[f.marca, f.modelo, f.medida].filter(Boolean).join(' ') || '—'}<span class="seg-sub">${f.numero_quema ? `Quema ${f.numero_quema}` : 'Sin número de quema'}</span></div></td>
       <td data-label="Tipo">${tipoTexto(f)}</td>
-      <td data-label="Huella inicial / actual">${fmtMm(f.inicial)} / ${fmtMm(f.actual)}</td>
-      <td data-label="Km vida actual" class="num">${km(f.kmVida)}</td>
-      <td data-label="Km acumulados" class="num">${acumulados(f)}</td>
+      <td class="num" data-label="Huella inicial / actual">${fmtMm(f.inicial)} / ${fmtMm(f.actual)}</td>
+      <td class="num" data-label="Km vida actual">${km(f.kmVida)}</td>
+      <td class="num" data-label="Km acumulados">${acumulados(f)}</td>
       <td data-label="Proyección"><div>${proyeccion(f)}</div></td></tr>`))}</tbody></table>`;
 }
 
 function textoResumen(r) {
-  const faltan = r.faltan.map(([m, n]) => `${m} en ${fmtNum(n)}`).join('; ');
+  const faltan = r.faltan.map(([m, n]) => `${m} en ${fmtNum(n)}`).join(', ');
   return `${plural(r.total, 'neumático montado', 'neumáticos montados')}, ${fmtNum(r.conProyeccion)} con proyección${faltan ? `. Falta: ${faltan}.` : ''}`;
 }
 
