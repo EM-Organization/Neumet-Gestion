@@ -844,9 +844,8 @@
         </div>
         <div role="tabpanel" id="panel-trabajos" aria-labelledby="trab-a-trabajos">
           <div class="page-header">
-            <div><div class="page-title">Trabajos de la semana</div><div class="ficha-sub" id="trab-semana"></div></div>
+            <div><div class="page-title">Trabajos de la semana</div><div class="flota-meta" id="trab-semana"></div><div class="flota-meta" id="trab-total" role="status"></div></div>
           </div>
-          <div class="flota-meta" id="trab-total" role="status"></div>
           <div id="trab-lista"></div>
         </div>
       </div>
@@ -860,10 +859,9 @@
         </div>
         <div role="tabpanel" id="panel-inspecciones" aria-labelledby="trab-b-inspecciones">
           <div class="page-header">
-            <div><div class="page-title">Inspecciones</div></div>
+            <div><div class="page-title">Inspecciones</div><div class="flota-meta" id="insp-total" role="status"></div></div>
             <label class="trab-fecha">Fecha <input type="date" id="insp-fecha"/></label>
           </div>
-          <div class="flota-meta" id="insp-total" role="status"></div>
           <div id="insp-lista"></div>
         </div>
       </div>
@@ -877,13 +875,12 @@
         </div>
         <div role="tabpanel" id="panel-inspeccionados" aria-labelledby="trab-c-mes">
           <div class="page-header">
-            <div><div class="page-title">Coches inspeccionados</div></div>
+            <div><div class="page-title">Vehículos inspeccionados</div><div class="flota-meta" id="mes-total" role="status"></div></div>
             <label class="trab-fecha">Mes <input type="month" id="mes-mes"/></label>
           </div>
-          <div class="flota-meta" id="mes-total" role="status"></div>
           <div class="table-wrap">
             <table class="trab-tabla">
-              <thead><tr><th scope="col">Coche</th><th scope="col">Sucursal</th><th scope="col">Última inspección</th><th scope="col">Inspecciones</th><th scope="col">Huella mínima</th></tr></thead>
+              <thead><tr><th scope="col">Vehículo</th><th scope="col">Sucursal</th><th scope="col">Última inspección</th><th scope="col" class="num">Inspecciones</th><th scope="col" class="num">Huella mínima</th></tr></thead>
               <tbody id="mes-tbody"></tbody>
             </table>
           </div>
@@ -901,8 +898,6 @@
             <button class="btn ghost" data-action="loadAlertas">Actualizar</button>
           </div>
         </div>
-        <div class="ficha-sub" id="alert-umbral-aviso" hidden>Los umbrales de las alertas se ajustan en Empresa &gt; Umbrales.</div>
-        <div class="ficha-sub" id="alert-ayuda">Desgaste límite: la huella mínima está bajo el umbral de retiro de la empresa. La alerta se cierra cuando la huella vuelve a superarlo con margen.</div>
         <div class="alert-chips" id="alert-chips"></div>
         <div class="toolbar">
           <select id="alert-cliente" class="flota-select" data-admin-only aria-label="Cliente"><option value="">Todos los clientes</option></select>
@@ -913,11 +908,13 @@
         <div class="rep-progress" id="alert-msg" role="status" aria-live="polite"></div>
         <div class="table-wrap">
           <table class="alert-tabla">
-            <thead><tr><th scope="col">Vehículo y posición</th><th scope="col">Problema</th><th scope="col">Abierta hace</th><th scope="col">Reconocer</th><th scope="col">Más</th></tr></thead>
+            <thead><tr><th scope="col">Vehículo y posición</th><th scope="col">Problema</th><th scope="col">Abierta</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
             <tbody id="alert-tbody"></tbody>
           </table>
         </div>
         <button type="button" class="btn ghost ver-mas" id="alert-mas" data-action="alertasMas" hidden></button>
+        <div class="ficha-sub" id="alert-umbral-aviso" hidden>Los umbrales de las alertas se ajustan en Empresa &gt; Umbrales.</div>
+        <div class="ficha-sub" id="alert-ayuda">Una alerta de desgaste límite se cierra sola cuando la huella mínima vuelve a superar el umbral de retiro con margen.</div>
       </div>
 
       <!-- FICHA DE CLIENTE -->
@@ -1361,7 +1358,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="alertasCerrarResolver">Cancelar</button>
-      <button class="btn primary" id="alerta-confirmar" data-action="alertasConfirmarResolver">Resolver</button>
+      <button class="btn primary" id="alerta-confirmar" data-action="alertasConfirmarResolver">Resolver alerta</button>
     </div>
   </div>
 </div>

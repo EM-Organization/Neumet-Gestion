@@ -44,9 +44,9 @@ flowchart TD
   V -->|solo administrador de empresa: Agregar vehículo| VA[Diálogo Agregar vehículo]
   B[Buscador de la barra superior - tecla /] -->|matrícula, número de coche o quema| VD[Detalle de vehículo]
   B -->|quema de una cubierta en stock| S
-  I -->|Ver coche en Requieren atención| VD
-  I -->|Ver coche en Próximos cambios| VD
-  I -->|Ver coche en Últimas mediciones| VD
+  I -->|Fila de Requieren atención| VD
+  I -->|Fila de Próximos cambios| VD
+  I -->|Fila de Últimas mediciones| VD
   I -->|Ver alertas abiertas| A
   V -->|buscador de la lista| VD
   V -->|fila de vehículo| VD
@@ -62,13 +62,13 @@ flowchart TD
 
 Orden de Inicio (de arriba abajo): Requieren atención (todo el ancho) · aviso de revisión · Próximos cambios y resumen «N de M neumáticos en buen estado o con poco desgaste» (dos columnas en escritorio) · Últimas mediciones · Clientes con más urgencias (solo administración) · línea de dispositivos. Las cifras del resumen que valen 0 no se dibujan; si no hay neumáticos medidos, dice «Sin neumáticos medidos».
 
-Cada fila de vehículo trae un mini vehículo y el botón «Ver coche 106», que abre el detalle y deja seleccionada la rueda señalada (`verVehiculo` acepta la posición como segundo argumento; si el vehículo no tiene datos de esa posición, abre sin selección). Las posiciones se nombran así: eje 1 «Delantera izquierda/derecha»; ejes siguientes «Eje N izquierda/derecha» y, si son duales, «exterior» o «interior» (la más cercana al chasis); posición 99 «Auxilio». En las listas compactas, más de tres posiciones se resumen como «N posiciones».
+Cada fila de vehículo trae un mini vehículo y el nombre como enlace («Coche 106»); toda la fila abre el detalle y deja seleccionada la rueda señalada (`verVehiculo` acepta la posición como segundo argumento; si el vehículo no tiene datos de esa posición, abre sin selección). Las posiciones se nombran así: eje 1 «Delantera izquierda/derecha»; ejes siguientes «Eje N izquierda/derecha» y, si son duales, «exterior» o «interior» (la más cercana al chasis); posición 99 «Auxilio». En las listas compactas, más de tres posiciones se resumen como «N posiciones».
 
 Inicio incluye una línea con los dispositivos activos y los que llevan días sin actividad (solo informativa en el cliente; sin enlace ni gestión).
 
 ### Últimas mediciones (Inicio)
 
-Una visita es el conjunto de mediciones de un vehículo en el mismo día (hora de Montevideo). El bloque lista los 8 vehículos medidos más recientemente (de la sucursal elegida, si hay selector), una fila por vehículo con su número de coche, matrícula y fecha. La fila muestra su peor cambio: la posición, el estado de esa rueda y la diferencia de mm frente a su medición anterior (`idneumatico`), o «Sin medición previa» si ese neumático no tiene una. El peor cambio es el de peor estado; a igual estado, la mayor caída en mm; a igual caída, la primera posición. Si alguna rueda de la visita perdió más de 1 mm frente a su medición anterior, la fila agrega «Desgaste alto»: solo la marca si es la rueda del peor cambio, o «Desgaste alto en <posición> (−X mm)» si es otra; con varias, la de mayor caída y «y N ruedas más». «Ver coche N» abre el detalle con la rueda del desgaste alto seleccionada (lo que solo este bloque revela; el peor estado ya está en Requieren atención) o, si no hay, con la del peor cambio. Los mm son promedios de la visita, no huellas: el bloque lleva «(informativo)» una sola vez, en el pie. El estado nunca se comunica solo con color: el nombre del estado y la diferencia van escritos. Los datos salen de la función `ultimas_mediciones` (migración `20261110020000_ultimas_mediciones.sql`, security invoker: la RLS decide qué ve cada rol). Si la función falla, solo ese bloque muestra el error.
+Una visita es el conjunto de mediciones de un vehículo en el mismo día (hora de Montevideo). El bloque lista los 8 vehículos medidos más recientemente (de la sucursal elegida, si hay selector), una fila por vehículo con su número de coche, matrícula y fecha. La fila muestra su peor cambio: la posición, el estado de esa rueda y la diferencia de mm frente a su medición anterior (`idneumatico`), o «Sin medición previa» si ese neumático no tiene una. El peor cambio es el de peor estado; a igual estado, la mayor caída en mm; a igual caída, la primera posición. Si alguna rueda de la visita perdió más de 1 mm frente a su medición anterior, la fila agrega «Desgaste alto»: solo la marca si es la rueda del peor cambio, o «Desgaste alto en <posición> (−X mm)» si es otra; con varias, la de mayor caída y «y N ruedas más». La fila abre el detalle con la rueda del desgaste alto seleccionada (lo que solo este bloque revela; el peor estado ya está en Requieren atención) o, si no hay, con la del peor cambio. Los mm son promedios de la visita, no huellas: el bloque lleva «(informativo)» una sola vez, en el pie. El estado nunca se comunica solo con color: el nombre del estado y la diferencia van escritos. Los datos salen de la función `ultimas_mediciones` (migración `20261110020000_ultimas_mediciones.sql`, security invoker: la RLS decide qué ve cada rol). Si la función falla, solo ese bloque muestra el error.
 
 ### Dónde lleva cada click (cliente)
 
@@ -77,10 +77,10 @@ Una visita es el conjunto de mediciones de un vehículo en el mismo día (hora d
 | Barra superior (todas menos Vehículos, también Inicio) | Buscador: Enter con una coincidencia, o elegir un resultado | Detalle de vehículo | Vehículos |
 | Barra superior (también Inicio) | Buscador con la quema de una cubierta que está en stock (resultado «Quema S-001 · En stock · …») | Stock filtrado por esa quema | Neumáticos (pestaña Stock) |
 | Cambio de neumático | «Cubierta del stock» (opción por defecto si hay) o «Lote del stock»; destino «Almacenar» con la sucursal donde queda | Detalle del vehículo (se refresca) | Vehículos |
-| Inicio | «Ver coche N» de «Requieren atención» | Detalle de vehículo (rueda señalada seleccionada) | Vehículos |
-| Inicio | «Ver coche N» de «Próximos cambios» | Detalle de vehículo (rueda seleccionada) | Vehículos |
+| Inicio | Clic en la fila o en el nombre del vehículo, en «Requieren atención» | Detalle de vehículo (rueda señalada seleccionada) | Vehículos |
+| Inicio | Clic en la fila o en el nombre del vehículo, en «Próximos cambios» | Detalle de vehículo (rueda seleccionada) | Vehículos |
 | Inicio | «Ver alertas abiertas (N)» | Alertas, con el filtro «Abiertas» | Alertas |
-| Inicio | «Ver coche N» de «Últimas mediciones» | Detalle de vehículo, con la rueda del desgaste alto (o, sin él, la del peor cambio) seleccionada | Vehículos |
+| Inicio | Clic en la fila o en el nombre del vehículo, en «Últimas mediciones» | Detalle de vehículo, con la rueda del desgaste alto (o, sin él, la del peor cambio) seleccionada | Vehículos |
 | Alertas | Clic en la fila o en el nombre del vehículo | Detalle de vehículo (rueda de la alerta seleccionada); «Ver vehículo» también está en el menú «Más» | Vehículos |
 | Vehículos | Fila de vehículo | Detalle de vehículo | Vehículos |
 | Vehículos | «Agregar vehículo» (solo administrador de empresa) | Diálogo de alta (número, matrícula, **distribución de neumáticos obligatoria**, sucursal; «Otra distribución» pide además el tipo de ruedas); al guardar, la lista se recarga | Vehículos |
@@ -96,7 +96,7 @@ Una visita es el conjunto de mediciones de un vehículo en el mismo día (hora d
 | Inicio | Ver el estado de la flota, qué requiere atención y cómo cambió el desgaste en las últimas visitas | Buscar un vehículo, abrir uno de las listas, ir a Alertas |
 | Vehículos | Encontrar un camión | Buscar por matrícula o número de coche, abrir el detalle |
 | Detalle de vehículo | Ver el estado de cada rueda | Elegir una rueda, ver mediciones y gráfico, cambiar neumático, rotar, registrar odómetro |
-| Alertas | Lista de problemas activos | Abre con las abiertas. Cinco columnas: vehículo y posición, problema (chip con su texto y el dato del desgaste), abierta hace, «Reconocer» (solo en abiertas no silenciadas) y «Más». Los chips Todas, Abiertas, Reconocidas y Silenciadas cambian el filtro con un clic. Clic en la fila abre la ficha. El menú «Más» tiene «Silenciar» o «Quitar silencio», «Resolver» y «Ver vehículo»; silenciar y resolver solo los ve la empresa, no el equipo Neumet. El umbral se explica una vez, sobre la tabla. «Abierta» va en naranja con ●, el estado siempre en texto y símbolo |
+| Alertas | Lista de problemas activos | Abre con las abiertas. Cuatro columnas: vehículo y posición, problema (chip con su texto y el dato del desgaste), abierta (hace cuánto) y acciones: «Reconocer» (solo en abiertas no silenciadas) y «Más». Los filtros quedan en la dirección y sobreviven a la recarga, igual que en Estado de la flota, Inspecciones y Del mes; la matrícula buscada no se escribe en la dirección. Los chips Todas, Abiertas, Reconocidas y Silenciadas cambian el filtro con un clic. Clic en la fila abre la ficha. El menú «Más» tiene «Silenciar» o «Quitar silencio», «Resolver» y «Ver vehículo»; silenciar y resolver solo los ve la empresa, no el equipo Neumet. El umbral va en cada fila y el cierre automático se explica una vez, bajo la tabla. «Abierta» va en naranja con ●, el estado siempre en texto y símbolo |
 | Neumáticos › Stock (administrador de empresa) | Cubiertas disponibles, su condición y dónde están | Buscar por quema, marca o modelo; filtrar por sucursal y condición; «Agregar cubiertas» da de alta un lote de una compra (datos comunes una vez; una fila por cubierta con su quema y DOT; Enter pasa de campo y, en el DOT, a una cubierta nueva); agregar, editar, cambiar sucursal, enviar a recauchutar (por fila, a la vista) y, en el menú «Más» de la fila, editar, cambiar sucursal y eliminar cubiertas que nunca se usaron. «Enviar a recauchutar» también está en la pestaña Recauchutado: se ofrece en los dos lugares a propósito, porque desde la fila de Stock la tarea baja de 4 clics a 2 (sin recorrer el menú ni elegir la cubierta de nuevo). Debajo, los lotes anteriores (solo lectura) |
 | Neumáticos › Stock (usuario de sucursal) | No ve el stock | Pantalla vacía: el stock lo gestiona el administrador de empresa. Es la única pestaña que ve: Recauchutado no se le muestra y, si se intenta abrir, vuelve a Stock |
 | Reportes | Preguntar sobre la flota y sacar informes | Asistente: una pregunta y Enter, o un reporte listo con 1 clic; informe descargable, CSV por tabla y memoria de la empresa. El administrador de empresa fija el precio de referencia de un neumático nuevo. Debajo, «Exportar datos»: Mediciones (CSV o imprimible) y Costo por km (solo quien ve costos) |
@@ -171,9 +171,9 @@ Inicio para el administrador añade el bloque «Clientes con más urgencias» (s
 | Clientes (admin) | `clientes` | `ficha` |
 | Balance (admin) | `balance` | |
 | Uso (admin) | `uso` | |
-| Mediciones a revisar (desde el aviso «Revisar ›» de Inicio; no está en el menú) | `calidad` | Modal «Corregir medición» (`modal-corregir`) |
+| Mediciones a revisar (desde el aviso «Revisar» de Inicio; no está en el menú) | `calidad` | Modal «Corregir medición» (`modal-corregir`) |
 
-Corregir una medición (vista `calidad`, perfil global): en Inicio, «Revisar ›»; en la lista, **Corregir** de la medición; se editan las tres huellas (Interno, Centro, Externo, en mm), se elige el motivo y se pulsa **Guardar corrección**. La base la deja válida con su fecha de corrección y la registra en la auditoría; el equipo Neumet no ve el botón (solo mira). Si las huellas no cambian, no se llama a la base.
+Corregir una medición (vista `calidad`, perfil global): en Inicio, «Revisar»; en la lista, **Corregir** de la medición; se editan las tres huellas (Interno, Centro, Externo, en mm), se elige el motivo y se pulsa **Guardar corrección**. La base la deja válida con su fecha de corrección y la registra en la auditoría; el equipo Neumet no ve el botón (solo mira). Si las huellas no cambian, no se llama a la base.
 
 Las RPC de sucursales (`sucursal_crear`, `sucursal_renombrar`, `sucursal_eliminar`) aceptan solo al administrador de empresa, sobre su propio cliente; desde la migración C2 el equipo Neumet recibe «permiso denegado» (`42501`), igual que el usuario de sucursal, otro cliente, el rol `api`, una sesión sin perfil y `anon`. La ficha de cliente es de solo lectura: las sucursales se administran en Empresa > Sucursales.
 

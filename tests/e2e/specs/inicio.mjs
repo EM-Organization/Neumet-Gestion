@@ -29,7 +29,7 @@ export const LEER_INICIO = `(() => {
            rojosFueraRecuadro: [...c.querySelectorAll('.badge.red')].filter(b => !b.closest('.inicio-linea')).length };
 })()`;
 
-// Últimas mediciones tal como se ven: una fila por vehículo con su peor cambio, el «(informativo)» del pie y el botón «Ver».
+// Últimas mediciones tal como se ven: una fila por vehículo con su peor cambio, el «(informativo)» del pie y la rueda que abre.
 export const LEER_ULTIMAS = `(() => {
   const sec = document.querySelector('#inicio-contenido #inicio-h-ultimas');
   const caja = sec ? sec.closest('section') : null;
@@ -142,8 +142,8 @@ export function registrar(env) {
         const visibles = new Set((await vehiculosVisibles(env, rol)).map(v => v.patente));
         assert.ok(l.atencion.length > 0, 'lista de vehículos que requieren atención vacía');
         for (const f of l.atencion) assert.ok(visibles.has(f.patente), `${f.patente} no pertenece al alcance de ${rol}`);
-        // Cada fila lleva su mini vehículo con ruedas resaltadas y el botón «Ver coche N» (nada de «P<n>»).
-        for (const f of [...l.atencion, ...l.proximos]) assert.ok(f.mini && /^Ver (coche \d+|vehículo)$/.test(f.ver), `fila sin mini vehículo o sin botón: ${JSON.stringify(f)}`);
+        // Cada fila lleva su mini vehículo con ruedas resaltadas y el nombre del vehículo como enlace (nada de «P<n>»).
+        for (const f of [...l.atencion, ...l.proximos]) assert.ok(f.mini && f.ver.trim(), `fila sin mini vehículo o sin enlace: ${JSON.stringify(f)}`);
         assert.doesNotMatch(l.texto.replace(/[A-Z]{2,3}\d{3,4}|DEMO\d+/g, ''), /(^|\s)P\d/, 'quedan etiquetas «P<n>» en Inicio');
         const limiteListados = Math.min(6, e.vehLimite);
         assert.equal(l.atencion.filter(f => f.limite).length, limiteListados, 'vehículos con desgaste límite en la lista');

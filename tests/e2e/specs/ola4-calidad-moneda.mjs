@@ -40,7 +40,7 @@ async function rpcApi(env, rol, nombre, cuerpo) {
   return { status: r.status, body: await r.json().catch(() => null) };
 }
 
-// Calidad se llega desde el aviso «Revisar ›» de Inicio: no hay entrada propia en el menú.
+// Calidad se llega desde el aviso «Revisar» de Inicio: no hay entrada propia en el menú.
 async function abrirCalidad(p) {
   await p.esperar(`!!document.querySelector(${JSON.stringify(SEL_REVISAR)})`, { que: 'aviso de mediciones por revisar en Inicio' });
   await p.click(SEL_REVISAR);

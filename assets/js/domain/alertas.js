@@ -111,10 +111,10 @@ export function partesRecuadro(alertas, ahora = Date.now()) {
 }
 
 // Tiempo desde que la alerta quedó abierta, en español («hace 3 días»). `ahora` va como parámetro para probarlo sin el reloj.
-// Sin fecha, «–».
+// Sin fecha, «—», como el resto de los datos ausentes.
 export function tiempoRelativo(iso, ahora = Date.now()) {
   const t = ts(iso);
-  if (t === null) return '–';
+  if (t === null) return '—';
   const min = Math.floor((ahora - t) / 60000);
   if (min < 1) return 'hace un momento';
   if (min < 60) return `hace ${min} min`;

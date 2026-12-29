@@ -5,6 +5,7 @@
 // Enter abre el detalle si hay una coincidencia; si hay varias, muestra la lista. Atajo "/" para enfocarlo.
 import { db } from './supabase.js';
 import { html, setHtml, joinHtml } from './html.js';
+import { datos } from './filas.js';
 import { isClienteMode, currentClienteId, esUsuarioSucursal, onLogin, onLogout } from './auth.js';
 import { runAction, registerActions } from './actions.js';
 import { filtrarFilas, listaSucursales } from './seccional.js';
@@ -113,15 +114,15 @@ function metaDe(v, texto) {
   else if (codigo) partes.push(`Código ${codigo}`);
   if (!isClienteMode() && v.clientes && v.clientes.nombre) partes.push(v.clientes.nombre);
   if (v.activo === false) partes.push('Inactivo');
-  return partes.join(' · ');
+  return datos(partes);
 }
 
 const opcionVehiculo = (v, texto) => html`<li><button type="button" class="busq-op" data-action="verVehiculo" data-args="${JSON.stringify([v.id])}">
   <span class="busq-nom">${etiquetaCoche(v.nombre)}</span><span class="busq-meta">${metaDe(v, texto)}</span></button></li>`;
 
 // Cubierta en stock: abre Stock filtrado por su quema.
-const metaCubierta = c => [`En stock`, [c.marca, c.modelo].filter(Boolean).join(' ') || 'Sin marca', etiquetaCondicion(c.condicion),
-  c.sucursales && c.sucursales.nombre ? c.sucursales.nombre : nombreUbicacion(c.sucursal_id, listaSucursales()), !isClienteMode() && c.clientes && c.clientes.nombre].filter(Boolean).join(' · ');
+const metaCubierta = c => datos([`En stock`, [c.marca, c.modelo].filter(Boolean).join(' ') || 'Sin marca', etiquetaCondicion(c.condicion),
+  c.sucursales && c.sucursales.nombre ? c.sucursales.nombre : nombreUbicacion(c.sucursal_id, listaSucursales()), !isClienteMode() && c.clientes && c.clientes.nombre]);
 const opcionCubierta = c => html`<li><button type="button" class="busq-op" data-action="verStockQuema" data-args="${JSON.stringify([c.numero_quema || codigoSinQuema(c)])}">
   <span class="busq-nom">${c.numero_quema ? `Quema ${c.numero_quema}` : identificacion(c)}</span><span class="busq-meta">${metaCubierta(c)}</span></button></li>`;
 const opcion = (it, texto) => (it.tipo === 'cubierta' ? opcionCubierta(it.cubierta) : opcionVehiculo(it.vehiculo, texto));

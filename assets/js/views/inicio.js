@@ -14,6 +14,7 @@ import { contextoListo, filtrarFilas, filtrarConsulta, hayFiltroSeccional, sucur
 import { registerActions } from '../core/actions.js';
 import { enSucursal, AYUDA_TODAS_SUCURSALES } from '../domain/seccional.js';
 import { chip, estadoVacio, estadoCarga, estadoError, miniVehiculo } from '../core/componentes.js';
+import { datos, abrirConLaFila } from '../core/filas.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
 import {
   estadoInicio, resumenNeumaticos, requierenAtencion, proximosCambios, resumenDispositivos, ultimaMedicion,
@@ -31,9 +32,8 @@ const MAX_FILAS = 20000;
 
 const matricula = p => (p ? html`<span class="dash-fleet-pat">${p}</span>` : '');
 
-// Botón «Ver coche 106»: abre el detalle del vehículo y, si se indica, deja seleccionada esa rueda.
-const textoVer = nombre => { const t = etiquetaCoche(nombre); return /^Coche /.test(t) ? `Ver coche ${t.slice(6)}` : 'Ver vehículo'; };
-const botonVer = (v, pos) => html`<button type="button" class="inicio-ver" data-action="verVehiculo" data-args="${JSON.stringify(pos === null || pos === undefined ? [v.vehiculo_id] : [v.vehiculo_id, pos])}">${textoVer(v.nombre)}</button>`;
+// El nombre del vehículo abre su detalle y, si se indica, deja seleccionada esa rueda; con el ratón, toda la fila hace lo mismo.
+const nombreVer = (v, pos) => html`<button type="button" class="alert-veh inicio-ver" data-action="verVehiculo" data-args="${JSON.stringify(pos === null || pos === undefined ? [v.vehiculo_id] : [v.vehiculo_id, pos])}">${etiquetaCoche(v.nombre)}</button>`;
 
 // Mini vehículo de un vehículo con sus ruedas coloreadas; `filas` = v_estado_neumaticos de ese vehículo.
 // tipo_ruedas por vehículo (el estado de neumáticos no lo trae): define el chasis dibujado y el nombre de la posición.
@@ -42,14 +42,14 @@ let filtroSucursal = ''; // nombre de la sucursal elegida en la barra (vacío = 
 const tipoDe = id => tipos.get(id);
 const miniDe = (filas, destacadas, id) => miniVehiculo(modeloMini(filas, { destacadas, tipo: tipoDe(id) }));
 
-// Fila con mini vehículo: [mini] [nombre, detalle, posiciones] [dato] [Ver coche N]. `extra` va bajo el texto.
+// Fila con mini vehículo: [mini] [nombre, detalle, posiciones] [dato]; toda la fila abre el vehículo. `extra` va bajo el texto.
 function filaMini(v, filas, { destacadas = [], detalle, pos = '', dato = '', extra = '', cls = '', nivel = '' }) {
   return html`<li class="inicio-fila inicio-fila-mini ${cls}">
     ${miniDe(filas, destacadas, v.vehiculo_id)}
-    <div class="inicio-fila-txt"><span class="inicio-fila-nom">${nivel === 'limite' ? html`<span class="inicio-punto limite" aria-hidden="true"></span>` : ''}${etiquetaCoche(v.nombre)} ${matricula(v.patente)}</span>
-      ${detalle ? html`<span class="inicio-fila-causa">${nivel === 'limite' && !String(detalle).includes(ESTADOS.limite.texto.toLowerCase()) ? html`<span class="sr-only">${ESTADOS.limite.texto}: </span>` : ''}${detalle}</span>` : ''}
+    <div class="inicio-fila-txt"><span class="inicio-fila-nom">${nombreVer(v, destacadas.length ? destacadas[0] : null)} ${matricula(v.patente)}</span>
+      ${detalle ? html`<span class="inicio-fila-causa">${nivel === 'limite' ? html`<span class="inicio-punto limite" aria-hidden="true"></span>` : ''}${nivel === 'limite' && !String(detalle).includes(ESTADOS.limite.texto.toLowerCase()) ? html`<span class="sr-only">${ESTADOS.limite.texto}: </span>` : ''}${detalle}</span>` : ''}
       ${pos ? html`<span class="inicio-fila-pos">${pos}</span>` : ''}${extra}</div>
-    ${dato}${botonVer(v, destacadas.length ? destacadas[0] : null)}</li>`;
+    ${dato}</li>`;
 }
 
 function filaAtencion(v, porVeh) {
@@ -60,15 +60,15 @@ function filaAtencion(v, porVeh) {
 function filaProximo(p, porVeh) {
   const filas = porVeh.get(p.vehiculo_id) || [];
   return filaMini(p, filas, {
-    destacadas: [p.posicion], detalle: `${nombrePosicion(p.posicion, tipoDe(p.vehiculo_id))}${p.mm !== null ? ` · ${fmtMm(p.mm)}` : ''}`,
-    dato: html`<span class="inicio-semanas">${textoSemanas(p.semanas)}</span>`,
+    destacadas: [p.posicion], detalle: nombrePosicion(p.posicion, tipoDe(p.vehiculo_id)),
+    dato: html`<span class="inicio-dato"><strong>${textoSemanas(p.semanas)}</strong>${p.mm !== null ? html`<span>${fmtMm(p.mm)}</span>` : ''}</span>`,
   });
 }
 
 function filaCliente(r) {
   return html`<li><button type="button" class="inicio-fila" data-action="abrirFichaCliente" data-args="${JSON.stringify([r.cliente_id])}">
     <span class="inicio-fila-txt"><span class="inicio-fila-nom">${r.nombre}</span>
-      <span class="inicio-fila-causa">${plural(r.n_critico, 'neumático en desgaste límite', 'neumáticos en desgaste límite')} · ${plural(r.n_alertas_sev3, 'alerta de desgaste límite', 'alertas de desgaste límite')}</span></span>
+      <span class="inicio-fila-causa">${datos([plural(r.n_critico, 'neumático en desgaste límite', 'neumáticos en desgaste límite'), plural(r.n_alertas_sev3, 'alerta de desgaste límite', 'alertas de desgaste límite')])}</span></span>
     <span class="inicio-fila-ir" aria-hidden="true">›</span></button></li>`;
 }
 
@@ -103,18 +103,18 @@ function bloqueResumen(rs, ult) {
 }
 
 // Lo que no entra en la lista se puede abrir: un «1 más» sin enlace dejaba al operario sin camino.
-const masVehiculos = (n, uno = 'vehículo', varios = 'vehículos') => html`<button type="button" class="inicio-enlace" data-action="irA" data-args='["vehiculos"]'>${plural(n, `${uno} más`, `${varios} más`)}: ver Vehículos ›</button>`;
+const masVehiculos = (n, uno = 'vehículo', varios = 'vehículos') => html`<button type="button" class="inicio-enlace" data-action="irA" data-args='["vehiculos"]'>${plural(n, `${uno} más`, `${varios} más`)}: ver Vehículos</button>`;
 
 function bloqueAtencion(at, alertas, porVeh) {
   const abiertas = sinReconocer(alertas);
-  const recuadro = partesRecuadro(alertas).map((p, i) => html`${i ? ' · ' : ''}${chip(p.color, p.texto, p.simbolo)}`);
+  const recuadro = partesRecuadro(alertas).map((p, i) => html`${i ? html`<span class="sr-only"> · </span> ` : ''}${chip(p.color, p.texto, p.simbolo)}`);
   return html`<section class="inicio-card" aria-labelledby="inicio-h-atencion">
     <h3 id="inicio-h-atencion" class="inicio-h">Requieren atención</h3>
     ${recuadro.length ? html`<p class="inicio-linea">Alertas: ${recuadro}</p>` : ''}
     ${at.items.length
       ? html`<ul class="inicio-lista">${joinHtml(at.items.map(v => filaAtencion(v, porVeh)))}</ul>${at.total > at.items.length ? masVehiculos(at.total - at.items.length) : ''}`
       : estadoVacio('Ningún vehículo requiere atención.')}
-    <button type="button" class="inicio-enlace" data-action="alertasVerAbiertas">Ver alertas abiertas (${fmtNum(abiertas)}) ›</button>
+    <button type="button" class="inicio-enlace" data-action="alertasVerAbiertas">Ver alertas abiertas (${fmtNum(abiertas)})</button>
   </section>`;
 }
 
@@ -129,21 +129,21 @@ function bloqueProximos(px, porVeh) {
 
 // El cliente ve el estado de sus equipos como dato (sin enlace: no gestiona hardware); administración abre Dispositivos.
 function lineaDispositivos(d, cliente) {
-  const enlace = txt => (cliente ? txt : html`<button type="button" class="inicio-enlace" data-action="irA" data-args='["dispositivos"]'>${txt} ›</button>`);
+  const enlace = txt => (cliente ? txt : html`<button type="button" class="inicio-enlace" data-action="irA" data-args='["dispositivos"]'>${txt}</button>`);
   if (!d.total) return cliente ? '' : html`<p class="inicio-linea">Sin dispositivos registrados. ${enlace('Ver dispositivos')}</p>`;
   return html`<p class="inicio-linea">Dispositivos: ${fmtNum(d.activos)} de ${fmtNum(d.total)} activos${d.inactivos
-    ? html` · ${enlace(plural(d.inactivos, 'sin actividad', 'sin actividad'))}` : ''}</p>`;
+    ? html`, ${enlace(plural(d.inactivos, 'sin actividad', 'sin actividad'))}` : ''}</p>`;
 }
 
 const signo = dif => (dif > 0 ? '+' : dif < 0 ? '\u2212' : '');
 const textoDif = dif => `${signo(dif)}${fmtNum(Math.abs(dif), 1)}`;
 
 // Una fila por vehículo: su peor cambio (posición, estado y caída en mm), el desgaste alto si lo hubo y la fecha de la medición.
-// «Ver coche N» abre la ficha con la rueda de ruedaParaVer seleccionada. Los mm son promedios de la visita, no huellas: por eso el bloque lleva el «(informativo)».
-const textoPeorCambio = (p, tipo) => [
+// La fila abre la ficha con la rueda de ruedaParaVer seleccionada. Los mm son promedios de la visita, no huellas: por eso el bloque lleva el «(informativo)».
+const datosPeorCambio = (p, tipo) => [
   nombrePosicion(p.posicion, tipo), ESTADOS[p.estado].texto,
   p.comparativa ? `cambio ${textoDif(p.comparativa.dif)} mm` : 'Sin medición previa',
-].join(' · ');
+];
 
 // Caída alta (no «desgaste acelerado», que es otra cosa) escrita, nunca solo con color: en la misma rueda del peor cambio basta la marca; en otra, se nombra con su caída.
 function textoAlto(a, peor, tipo) {
@@ -164,12 +164,12 @@ function filaMedida(v, porVeh) {
   const peor = peorCambio(v.neumaticos.map(n => ({ posicion: n.posicion, estado: estadoDe(n.posicion), comparativa: n.comparativa })));
   const alto = desgasteAlto(v.neumaticos);
   const tipo = tipoDe(v.vehiculo_id);
-  const detalle = [peor ? textoPeorCambio(peor, tipo) : '', alto ? textoAlto(alto, peor, tipo) : ''].filter(Boolean).join(' · ');
-  // La primera destacada es la que «Ver vehículo» preselecciona (ruedaParaVer).
+  const detalle = datos([...(peor ? datosPeorCambio(peor, tipo) : []), alto ? textoAlto(alto, peor, tipo) : '']);
+  // La primera destacada es la que la ficha abre seleccionada (ruedaParaVer).
   const ver = ruedaParaVer(peor, alto);
   const destacadas = ver === null ? [] : [...new Set([ver, peor ? peor.posicion : ver])];
-  const coche = v.numero && etiquetaCoche(v.numero) !== etiquetaCoche(v.nombre) ? `Coche ${v.numero} · ` : '';
-  return filaMini(v, filas, { destacadas, detalle, pos: `${coche}${fmtFecha(v.medido_at)}` });
+  const coche = v.numero && etiquetaCoche(v.numero) !== etiquetaCoche(v.nombre) ? `Coche ${v.numero}` : '';
+  return filaMini(v, filas, { destacadas, detalle, pos: datos([coche, fmtFecha(v.medido_at)]) });
 }
 
 // `ultimas` = filas de ultimas_mediciones; null si la consulta falló (el resto de Inicio sigue mostrándose).
@@ -192,7 +192,7 @@ function bloqueUltimas(ultimas, porVeh) {
 // Aviso sobrio y solo si hay mediciones sospechosas por resolver; lleva a la lista de revisión.
 function avisoRevision(n) {
   const t = textoAvisoInicio(n);
-  return t ? html`<p class="inicio-aviso" role="status">${t}. <button type="button" class="inicio-enlace" data-action="irA" data-args='["calidad"]'>Revisar ›</button></p>` : '';
+  return t ? html`<p class="inicio-aviso" role="status">${t}. <button type="button" class="inicio-enlace" data-action="irA" data-args='["calidad"]'>Revisar</button></p>` : '';
 }
 
 // Orden: Requieren atención (todo el ancho), aviso de revisión, Próximos cambios y resumen de la flota (dos columnas),
@@ -236,7 +236,7 @@ function pintarParque() {
   setHtml(caja, html`
     <ul class="parque-cifras">${joinHtml(GRUPOS_PARQUE.filter(g => g.id).map(g => html`<li><strong>${fmtNum(r.porGrupo[g.id])}</strong> ${g.texto}</li>`))}</ul>
     <div class="parque-filtros" role="group" aria-label="Contar">${joinHtml(GRUPOS_PARQUE.map(g => html`<button type="button" class="alert-chip ${g.id === parqueGrupo ? 'active' : ''}" aria-pressed="${String(g.id === parqueGrupo)}" data-action="parqueGrupo" data-args="${JSON.stringify([g.id])}">${g.texto}</button>`))}</div>
-    <p class="parque-recap">No recauchutados: <strong>${fmtNum(r.sinRecap)}</strong> (${r.pctSinRecap} %) · Recauchutados: <strong>${fmtNum(r.recap)}</strong> (${r.pctRecap} %)</p>
+    <p class="parque-recap">${datos([html`No recauchutados: <strong>${fmtNum(r.sinRecap)}</strong> (${r.pctSinRecap} %)`, html`Recauchutados: <strong>${fmtNum(r.recap)}</strong> (${r.pctRecap} %)`])}</p>
     ${r.marcas.length ? html`${tablaMarcas(r.marcas.slice(0, MARCAS_A_LA_VISTA))}${resto.length ? html`<details><summary>Ver otras ${resto.length} marcas</summary>${tablaMarcas(resto)}</details>` : ''}` : html`<p class="salud-muted">Sin neumáticos en este grupo.</p>`}`);
   const det = caja.querySelector('details');
   if (det) det.open = abierto;
@@ -322,4 +322,4 @@ registerActions({
 });
 
 registerView('inicio', 'Inicio', load);
-export function init() {}
+export function init() { abrirConLaFila($('inicio-contenido'), '.inicio-fila-mini', '.inicio-ver'); }
