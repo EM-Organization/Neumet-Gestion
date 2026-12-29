@@ -198,7 +198,9 @@ window.asistenteFlow = async function (w, d, sleep, fail, log, quien) {
   $('[data-mem-restaurar="2"]').click();
   await esperar(function () { return $('[data-mem-editar="2"]'); }, 'entrada restaurada');
   $('#asis-mem-vaciar').click();
-  $('#modal-confirm .btn.danger, #confirm-ok').click();
+  if ($('#modal-confirm').classList.contains('show')) fail(pref + 'vaciar la memoria abre una ventana sobre otra');
+  if (!$('[data-mem-editar="2"]') || $('#asis-mem-aviso').textContent.indexOf('Se borran todas') === -1) fail(pref + 'vaciar la memoria debe avisar antes de borrar');
+  $('#asis-mem-vaciar').click();
   await esperar(function () { return $('#asis-mem-vaciar').disabled && !$('[data-mem-editar]'); }, 'memoria vaciada');
   $('#modal-memoria [data-action="cerrarMemoria"]').click();
   if (modal.classList.contains('show')) fail(pref + 'la memoria no se cerró');

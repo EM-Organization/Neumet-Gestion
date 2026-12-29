@@ -44,10 +44,10 @@ function renderSucursales() {
   }
   const cuentas = contarPorSucursal(vehiculos);
   setHtml($('suc-lista'), sucursales.length
-    ? html`<table class="sec-tabla"><thead><tr><th scope="col">Nombre</th><th scope="col">Vehículos</th><th scope="col"></th></tr></thead><tbody>${
+    ? html`<table class="sec-tabla"><thead><tr><th scope="col">Nombre</th><th scope="col" class="num">Vehículos</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead><tbody>${
       sucursales.map(s => html`<tr data-sucursal="${s.id}">
         <td><input type="text" id="suc-n-${s.id}" value="${s.nombre}" maxlength="100" aria-label="Nombre de la sucursal"/></td>
-        <td data-label="Vehículos">${cuentas.get(String(s.id)) || 0}</td>
+        <td class="num" data-label="Vehículos">${cuentas.get(String(s.id)) || 0}</td>
         <td class="sec-acciones">
           <button type="button" class="btn ghost" data-action="sucursalRenombrar" data-args="[${s.id}]" data-guardar-nombre hidden>Guardar nombre</button>
           <button type="button" class="btn ghost suc-peligro" data-action="sucursalEliminar" data-args="[${s.id}]">Eliminar</button>

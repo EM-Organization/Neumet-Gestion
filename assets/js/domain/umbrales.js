@@ -5,7 +5,7 @@
 // Los tres umbrales de desgaste (camposBasicos) se muestran junto a la escala; el resto (camposAvanzados), agrupado por tema.
 // Los textos hablan de las categorías de producto; los nombres técnicos de las columnas no se muestran (docs/14).
 import { ESTADOS } from './estado-desgaste.js';
-import { fmtNum } from './formato.js';
+import { fmtNum, comaDecimal } from './formato.js';
 const bajo = e => e.texto.toLowerCase();
 
 export const CAMPOS_UMBRAL = [
@@ -38,6 +38,11 @@ const CAIDA_MAX = 30; // clientes.caida_brusca_mm: check (> 0 and <= 30)
 // Los mensajes los lee el operario: 99,9 con coma (es-AR), no 99.9. MM_MAX queda numérico para comparar.
 const MM_MAX_TXT = fmtNum(MM_MAX, 1);
 const lblDe = k => CAMPOS_UMBRAL.find(c => c.key === k).lbl;
+
+// Valor de un umbral para el campo: los km con punto de miles («20.000») y los mm con coma («0,5»).
+export const valorUmbral = (key, v) => (v === null || v === undefined ? '' : key === 'swap_km' ? fmtNum(v) : comaDecimal(v));
+// Los km se leen como se muestran: en «20.000» el punto separa miles. En los mm sigue siendo el decimal.
+export const leerUmbral = (key, texto) => (key === 'swap_km' && /^\s*\d{1,3}(\.\d{3})+\s*$/.test(texto) ? texto.replace(/\./g, '') : texto);
 
 // "7,5" y "7.5" valen; '' o texto no numérico => NaN
 export function aNumero(v) {
@@ -85,7 +90,7 @@ export function validarUmbrales(raw = {}) {
     if (Math.abs(n * 10 - Math.round(n * 10)) > 1e-9) return { ok: false, campo: c.key, error: `${c.lbl}: máximo un decimal` };
   }
   if (!Number.isInteger(v.swap_km) || v.swap_km < 1000 || v.swap_km > 200000) {
-    return { ok: false, campo: 'swap_km', error: `${lblDe('swap_km')}: entero entre 1000 y 200000` };
+    return { ok: false, campo: 'swap_km', error: `${lblDe('swap_km')}: entero entre 1.000 y 200.000` };
   }
   if (!(v.umbral_retiro_mm < v.umbral_critico_mm && v.umbral_critico_mm < v.umbral_bajo_mm)) {
     return { ok: false, campo: 'umbral_critico_mm', error: `Los valores deben ir de mayor a menor: ${bajo(ESTADOS.bueno)}, luego ${bajo(ESTADOS.poco)}, luego ${bajo(ESTADOS.mayor)}` };

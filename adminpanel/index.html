@@ -189,30 +189,27 @@
       <!-- CLIENTES -->
       <div class="view" id="view-clientes">
         <div class="page-header">
-          <div>
-            <div class="page-title">Clientes</div>
+          <h2 class="page-title">Clientes</h2>
+          <div class="page-actions">
+            <button type="button" class="btn ghost" data-action="loadClients">Actualizar</button>
+            <button type="button" class="btn primary" data-action="openClienteModal" data-args='["create"]'>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Nuevo cliente
+            </button>
           </div>
-          <button class="btn primary" data-action="openClienteModal" data-args='["create"]'>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-            Nuevo cliente
-          </button>
         </div>
         <div class="stats">
-          <div class="stat-card"><div class="stat-label">Clientes</div><div class="stat-value" id="stat-clients">—</div><div class="stat-trend">total registrados</div></div>
-          <div class="stat-card"><div class="stat-label">Vehículos</div><div class="stat-value" id="stat-vehs">—</div><div class="stat-trend blue">registrados</div></div>
-          <div class="stat-card"><div class="stat-label">Dispositivos</div><div class="stat-value" id="stat-disps">—</div><div class="stat-trend">activos</div></div>
-          <div class="stat-card"><div class="stat-label">Sin dispositivo</div><div class="stat-value" id="stat-nodev">—</div><div class="stat-trend orange">clientes</div></div>
+          <div class="stat-card"><div class="stat-label">Clientes</div><div class="stat-value" id="stat-clients">—</div></div>
+          <div class="stat-card"><div class="stat-label">Vehículos</div><div class="stat-value" id="stat-vehs">—</div></div>
+          <div class="stat-card"><div class="stat-label">Dispositivos activos</div><div class="stat-value" id="stat-disps">—</div></div>
+          <div class="stat-card"><div class="stat-label">Clientes sin dispositivo</div><div class="stat-value" id="stat-nodev">—</div></div>
         </div>
         <div class="toolbar">
           <div class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input id="search-clientes" type="text" placeholder="Buscar cliente…" aria-label="Buscar cliente"/>
+            <input id="search-clientes" type="text" placeholder="Buscar cliente" aria-label="Buscar cliente"/>
           </div>
-          <label style="display:flex;align-items:center;gap:6px;font-size:var(--t-texto);color:var(--text-secondary)"><input type="checkbox" id="chk-clientes-deleted"/> Mostrar eliminados</label>
-          <button class="btn ghost" data-action="loadClients">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            Actualizar
-          </button>
+          <label class="sec-check"><input type="checkbox" id="chk-clientes-deleted"/> Mostrar eliminados</label>
         </div>
         <div class="table-wrap">
           <table>
@@ -221,7 +218,7 @@
               <th scope="col">Nombre</th>
               <th scope="col">Dispositivos</th>
               <th scope="col">Estado</th>
-              <th scope="col" style="width:90px"></th>
+              <th scope="col" style="width:90px"><span class="sr-only">Acciones</span></th>
             </tr></thead>
             <tbody id="tbody-clientes">
               <tr><td colspan="5"><div class="loading-state"><div class="spinner"></div>Cargando clientes…</div></td></tr>
@@ -233,9 +230,7 @@
       <!-- BALANCE -->
       <div class="view" id="view-balance">
         <div class="page-header">
-          <div>
-            <div class="page-title">Balance</div>
-          </div>
+          <h2 class="page-title">Balance</h2>
           <button class="btn primary" data-action="openGastoModal" data-args='["create"]'>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
             Nuevo gasto
@@ -244,17 +239,17 @@
 
         <!-- KPIs -->
         <div class="balance-grid">
-          <div class="balance-kpi neutral">
+          <div class="balance-kpi">
             <div class="kpi-label">Ingresos mensuales</div>
-            <div class="kpi-value gold" id="kpi-ingresos">—</div>
-            <div class="kpi-sub" id="kpi-ingresos-sub">— clientes activos</div>
+            <div class="kpi-value" id="kpi-ingresos">—</div>
+            <div class="kpi-sub" id="kpi-ingresos-sub">— clientes con precio</div>
           </div>
           <div class="balance-kpi">
             <div class="kpi-label">Gastos mensuales</div>
             <div class="kpi-value" id="kpi-gastos">—</div>
-            <div class="kpi-sub" id="kpi-gastos-sub">— ítems recurrentes</div>
+            <div class="kpi-sub" id="kpi-gastos-sub">— recurrentes activos</div>
           </div>
-          <div class="balance-kpi" id="kpi-resultado-card">
+          <div class="balance-kpi">
             <div class="kpi-label">Resultado neto</div>
             <div class="kpi-value" id="kpi-resultado">—</div>
             <div class="kpi-sub" id="kpi-resultado-sub">por mes</div>
@@ -270,38 +265,30 @@
         <div class="balance-cols">
           <div class="balance-card">
             <div class="balance-card-header">
-              <div>
-                <div class="balance-card-title">Ingresos por cliente</div>
-                <div style="font-size:var(--t-nota);color:var(--text-tertiary);margin-top:2px">Precio mensual por cliente</div>
-              </div>
-              <div class="balance-card-total ingreso" id="total-ingresos-lbl">$0</div>
+              <h3 class="balance-card-title">Ingresos por cliente</h3>
             </div>
             <table class="balance-table">
               <thead><tr>
                 <th scope="col">Cliente</th>
-                <th scope="col" style="text-align:right">$/mes</th>
-                <th scope="col" style="width:36px"></th>
+                <th scope="col" class="num">$ por mes</th>
               </tr></thead>
               <tbody id="tbody-ingresos">
-                <tr><td colspan="3"><div class="loading-state"><div class="spinner"></div></div></td></tr>
+                <tr><td colspan="2"><div class="loading-state"><div class="spinner"></div></div></td></tr>
               </tbody>
             </table>
           </div>
 
           <div class="balance-card">
             <div class="balance-card-header">
-              <div>
-                <div class="balance-card-title">Gastos de la empresa</div>
-                <div style="font-size:var(--t-nota);color:var(--text-tertiary);margin-top:2px">Solo los recurrentes y activos cuentan</div>
-              </div>
-              <div class="balance-card-total gasto" id="total-gastos-lbl">$0</div>
+              <h3 class="balance-card-title">Gastos de la empresa</h3>
+              <div class="kpi-sub">El total suma solo los recurrentes y activos</div>
             </div>
             <table class="balance-table">
               <thead><tr>
                 <th scope="col">Concepto</th>
                 <th scope="col">Categoría</th>
-                <th scope="col" style="text-align:right">$/mes</th>
-                <th scope="col" style="width:60px"></th>
+                <th scope="col" class="num">$ por mes</th>
+                <th scope="col" style="width:60px"><span class="sr-only">Acciones</span></th>
               </tr></thead>
               <tbody id="tbody-gastos">
                 <tr><td colspan="4"><div class="loading-state"><div class="spinner"></div></div></td></tr>
@@ -311,30 +298,19 @@
         </div>
 
         <!-- Gráfico mensual -->
-        <div id="balance-chart-card" style="margin-top:20px;background:var(--surface);border-radius:20px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.06),0 1px 3px rgba(0,0,0,0.04);border:1px solid var(--border);">
-          <div style="padding:22px 24px 4px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:flex-start">
+        <div id="balance-chart-card" class="balance-card balance-evolucion">
+          <div class="balance-evolucion-cab">
             <div>
-              <div style="font-size:var(--t-titulo);font-weight:700;letter-spacing:-0.02em;color:var(--text-primary)">Evolución mensual</div>
-              <div style="font-size:var(--t-nota);color:var(--text-tertiary);margin-top:3px">Ingresos, gastos y resultado neto — últimos 12 meses</div>
+              <h3 class="balance-card-title">Evolución mensual</h3>
+              <div class="kpi-sub">Últimos 12 meses</div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding-top:4px">
-              <div style="display:flex;align-items:center;gap:6px">
-                <svg width="24" height="3" style="overflow:visible"><line x1="0" y1="1.5" x2="24" y2="1.5" style="stroke:var(--accent-dark)" stroke-width="2.5" stroke-linecap="round"/></svg>
-                <span style="font-size:var(--t-nota);color:var(--text-secondary);font-weight:400">Ingresos</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px">
-                <svg width="24" height="3" style="overflow:visible"><line x1="0" y1="1.5" x2="24" y2="1.5" stroke="#34c759" stroke-width="2.5" stroke-linecap="round"/></svg>
-                <span style="font-size:var(--t-nota);color:var(--text-secondary);font-weight:400">Resultado</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:6px">
-                <svg width="24" height="3" style="overflow:visible"><line x1="0" y1="1.5" x2="24" y2="1.5" stroke="rgba(192,57,43,0.7)" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/></svg>
-                <span style="font-size:var(--t-nota);color:var(--text-secondary);font-weight:400">Gastos</span>
-              </div>
-            </div>
+            <ul class="asis-leyenda">
+              <li><svg width="24" height="3" aria-hidden="true"><line x1="0" y1="1.5" x2="24" y2="1.5" style="stroke:var(--accent-dark)" stroke-width="2.5"/></svg>Ingresos</li>
+              <li><svg width="24" height="3" aria-hidden="true"><line x1="0" y1="1.5" x2="24" y2="1.5" style="stroke:var(--success)" stroke-width="2.5"/></svg>Resultado</li>
+              <li><svg width="24" height="3" aria-hidden="true"><line x1="0" y1="1.5" x2="24" y2="1.5" style="stroke:var(--danger)" stroke-width="2" stroke-dasharray="5 3"/></svg>Gastos</li>
+            </ul>
           </div>
-          <div style="padding:8px 0 0">
-            <svg id="balance-chart-svg" width="100%" height="280" style="display:block"></svg>
-          </div>
+          <svg id="balance-chart-svg" width="100%" height="280" style="display:block" role="img" aria-label="Ingresos, gastos y resultado de los últimos 12 meses"></svg>
         </div>
       </div>
 
@@ -591,19 +567,12 @@
             </button>
           </div>
         </div>
-        <div class="salud-chips" id="disp-chips"></div>
+        <div class="salud-chips" id="disp-chips" role="group" aria-label="Filtrar por estado"></div>
         <div class="toolbar">
           <div class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input id="search-dispositivos" type="text" placeholder="Buscar MAC o nombre…" aria-label="Buscar MAC o nombre"/>
+            <input id="search-dispositivos" type="text" placeholder="Nombre o MAC" aria-label="Buscar nombre o MAC"/>
           </div>
-          <select id="disp-estado" class="select-filter" aria-label="Estado" data-change="dispEstadoChange">
-            <option value="">Todos los estados</option>
-            <option value="caido">Caído</option>
-            <option value="sin_actividad">Sin actividad</option>
-            <option value="nunca">Nunca midió</option>
-            <option value="activo">Activo</option>
-          </select>
           <select id="filter-cliente-disp" class="select-filter" aria-label="Filtrar por cliente" data-change="dispClienteChange">
             <option value="">Todos los clientes</option>
           </select>
@@ -612,29 +581,27 @@
         <div class="table-wrap">
           <table>
             <thead><tr>
+              <th scope="col">Dispositivo</th>
               <th scope="col">Estado</th>
-              <th scope="col">MAC</th>
-              <th scope="col">Nombre</th>
               <th scope="col" data-admin-only>Cliente</th>
               <th scope="col">Última actividad</th>
-              <th scope="col">Sin actividad</th>
-              <th scope="col">Mediciones</th>
+              <th scope="col" class="num">Mediciones</th>
               <th scope="col" data-admin-only><span class="sr-only">Acciones</span></th>
             </tr></thead>
             <tbody id="tbody-dispositivos">
-              <tr><td colspan="8"><div class="loading-state"><div class="spinner"></div>Cargando…</div></td></tr>
+              <tr><td colspan="6"><div class="loading-state"><div class="spinner"></div>Cargando…</div></td></tr>
             </tbody>
           </table>
         </div>
 
         <div id="unreg-section" class="unreg-section" style="display:none">
-          <h3 class="seccion-titulo">Sin cliente asignado <span class="badge orange" id="unreg-count">0</span></h3>
+          <h3 class="seccion-titulo"><span>Sin cliente asignado (<span id="unreg-count">0</span>)</span></h3>
           <div class="table-wrap">
             <table>
               <thead><tr>
                 <th scope="col">MAC</th>
                 <th scope="col">Última medición</th>
-                <th scope="col">Mediciones</th>
+                <th scope="col" class="num">Mediciones</th>
                 <th scope="col"><span class="sr-only">Acciones</span></th>
               </tr></thead>
               <tbody id="tbody-unreg"></tbody>
@@ -926,9 +893,7 @@
       <div class="view" id="view-ficha">
         <button type="button" class="btn ghost vd-volver" id="ficha-volver" data-action="volverAClientes">&larr; Volver a Clientes</button>
         <div class="page-header">
-          <div>
-            <div class="page-title" id="ficha-nombre">Cliente</div>
-          </div>
+          <h2 class="page-title" id="ficha-nombre">Cliente</h2>
           <div class="ficha-actions">
             <button type="button" class="btn ghost" data-action="loadFicha">Actualizar</button>
           </div>
@@ -940,19 +905,19 @@
         </div>
         <div class="ficha-card">
           <div class="ficha-card-title">Umbrales de desgaste</div>
-          <div class="ficha-sub">Solo lectura: los edita el administrador de la empresa en Empresa &gt; Umbrales. Se aplican a los estados y alertas de este cliente.</div>
+          <div class="ficha-sub">Solo lectura: los edita el administrador de la empresa en Empresa &gt; Umbrales.</div>
           <div class="ficha-umbrales" id="ficha-umbrales-campos"></div>
         </div>
         <div class="ficha-card" id="ficha-seccionales" data-admin-only>
           <div class="ficha-card-title">Sucursales y usuarios</div>
-          <div class="ficha-sub">Solo lectura: las sucursales, los vehículos y los usuarios los administra la empresa. Aquí solo se asigna un dispositivo a una sucursal.</div>
+          <div class="ficha-sub">Los administra la empresa. Aquí solo se asigna un dispositivo a una sucursal.</div>
           <div class="login-error" id="sec-error" role="alert"></div>
           <div id="sec-lista"></div>
           <div class="sec-sub">Vehículos</div>
           <div id="sec-vehiculos"></div>
           <div class="sec-sub">Dispositivos</div>
           <div id="sec-dispositivos"></div>
-          <div class="sec-sub">Usuarios del cliente</div>
+          <div class="sec-sub">Usuarios</div>
           <div id="sec-usuarios"></div>
         </div>
         <div class="ficha-card" id="ficha-api-card" data-admin-only>
@@ -979,19 +944,17 @@
       <!-- REPORTES -->
       <div class="view" id="view-reportes">
         <div class="page-header">
-          <div>
-            <div class="page-title">Reportes</div>
-          </div>
+          <h2 class="page-title">Reportes</h2>
         </div>
         <div class="rep-asistente" id="rep-asistente">
           <div class="asis-cabecera">
-            <label class="rep-field asis-cliente" data-admin-only>Cliente
-              <select id="rep-cliente" data-change="repClienteChange"></select>
-            </label>
-            <button type="button" class="btn ghost" id="asis-memoria">Memoria del asistente</button>
-          </div>
-          <form id="asis-form" class="asis-form">
             <label class="asis-etiqueta" for="asis-pregunta">Preguntar sobre la flota</label>
+            <button type="button" class="btn" id="asis-memoria">Memoria del asistente</button>
+          </div>
+          <label class="rep-field asis-cliente" data-admin-only>Cliente
+            <select id="rep-cliente" data-change="repClienteChange"></select>
+          </label>
+          <form id="asis-form" class="asis-form">
             <div class="asis-entrada">
               <textarea id="asis-pregunta" rows="2" maxlength="500" placeholder="Por ejemplo: costo por km por marca"></textarea>
               <button type="submit" id="asis-enviar" class="btn primary">Preguntar</button>
@@ -1024,7 +987,7 @@
           <div class="rep-cpk-titulo">Mediciones</div>
           <div class="rep-filters">
             <label class="rep-field">Vehículo
-              <input type="search" id="rep-vehiculo-buscar" placeholder="Buscar matrícula o coche" aria-label="Buscar vehículo" autocomplete="off"/>
+              <input type="search" id="rep-vehiculo-buscar" placeholder="Matrícula o coche" aria-label="Buscar vehículo" autocomplete="off"/>
               <select id="rep-vehiculo" data-change="repVehiculoChange" aria-label="Vehículo"></select>
             </label>
             <label class="rep-field">Desde
@@ -1035,7 +998,7 @@
             </label>
             <div class="rep-actions">
               <button class="btn" id="rep-csv-btn" data-action="repExportCsv">Exportar CSV</button>
-              <button class="btn" id="rep-print-btn" data-action="repPrint">Reporte imprimible</button>
+              <button class="btn" id="rep-print-btn" data-action="repPrint">Imprimir reporte</button>
               <button class="btn ghost" id="rep-ver-vehiculo" data-action="repVerVehiculo" hidden>Ver vehículo</button>
             </div>
           </div>
@@ -1055,9 +1018,9 @@
               <select id="seg-tipo"><option value="">Todos</option><option value="recap">Recauchutados</option><option value="sinRecap">No recauchutados</option></select>
             </label>
             <div class="rep-actions">
-              <button type="button" class="btn primary" data-action="segVer">Ver informe</button>
+              <button type="button" class="btn" data-action="segVer">Ver neumáticos</button>
               <button type="button" class="btn" data-action="segCsv">Exportar CSV</button>
-              <button type="button" class="btn" data-action="segImprimir">Reporte imprimible</button>
+              <button type="button" class="btn" data-action="segImprimir">Imprimir reporte</button>
             </div>
           </div>
           <div class="rep-progress" id="seg-resumen" role="status" aria-live="polite"></div>
@@ -1099,7 +1062,7 @@
   <div class="modal modal-wide">
     <div class="modal-header">
       <div class="modal-title" id="asis-mem-titulo">Memoria del asistente</div>
-      <div class="modal-sub">Preferencias, vocabulario y criterios que el asistente recuerda. Es común a toda la empresa.</div>
+      <div class="modal-sub">Preferencias, vocabulario y criterios, comunes a toda la empresa.</div>
     </div>
     <div class="modal-body">
       <div id="asis-mem-aviso" class="asis-estado" role="status" aria-live="polite"></div>
@@ -1107,7 +1070,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" id="asis-mem-vaciar">Vaciar memoria</button>
-      <button class="btn primary" data-action="cerrarMemoria">Cerrar</button>
+      <button class="btn" data-action="cerrarMemoria">Cerrar</button>
     </div>
   </div>
 </div>
@@ -1117,17 +1080,17 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="cli-modal-title">Nuevo cliente</div>
-      <div class="modal-sub" id="cli-modal-sub">Datos del cliente y credenciales de acceso</div>
     </div>
     <div class="modal-body">
       <div class="field" id="field-name"><label for="f-name">Nombre de la empresa</label><input type="text" id="f-name" placeholder="Transportes S.A."/></div>
       <div class="field" id="field-email"><label for="f-email">Correo de acceso</label><input type="email" id="f-email" placeholder="cliente@empresa.com" autocomplete="off"/></div>
       <div class="field" id="field-password">
         <label for="f-password">Contraseña inicial (opcional)</label>
-        <div style="position:relative">
-          <input type="password" id="f-password" placeholder="Vacía: se envía una invitación por correo. Mínimo 12 caracteres" autocomplete="new-password"/>
-          <button type="button" data-action="togglePassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-tertiary);font-size:var(--t-nota);font-family:var(--font)">VER</button>
+        <div class="campo-clave">
+          <input type="password" id="f-password" autocomplete="new-password" aria-describedby="f-password-ayuda"/>
+          <button type="button" class="btn" id="f-password-ver" data-action="togglePassword" aria-label="Mostrar contraseña">Mostrar</button>
         </div>
+        <div class="field-hint" id="f-password-ayuda">Mínimo 12 caracteres. Sin contraseña se envía una invitación por correo.</div>
       </div>
     </div>
     <div class="modal-footer">
@@ -1684,7 +1647,6 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="gasto-modal-title">Nuevo gasto</div>
-      <div class="modal-sub" id="gasto-modal-sub">Gasto mensual de la empresa</div>
     </div>
     <div class="modal-body">
       <div class="field"><label for="gf-nombre">Concepto</label><input type="text" id="gf-nombre" placeholder="Alquiler oficina"/></div>
@@ -1699,10 +1661,10 @@
           <option value="Otro">Otro</option>
         </select>
       </div>
-      <div class="field"><label for="gf-monto">Monto mensual ($)</label><input type="number" id="gf-monto" placeholder="0.00" min="0" step="0.01"/></div>
+      <div class="field"><label for="gf-monto">Monto mensual ($)</label><input type="number" id="gf-monto" min="0" step="0.01"/></div>
       <div class="field">
         <label for="gf-notas">Notas <span style="color:var(--text-tertiary);font-weight:400">(opcional)</span></label>
-        <input type="text" id="gf-notas" placeholder="Descripción adicional"/>
+        <input type="text" id="gf-notas"/>
       </div>
       <div class="toggle-row">
         <span class="toggle-label">Gasto recurrente (mensual)</span>
@@ -1733,16 +1695,15 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="disp-modal-title">Nuevo dispositivo</div>
-      <div class="modal-sub" id="disp-modal-sub">Datos del medidor y cliente asignado</div>
     </div>
     <div class="modal-body">
       <div class="field"><label for="df-cliente">Cliente</label><select id="df-cliente"></select></div>
-      <div class="field"><label for="df-mac">MAC Address</label><input type="text" id="df-mac" placeholder="AA:BB:CC:DD:EE:FF" style="font-family:var(--font);text-transform:uppercase"/></div>
+      <div class="field"><label for="df-mac">MAC</label><input type="text" id="df-mac" placeholder="AA:BB:CC:DD:EE:FF" style="font-family:var(--font);text-transform:uppercase"/></div>
       <div class="field">
         <label for="df-nombre">Nombre <span style="color:var(--text-tertiary);font-weight:400">(opcional)</span></label>
         <input type="text" id="df-nombre" placeholder="Medidor 01"/>
       </div>
-      <div class="toggle-row">
+      <div class="toggle-row" id="df-activo-fila">
         <span class="toggle-label">Dispositivo activo</span>
         <label class="toggle-switch">
           <input type="checkbox" id="df-activo" checked/>

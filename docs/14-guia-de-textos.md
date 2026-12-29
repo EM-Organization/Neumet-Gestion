@@ -55,6 +55,8 @@ Reglas para todo texto visible: títulos, botones, estados vacíos, placeholders
 | Costo; Costo por km; Registrar costo; Muestra baja (menos de 5 neumáticos); «Comparar marcas sin ajustar por eje, carga y época puede engañar.»; «Sin costos registrados»; Monedas mixtas | gasto, precio por kilómetro, «CPK» en la interfaz |
 | vehículo | camión, unidad (el vehículo se identifica por «Coche 106») |
 | medición | lectura |
+| correo | email, mail |
+| reporte (pantalla y archivo que se imprime); informe solo para la respuesta descargable del asistente | «informe» y «reporte» en una misma tarjeta |
 | dispositivo, medidor | sensor, calibre |
 | **Símbolos de estado** (`ESTADOS.<id>.simbolo`, siempre con el texto): ✓ Buen estado, ▲ Poco desgaste, ◆ Mayor desgaste (naranja), × Desgaste límite (rojo, lo crítico) | un mismo símbolo en dos estados (× es solo de Desgaste límite; ◆ es solo de Mayor desgaste; ◎ es solo de la alerta «Revisar») |
 | **Vocabulario único de estado** (se toma de `domain/estado-desgaste.js`, nunca se duplica): Buen estado, Poco desgaste, Mayor desgaste, Desgaste límite, Sin datos; y dos banderas independientes: «Desgaste acelerado» (solo velocidad) y «Desgaste irregular» (diferencia entre las huellas de una medición) | «Nuevo» ni «Desconocido» como estado, «Desgaste mayor al normal», rojo, amarillo, verde. «Buen estado o poco desgaste» nombra la suma de los dos primeros (no «en buen estado» a secas) |
