@@ -1397,7 +1397,7 @@ Es una propuesta que sale de lo que escriben las RPC: desmontar y cambiar con de
 ### AA.11 Interfaz de retirar, montar e historial (C2)
 
 - Retirar (`#ret-motivo`): la lista es el catálogo del tipo del destino: `baja` para el destino baja, `desmontaje` para almacenar y reparación. «Desgaste» viene marcado si está en la lista. «Otro» muestra el campo de texto (máx. 300). Con «otro» sin texto, `domain/montaje.js` responde «Escribir el motivo» antes de llamar a la RPC. Si la base lo recibe igual, `traducirErrorRetiro` lo traduce a ese mismo texto.
-- Odómetro al retirar y al montar: rótulo «(obligatorio)» con el flag `odometro_obligatorio` del cliente, «(opcional)» sin él. La ayuda da la lectura actual del vehículo como referencia: «Obligatorio. No puede ser menor al actual (N km).»
+- Odómetro al retirar y al montar: rótulo sin marca con el flag `odometro_obligatorio` del cliente, «(opcional)» sin él. La ayuda da la lectura actual del vehículo como referencia: «No puede ser menor al actual (N km).»
 - Montar (`neumatico_montar`): sin motivo. El evento `montaje` que genera cambiar lleva el motivo del retiro (AA.4).
 - Historial (detalle del vehículo y ciclo de vida): cada evento con motivo muestra «Motivo: …» con `etiquetaMotivo`: la etiqueta del catálogo, el texto con `otro`, o el código si no está en el catálogo cargado.
 - Sin catálogo o sin flag (`cargarMotivosCliente` devuelve null), el diálogo no se abre y avisa con toast: «No se pudieron cargar los motivos. Reintentar» en retirar, «No se pudo abrir el formulario. Reintentar» en montar. No se adivina el flag.

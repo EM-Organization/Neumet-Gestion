@@ -38,9 +38,9 @@ test('conValor: el id se compara tal cual (número con número)', () => {
 });
 
 test('textoCosto: solo con valor; el cero es un costo', () => {
-  assert.equal(textoCosto(230.5), ' · costo 230.5');
-  assert.equal(textoCosto('15.00'), ' · costo 15.00');
-  assert.equal(textoCosto(0), ' · costo 0');
+  assert.equal(textoCosto(230.5), 'costo 230,50');
+  assert.equal(textoCosto('15.00'), 'costo 15,00');
+  assert.equal(textoCosto(0), 'costo 0,00');
   assert.equal(textoCosto(null), '');
   assert.equal(textoCosto(undefined), '');
   assert.equal(textoCosto(''), '');

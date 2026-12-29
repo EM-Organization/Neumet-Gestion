@@ -3,7 +3,7 @@
 // «otra» o '' si no hay ninguna marcada). No se usa `fieldset.elements.distribucion`: en un fieldset es un HTMLCollection y
 // devuelve el primer radio, no el marcado.
 import { html, joinHtml, setHtml } from './html.js';
-import { DISTRIBUCIONES, OTRA_DISTRIBUCION, textoOpcion, pictogramaDistribucion } from '../domain/distribucion.js';
+import { DISTRIBUCIONES, OTRA_DISTRIBUCION, partesOpcion, pictogramaDistribucion } from '../domain/distribucion.js';
 
 const ALTO_RUEDA = 10; // solo dibujo: el ancho de la rueda viene del dominio
 
@@ -19,7 +19,10 @@ const dibujo = d => {
   return html`<svg class="dist-dibujo" viewBox="0 0 ${g.ancho} ${g.alto}" aria-hidden="true" focusable="false">${joinHtml(g.ejes.map(eje))}</svg>`;
 };
 
-const opcion = d => html`<label class="dist-op"><input type="radio" name="distribucion" value="${d.id}"/>${dibujo(d)}<span>${textoOpcion(d)}</span></label>`;
+const opcion = d => {
+  const p = partesOpcion(d);
+  return html`<label class="dist-op"><input type="radio" name="distribucion" value="${d.id}"/>${dibujo(d)}<span class="dist-texto"><strong>${p.codigo}</strong> <span>${p.ruedas}</span> <small>${p.ejes}</small>${p.bus ? html` <small>${p.bus}</small>` : ''}</span></label>`;
+};
 
 // «Otra» no tiene dibujo: el hueco queda con el mismo tamaño para que las tarjetas se alineen.
 const otra = html`<label class="dist-op"><input type="radio" name="distribucion" value="${OTRA_DISTRIBUCION}"/><span class="dist-sin-dibujo" aria-hidden="true"></span><span>Otra distribución</span></label>`;

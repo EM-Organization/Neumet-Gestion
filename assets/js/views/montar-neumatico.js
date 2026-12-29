@@ -34,12 +34,10 @@ const enfocar = id => setTimeout(() => { const el = $(id); if (el && el.getClien
 const puedeUsarStock = () => esAdminEmpresa();
 const MOTIVO_PREDETERMINADO = 'desgaste'; // motivo más habitual: viene marcado y el operario lo cambia solo si no aplica
 
-// Rótulo y ayuda de la lectura del odómetro: con el flag del cliente es obligatoria (RN-12) y el texto lo dice antes de enviar.
+// Rótulo y ayuda de la lectura del odómetro: solo se marca lo opcional; con el flag del cliente es obligatoria (RN-12) y el rótulo va sin marca.
 function pintarOdometro(rotulo, ayuda, odo, obligatorio, sinLectura) {
-  $(rotulo).textContent = obligatorio ? '(obligatorio)' : '(opcional)';
-  const inicio = obligatorio ? 'Obligatorio' : 'Opcional';
-  $(ayuda).textContent = odo !== null && odo !== undefined
-    ? `${inicio}. No puede ser menor al actual (${fmtNum(odo)} km).` : `${inicio}. ${sinLectura}`;
+  $(rotulo).textContent = obligatorio ? '' : '(opcional)';
+  $(ayuda).textContent = odo !== null && odo !== undefined ? `No puede ser menor al actual (${fmtNum(odo)} km).` : sinLectura;
 }
 
 let mont = null; // {veh, ocupadas, libres, cubiertas, sucursales, puedeStock, origen, cubiertaId, montados, odometroObligatorio}
@@ -75,7 +73,7 @@ function pintarLista() {
   setHtml($('mont-lista'), html`${vistas.map(c => html`<label class="mont-fila"><input type="radio" name="mont-cubierta" value="${c.id}" ${String(mont.cubiertaId) === String(c.id) ? 'checked' : ''} data-change="neumatico-montar-cubierta"/>
     <span class="mont-quema">${identificacion(c)}</span>
     <span class="mont-desc">${[c.marca, c.modelo].filter(Boolean).join(' ') || 'Sin marca'}</span>
-    <span class="mont-meta">${etiquetaCondicion(c.condicion)} · ${nombreUbicacion(c.sucursal_id, mont.sucursales)}</span></label>`)}${
+    <span class="mont-meta"><span>${etiquetaCondicion(c.condicion)}</span> <span>${nombreUbicacion(c.sucursal_id, mont.sucursales)}</span></span></label>`)}${
     filtradas.length > vistas.length ? html`<div class="mont-vacio">Se muestran ${vistas.length} de ${filtradas.length}. Usar el buscador para acotar.</div>` : ''}`);
 }
 
@@ -88,7 +86,7 @@ function actualizarMontar() {
   }
   mmIniciales.sugerir({ historial: mont.historialMm, marca: val('mont-marca'), modelo: val('mont-modelo'), recauchutado: Number(val('mont-vida')) > 0 });
   const r = validarMontaje(estadoMontar());
-  $('mont-resumen').textContent = r.ok ? r.resumen : 'Completar los datos para ver el resumen';
+  $('mont-resumen').textContent = r.ok ? r.resumen : '';
   $('mont-error').textContent = '';
   return r;
 }
@@ -96,7 +94,7 @@ function actualizarMontar() {
 function pintarPosiciones(posicion) {
   setHtml($('mont-pos'), joinHtml(mont.libres.map(p => html`<option value="${p.posicion}">${etiquetaPosicion(p, tipoLayout(mont.veh))}</option>`)));
   $('mont-pos').value = String(posicion);
-  $('mont-sub').textContent = `${etiquetaCoche(mont.veh.nombre)} · ${resumenLibres(mont.libres)}`;
+  $('mont-sub').textContent = `${etiquetaCoche(mont.veh.nombre)}: ${resumenLibres(mont.libres)}`;
 }
 
 // `conservar`: al pasar a la siguiente posición de una carga manual se mantienen marca, modelo y fecha de compra (suelen ser
@@ -170,7 +168,7 @@ function errorEnLinea(msg, campoId) {
 }
 
 const ESPERA_CLIC_MS = 1500;
-const MSG_BLOQUEADO = 'Escribir la quema de esta posición o hacer clic en Montar para montar la siguiente';
+const MSG_BLOQUEADO = 'Escribir la quema de esta posición o hacer clic en «Montar neumático» para montar la siguiente';
 
 // Guarda de rol: defensa en profundidad (el botón no se ofrece al equipo Neumet y la RPC lo rechaza); ningún test la cubre.
 // `viaClic`: el envío vino de un clic real del puntero (no de Enter, que llega con detail 0): único gesto deliberado que
@@ -258,7 +256,7 @@ function actualizarRetirar() {
   $('ret-quema-wrap').style.display = stock && !ret.neum.numero_quema ? '' : 'none';
   $('ret-motivo-texto-wrap').style.display = f.motivoCodigo === MOTIVO_OTRO ? '' : 'none';
   const r = validarRetiro(f);
-  $('ret-resumen').textContent = r.ok ? r.resumen : 'Completar los datos para ver el resumen';
+  $('ret-resumen').textContent = r.ok ? r.resumen : '';
   $('ret-error').textContent = '';
   return r;
 }
@@ -284,14 +282,15 @@ async function abrirRetirar(vehiculoId, posicion, enLimite) {
   const destinos = DESTINOS_RETIRO.filter(d => puedeStock || d.id !== 'almacenado');
   const inicial = destinoRetiroInicial(destinos, enLimite);
   $('ret-sub').textContent = etiquetaCoche(rv.data.nombre);
-  setHtml($('ret-actual'), html`<div>Neumático en <strong>${nombrePos(posicion, tipoLayout(rv.data))}</strong>:
-    <strong>${[neum.marca, neum.modelo].filter(Boolean).join(' ') || 'Sin marca'}</strong>${identificacionEnFrase(neum) ? html` · ${identificacionEnFrase(neum)}` : ''}${neum.vida ? html` · recauchutado ${neum.vida}` : ''}</div>`);
+  setHtml($('ret-actual'), html`<div>Neumático actual en <strong>${nombrePos(posicion, tipoLayout(rv.data))}</strong></div>
+    <div class="cambio-actual-datos"><span>${[neum.marca, neum.modelo].filter(Boolean).join(' ') || 'Sin marca'}</span>
+    ${neum.vida ? html`<span>recauchutado ${neum.vida}</span>` : ''} ${identificacionEnFrase(neum) ? html`<span>${identificacionEnFrase(neum)}</span>` : ''}</div>`);
   setHtml($('ret-destinos'), joinHtml(destinos.map(d => html`<label class="cambio-op"><input type="radio" name="ret-destino" value="${d.id}" ${d.id === inicial ? 'checked' : ''}
     data-change="neumatico-retirar-resumen"/> <span>${d.label}</span></label>`)));
   setHtml($('ret-suc'), joinHtml([html`<option value="">${SIN_SUCURSAL}</option>`, ret.sucursales.map(s => html`<option value="${s.id}">${s.nombre}</option>`)]));
   for (const id of ['ret-motivo-texto', 'ret-quema', 'ret-odo']) $(id).value = '';
   pintarMotivosRetiro(tipoMotivoRetiro(inicial), MOTIVO_PREDETERMINADO); // el destino inicial viene marcado (Baja si la rueda está en límite)
-  pintarOdometro('ret-odo-opt', 'ret-odo-hint', rv.data.odometro_km, ret.odometroObligatorio, 'Lectura actual del vehículo.');
+  pintarOdometro('ret-odo-opt', 'ret-odo-hint', rv.data.odometro_km, ret.odometroObligatorio, '');
   $('ret-confirmar').disabled = false;
   actualizarRetirar();
   $('modal-retirar').classList.add('show');
@@ -302,7 +301,7 @@ function cerrarRetirar() { $('modal-retirar').classList.remove('show'); ret = nu
 async function confirmarRetirar() {
   if (!ret || ocupado || esAdmin()) return;
   const r = validarRetiro(estadoRetirar());
-  if (!r.ok) { $('ret-error').textContent = r.error; showToast(r.error, true); return; }
+  if (!r.ok) { $('ret-error').textContent = r.error; $('ret-error').scrollIntoView({ block: 'nearest' }); return; }
   ocupado = true; $('ret-confirmar').disabled = true;
   try {
     const { data, error } = await db.rpc('neumatico_desmontar', r.params);

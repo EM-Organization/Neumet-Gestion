@@ -1,16 +1,16 @@
 import { db } from '../core/supabase.js';
 import { html, setHtml, joinHtml } from '../core/html.js';
-import { showToast, setStatus, userError, avatarFor } from '../core/ui.js';
+import { showToast, setStatus, userError } from '../core/ui.js';
 import { enSucursal, AYUDA_TODAS_SUCURSALES } from '../domain/seccional.js';
 import { chip, chipEstado, estadoVacio, estadoError, estadoCarga } from '../core/componentes.js';
 import { isClienteMode, currentClienteId, esAdminEmpresa } from '../core/auth.js';
-import { registerView } from '../core/nav.js';
+import { registerView, actualizarPantalla } from '../core/nav.js';
 import { ACTIONS, registerActions } from '../core/actions.js';
 import { contextoListo, filtrarConsulta, filtrarFilas, listaSucursales, sucursalSeleccionada, refrescarSucursales, hayFiltroSeccional, nombreSucursal } from '../core/seccional.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
 import { agruparVehiculos, estadoRank } from '../domain/flota.js';
 import { buscarVehiculos, coincidenciaExacta } from '../domain/vehiculo-busqueda.js';
-import { plural } from '../domain/formato.js';
+import { fmtNum, plural } from '../domain/formato.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { validarVehiculoNuevo, mensajeErrorGestion } from '../domain/sucursales.js';
 import { OTRA_DISTRIBUCION, textoRuedas } from '../domain/distribucion.js';
@@ -18,6 +18,7 @@ import { pintarDistribucion, valorDistribucion, marcarDistribucion } from '../co
 import { abrirDetalle } from './vehiculo-detalle.js';
 import { ESTADOS } from '../domain/estado-desgaste.js';
 
+const $=id=>document.getElementById(id);
 let vehiculos=[], resumenes=new Map(), resumenesListos=false, estadoPendiente=false, cargaFallida=false;
 // Solo lectura para el equipo Neumet (docs/17 PR 9). El administrador de la empresa agrega vehículos desde aquí (RPC
 // vehiculo_crear; la base rechaza al resto) y los mueve entre sucursales en Sucursales (menú Empresa).
@@ -57,7 +58,10 @@ export async function loadVehiculos(){
   const filterSel=document.getElementById('filter-cliente-veh');
   const clientSet=new Map();
   vehiculos.forEach(v=>{ if(v.clientes) clientSet.set(v.cliente_id, v.clientes.nombre); });
+  const elegido=clientePendiente??filterSel.value; // repintar las opciones no debe perder el filtro elegido
+  clientePendiente=null;
   setHtml(filterSel, joinHtml([html`<option value="">Todos los clientes</option>`, [...clientSet.entries()].map(([id,n])=>html`<option value="${id}">${n}</option>`)]));
+  filterSel.value=elegido&&clientSet.has(Number(elegido))?String(elegido):'';
   renderVehiculos();
   if(isClienteMode()){
     const est=await fetchAll((from,to)=>db.from('v_estado_neumaticos').select('*').order('vehiculo_id').order('posicion').range(from,to),{pageSize:PAGE_SIZE,max:20000});
@@ -70,12 +74,13 @@ export async function loadVehiculos(){
   }
 }
 
-function resumenTexto(g){
-  if(!g) return '';
+// Con neumáticos en límite o mayor desgaste, un chip por estado con su cantidad (como en el detalle); si no, el estado del vehículo.
+function chipsVehiculo(g){
+  if(!g) return resumenesListos?chip('gray','Sin neumáticos','–'):'';
   const p=[];
-  if(g.n_desgaste_limite) p.push(plural(g.n_desgaste_limite,ESTADOS.limite.texto.toLowerCase(),ESTADOS.limite.texto.toLowerCase()));
-  if(g.n_mayor_desgaste) p.push(plural(g.n_mayor_desgaste,ESTADOS.mayor.texto.toLowerCase(),ESTADOS.mayor.texto.toLowerCase()));
-  return p.join(' · ');
+  if(g.n_desgaste_limite) p.push(chip('red',`${fmtNum(g.n_desgaste_limite)} ${ESTADOS.limite.texto}`,ESTADOS.limite.simbolo));
+  if(g.n_mayor_desgaste) p.push(chip('orange',`${fmtNum(g.n_mayor_desgaste)} ${ESTADOS.mayor.texto}`,ESTADOS.mayor.simbolo));
+  return p.length?joinHtml(p):chipEstado(g.semaforo);
 }
 
 // Cliente: lista compacta de resultados (solo lectura) con chip de estado; click abre el detalle.
@@ -105,11 +110,12 @@ function renderLista(){
     return;
   }
   setHtml(lista, joinHtml(res.map(v=>{
-    const g=resumenes.get(v.id), txt=resumenTexto(g);
+    const suc=hayFiltroSeccional()?'':nombreSucursal(v.sucursal_id);
     return html`<li><button type="button" class="veh-fila" data-action="verVehiculoDetalle" data-args="${JSON.stringify([v.id])}">
       <span class="veh-fila-main"><span class="veh-fila-nombre">${etiquetaCoche(v.nombre)}</span>
-        <span class="veh-fila-meta">${v.patente||'Sin matrícula'}${!hayFiltroSeccional()&&nombreSucursal(v.sucursal_id)?` · ${nombreSucursal(v.sucursal_id)}`:''}</span></span>
-      <span class="veh-fila-estado">${txt}${g?chipEstado(g.semaforo):(resumenesListos?chip('gray','Sin neumáticos','–'):'')}</span></button></li>`;
+        <span class="veh-fila-meta">${v.patente||'Sin matrícula'}</span></span>
+      ${suc?html`<span class="veh-fila-sucursal">${suc}</span>`:''}
+      <span class="veh-fila-estado">${chipsVehiculo(resumenes.get(v.id))}</span></button></li>`;
   })));
 }
 const activosOrden=g=>estadoRank(g.semaforo);
@@ -127,25 +133,19 @@ function renderVehiculos(){
     return;
   }
   setHtml(tbody, joinHtml(filtered.map(v=>{
-    const av=avatarFor(v.id);
     const clientNom=v.clientes?v.clientes.nombre:'—';
-    const estadoBadge=v.activo
-      ?html`<span class="badge green">● Activo</span>`
-      :html`<span class="badge" style="background:rgba(0,0,0,0.06);color:var(--text-tertiary)">● Inactivo</span>`;
-    return html`<tr>
-      <td class="id-cell">#${v.id}</td>
-      <td><div class="name-cell"><div class="name-av ${av}">${v.nombre[0].toUpperCase()}</div>${etiquetaCoche(v.nombre)}</div></td>
+    // Lo normal (activo) va en texto; el chip queda para la excepción.
+    const estadoBadge=v.activo?'Activo':chip('gray','Inactivo','–');
+    return html`<tr class="veh-fila-tabla" data-vid="${v.id}">
+      <td><div class="name-cell">${etiquetaCoche(v.nombre)}</div></td>
       <td class="mono-cell">${v.patente?v.patente:'—'}</td>
       <td>${clientNom}</td>
-      <td><span class="badge blue">${textoRuedas(v)}</span></td>
+      <td>${textoRuedas(v)}</td>
       <td>${estadoBadge}</td>
+      <td class="id-cell">#${v.id}</td>
       <td><div class="actions">
-        <button class="icon-btn" data-va="detalle" data-vid="${v.id}" title="Ver detalle del vehículo" aria-label="Ver detalle de ${etiquetaCoche(v.nombre)}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-        <button class="icon-btn" data-va="ciclo" data-vid="${v.id}" title="Odómetro y ciclo de vida" aria-label="Odómetro y ciclo de vida de ${etiquetaCoche(v.nombre)}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/></svg>
-        </button>
+        <button type="button" class="btn" data-va="detalle" data-vid="${v.id}" aria-label="Detalle de ${etiquetaCoche(v.nombre)}">Detalle</button>
+        <button type="button" class="btn" data-va="ciclo" data-vid="${v.id}" title="Odómetro y ciclo de vida" aria-label="Ciclo de vida de ${etiquetaCoche(v.nombre)}">Ciclo de vida</button>
       </div></td>
     </tr>`;
   })));
@@ -156,9 +156,12 @@ function renderVehiculos(){
       else if(btn.dataset.va==='ciclo') ACTIONS.openCicloVida(id);
     });
   });
+  // Toda la fila abre el detalle; los botones de la fila siguen haciendo lo suyo (y son el camino con teclado).
+  tbody.querySelectorAll('tr[data-vid]').forEach(tr=>{
+    tr.addEventListener('click',e=>{ if(!e.target.closest('button')) abrirDetalle(Number(tr.dataset.vid)); });
+  });
 }
 
-const $=id=>document.getElementById(id);
 const errNuevo=msg=>{ $('veh-nuevo-error').textContent=msg||''; };
 // El tipo de ruedas solo se pide para «Otra»: con una distribución del catálogo la base lo deriva.
 const mostrarTipoRuedas=()=>{ $('veh-nuevo-tipo-campo').hidden=valorDistribucion($('veh-nuevo-distribucion'))!==OTRA_DISTRIBUCION; };
@@ -206,14 +209,36 @@ registerActions({
 
 ACTIONS.loadVehiculos=loadVehiculos;
 export const load=loadVehiculos;
-registerView('vehiculos','Vehículos',loadVehiculos);
+
+// Filtros y orden viajan en la dirección y sobreviven a la recarga y a «atrás». La búsqueda puede ser una matrícula: se
+// recuerda solo en el historial del navegador, nunca en la dirección.
+let clientePendiente=null; // filtro de cliente a aplicar cuando la carga traiga las opciones
+const FILTROS={estado:'filter-estado-veh', orden:'veh-orden'};
+const pantalla={
+  estado:()=>({ q:$('search-vehiculos').value, estado:$(FILTROS.estado).value, orden:$(FILTROS.orden).value, cliente:clientePendiente??$('filter-cliente-veh').value }),
+  query:e=>{
+    const p=new URLSearchParams({vista:'vehiculos'});
+    for(const k of ['estado','orden','cliente']) if(e?.[k]) p.set(k,e[k]);
+    return `?${p}`;
+  },
+  restaurar:e=>{
+    $('search-vehiculos').value=e.q||'';
+    for(const [k,id] of Object.entries(FILTROS)){ $(id).value=e[k]||''; if($(id).selectedIndex<0) $(id).value=''; }
+    clientePendiente=e.cliente||'';
+  },
+};
+const alFiltrar=()=>{ renderVehiculos(); actualizarPantalla(); };
+registerView('vehiculos','Vehículos',loadVehiculos,{pantalla});
 
 // Lista de vehículos (la usa el modal de ciclo de vida)
 export function getVehiculos(){ return vehiculos; }
 
 export function init(){
+  // Enlace con filtros: se aplican antes de la primera carga.
+  const params=new URLSearchParams(location.search);
+  if(params.get('vista')==='vehiculos') pantalla.restaurar({estado:params.get('estado'),orden:params.get('orden'),cliente:params.get('cliente')});
   const inp=document.getElementById('search-vehiculos');
-  inp.addEventListener('input',renderVehiculos);
+  inp.addEventListener('input',alFiltrar);
   // Enter: abre directo si hay una sola coincidencia exacta (o una sola coincidencia a secas).
   inp.addEventListener('keydown',e=>{
     if(e.key!=='Enter') return;
@@ -221,9 +246,9 @@ export function init(){
     const v=coincidenciaExacta(base,inp.value)||(inp.value.trim()&&buscarVehiculos(base,inp.value).length===1?buscarVehiculos(base,inp.value)[0]:null);
     if(v){ e.preventDefault(); abrirDetalle(v.id); }
   });
-  document.getElementById('filter-cliente-veh').addEventListener('change',renderVehiculos);
-  document.getElementById('filter-estado-veh').addEventListener('change',renderVehiculos);
-  document.getElementById('veh-orden').addEventListener('change', renderVehiculos);
+  document.getElementById('filter-cliente-veh').addEventListener('change',alFiltrar);
+  document.getElementById('filter-estado-veh').addEventListener('change',alFiltrar);
+  document.getElementById('veh-orden').addEventListener('change',alFiltrar);
   // Las tarjetas son radios: el catálogo es fijo, así que se pintan una sola vez.
   pintarDistribucion($('veh-nuevo-distribucion'));
   $('veh-nuevo-distribucion').addEventListener('change',()=>{ mostrarTipoRuedas(); errNuevo(''); });

@@ -53,14 +53,14 @@ window.montarFlow = async function(w, d, sleep, fail, log){
   if($('#mont-pos').value !== '3') fail('montar: la posición inicial debe ser la 3: ' + $('#mont-pos').value);
   // Sin «P3» (docs/14 §3): nombres como en Alertas; el subtítulo cuenta ruedas y el auxilio aparte, como el diagrama.
   if(/\bP\d/.test(txt('#mont-pos')) || txt('#mont-pos option[value="3"]') !== 'Eje 2 izquierda exterior') fail('montar: nombres de posición: ' + txt('#mont-pos'));
-  if(!/ · 10 posiciones libres · auxilio libre$/.test(txt('#mont-sub'))) fail('montar: subtítulo de posiciones libres: ' + txt('#mont-sub'));
+  if(!/: 10 posiciones libres y el auxilio$/.test(txt('#mont-sub'))) fail('montar: subtítulo de posiciones libres: ' + txt('#mont-sub'));
   var opciones = Array.prototype.map.call(all('#mont-pos option'), function(o){ return o.value; });
   if(opciones.length !== 11 || opciones[10] !== '99') fail('montar: posiciones libres de un coche de 10 ruedas + auxilio: ' + opciones.join(','));
   if($('#mont-tab-stock').getAttribute('aria-selected') !== 'true' || $('#mont-tab-nuevo').getAttribute('aria-selected') !== 'false') fail('montar: «Del stock» debe ser la pestaña inicial');
   if(all('#mont-lista .mont-fila').length !== 3) fail('montar: se esperaban 3 cubiertas del stock, hay ' + all('#mont-lista .mont-fila').length);
   if(/Z-900|Ajena/.test(txt('#mont-lista'))) fail('montar: ofrece cubiertas de otro cliente');
   if($('#mont-lista').innerHTML.indexOf('<Multi>') !== -1) fail('montar: HTML sin escapar en la lista');
-  if(!/Completar los datos/.test(txt('#mont-resumen'))) fail('montar: sin cubierta elegida el resumen debe pedir datos');
+  if(txt('#mont-resumen')) fail('montar: sin cubierta elegida no hay resumen: ' + txt('#mont-resumen'));
 
   // Buscador: por quema, marca o modelo
   teclear('#mont-buscar', 's-01');
@@ -167,7 +167,7 @@ window.montarFlow = async function(w, d, sleep, fail, log){
   if(!$('input[name="ret-destino"][value="almacenado"]').checked) fail('montar: sin desgaste límite, Retirar debe venir con Stock marcado');
   if(!/quema N-77/.test(txt('#ret-actual')) || !visible('#ret-stock-wrap') || visible('#ret-quema-wrap')) fail('montar: el neumático con quema vuelve al stock sin pedir quema: ' + txt('#ret-actual'));
   d.querySelector('input[name="ret-destino"][value="baja"]').click(); await sleep(100);
-  if(visible('#ret-stock-wrap') || !/obligatorio/.test(txt('#ret-motivo-opt'))) fail('montar: la baja pide motivo y oculta el stock');
+  if(visible('#ret-stock-wrap') || !visible('#ret-motivo')) fail('montar: la baja pide motivo y oculta el stock');
   // El motivo viene marcado («Desgaste») y el texto aparece solo con «otro»
   if($('#ret-motivo').value !== 'desgaste' || visible('#ret-motivo-texto-wrap')) fail('montar: la baja debe venir con «desgaste» y sin texto de motivo');
   poner('#ret-motivo', 'otro');

@@ -4,7 +4,7 @@
 // eventos_neumatico ni vehiculos desde esta vista.
 import { tipoLayout } from '../domain/distribucion.js';
 import { db } from '../core/supabase.js';
-import { html, setHtml, joinHtml, safeCls } from '../core/html.js';
+import { html, setHtml, joinHtml } from '../core/html.js';
 import { showToast, userError, confirmDialog } from '../core/ui.js';
 import { isClienteMode, esAdmin, esAdminEmpresa } from '../core/auth.js';
 import { ACTIONS } from '../core/actions.js';
@@ -17,9 +17,10 @@ import { abrirRegistroCosto, puedeVerCostos, puedeRegistrarCosto } from './costo
 import { TIPO_LABEL, validarOdometro, rutaOdometro, AVISO_ODOMETRO_SUCURSAL, ordenarEventos, textoNota } from '../domain/ciclo-vida.js';
 import { etiquetaMotivo } from '../domain/motivos.js';
 import { cargarMotivosCliente } from '../core/motivos.js';
+import { etiquetaVida } from '../domain/cambio-neumatico.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { nombrePosicion, modeloMini } from '../domain/posicion.js';
-import { miniVehiculo } from '../core/componentes.js';
+import { miniVehiculo, estadoCarga } from '../core/componentes.js';
 import { traerCostos } from '../core/precios.js';
 import { conValor, textoCosto } from '../domain/precios.js';
 
@@ -30,7 +31,7 @@ const $=id=>document.getElementById(id);
 const fmtKm=n=>n==null?'—':fmtNum(n)+' km';
 const fmtFecha=fmtFechaHora;
 const nomPos=p=>nombrePosicion(p, tipoLayout(veh));
-const neumLabel=n=>`${nomPos(n.posicion)} · ${[n.marca,n.modelo].filter(Boolean).join(' ')||'Sin marca'} · ${n.estado||'montado'} · vida ${n.vida||0}${n.numero_quema?` · quema ${n.numero_quema}`:''}`;
+const neumLabel=n=>[`${nomPos(n.posicion)}: ${[n.marca,n.modelo].filter(Boolean).join(' ')||'Sin marca'}`, n.estado&&n.estado!=='montado'?n.estado:'', n.vida?etiquetaVida(n.vida).toLowerCase():'', n.numero_quema?`quema ${n.numero_quema}`:''].filter(Boolean).join(', ');
 
 async function cargar(){
   const [rv,rn,re,rs,rk,rc,rcc]=await Promise.all([
@@ -96,13 +97,13 @@ function renderTimeline(){
   const km=v=>v==null?'Sin dato':fmtKm(v);
   const kmRows=neums.filter(n=>kmCub.has(n.id)||n.numero_quema||n.km_previos>0).map(n=>{ const k=resumenKm(kmCub.get(n.id)); return html`<tr>
     <td data-label="Posición"><div class="pos-mini">${miniVehiculo(modeloMini(estadoFilas,{destacadas:[n.posicion],tipo:tipoLayout(veh)}))}<span>${nomPos(n.posicion)}</span></div></td>
-    <td data-label="Neumático">${[n.marca,n.modelo].filter(Boolean).join(' ')||'—'}</td><td class="mono-cell" data-label="N.º de quema">${n.numero_quema||'—'}</td><td data-label="Vida">${n.vida||0}</td>
-    <td class="mono-cell" data-label="Km previos">${fmtKm(n.km_previos||0)}</td>
-    ${k.disponible?html`<td class="mono-cell" data-label="Km recorridos">${km(k.recorridos)}</td>
-    <td class="mono-cell" data-label="En el tramo actual">${km(k.tramoActual)}</td>
-    <td class="mono-cell" data-label="Km totales">${km(k.totales)}</td>`:html`<td class="mono-cell" data-label="Km recorridos">—</td><td class="mono-cell" data-label="En el tramo actual">—</td><td class="mono-cell" data-label="Km totales">—</td>`}</tr>
+    <td data-label="Neumático">${[n.marca,n.modelo].filter(Boolean).join(' ')||'—'}</td><td class="mono-cell" data-label="N.º de quema">${n.numero_quema||'—'}</td><td class="num" data-label="Recauchutados">${n.vida||0}</td>
+    <td class="mono-cell num" data-label="Km previos">${fmtKm(n.km_previos||0)}</td>
+    ${k.disponible?html`<td class="mono-cell num" data-label="Km recorridos">${km(k.recorridos)}</td>
+    <td class="mono-cell num" data-label="En el tramo actual">${km(k.tramoActual)}</td>
+    <td class="mono-cell num" data-label="Km totales">${km(k.totales)}</td>`:html`<td class="mono-cell num" data-label="Km recorridos">—</td><td class="mono-cell num" data-label="En el tramo actual">—</td><td class="mono-cell num" data-label="Km totales">—</td>`}</tr>
     ${k.nota?html`<tr class="ciclo-km-nota"><td colspan="8">${k.nota}</td></tr>`:''}`; });
-  setHtml($('ciclo-km'), kmRows.length?html`<table class="ciclo-tabla"><thead><tr><th>Posición</th><th>Neumático</th><th>N.º de quema</th><th>Vida</th><th>Km previos</th><th>Km recorridos</th><th>En el tramo actual</th><th>Km totales</th></tr></thead><tbody>${kmRows}</tbody></table>`
+  setHtml($('ciclo-km'), kmRows.length?html`<table class="ciclo-tabla"><thead><tr><th>Posición</th><th>Neumático</th><th>N.º de quema</th><th class="num">Recauchutados</th><th class="num">Km previos</th><th class="num">Km recorridos</th><th class="num">En el tramo actual</th><th class="num">Km totales</th></tr></thead><tbody>${kmRows}</tbody></table>`
     :html`<div class="ciclo-sub">Sin km registrados. Se calculan cuando las mediciones y los cambios llevan el odómetro.</div>`);
   // Costo y costo por km por neumático (v_costo_cubierta): sin fila (perfil de sucursal) la sección no se muestra.
   const ver=puedeVerCostos();
@@ -111,27 +112,28 @@ function renderTimeline(){
     const cRows=neums.filter(n=>costoCub.has(n.id)).map(n=>{ const c=resumenCosto(costoCub.get(n.id)); return html`<tr>
       <td data-label="Posición"><div class="pos-mini">${miniVehiculo(modeloMini(estadoFilas,{destacadas:[n.posicion],tipo:tipoLayout(veh)}))}<span>${nomPos(n.posicion)}</span></div></td>
       <td data-label="Neumático">${[n.marca,n.modelo].filter(Boolean).join(' ')||'—'}</td>
-      <td class="mono-cell" data-label="Costo">${c.textoCosto}</td>
-      <td class="mono-cell" data-label="Costo por km">${c.textoCpk}</td>
-      <td data-label="">${puedeRegistrarCosto()?html`<button type="button" class="btn ghost ciclo-costo-btn" data-action="cicloRegistrarCosto" data-args="[${n.id}]" aria-label="Registrar costo, ${nomPos(n.posicion)}">Registrar costo</button>`:''}</td></tr>
+      <td class="mono-cell num" data-label="Costo">${c.textoCosto}</td>
+      <td class="mono-cell num" data-label="Costo por km">${c.textoCpk}</td>
+      <td data-label="">${puedeRegistrarCosto()?html`<button type="button" class="btn ciclo-costo-btn" data-action="cicloRegistrarCosto" data-args="[${n.id}]" aria-label="Registrar costo, ${nomPos(n.posicion)}">Registrar costo</button>`:''}</td></tr>
       ${c.nota?html`<tr class="ciclo-km-nota"><td colspan="5">${c.nota}</td></tr>`:''}`; });
-    setHtml($('ciclo-costo'), cRows.length?html`<table class="ciclo-tabla"><thead><tr><th>Posición</th><th>Neumático</th><th>Costo</th><th>Costo por km</th><th><span class="sr-only">Acción</span></th></tr></thead><tbody>${cRows}</tbody></table>`
+    setHtml($('ciclo-costo'), cRows.length?html`<table class="ciclo-tabla"><thead><tr><th>Posición</th><th>Neumático</th><th class="num">Costo</th><th class="num">Costo por km</th><th><span class="sr-only">Acción</span></th></tr></thead><tbody>${cRows}</tbody></table>`
       :html`<div class="ciclo-sub">Sin neumáticos montados.</div>`);
   }
   const lista=ordenarEventos(eventos,true).filter(e=>!filtroNeum||String(e.neumatico_id)===filtroNeum);
   setHtml($('ciclo-timeline'), lista.length?joinHtml(lista.map(e=>{
     const n=neums.find(x=>x.id===e.neumatico_id);
-    const pos=e.tipo==='rotacion'?`${e.posicion_origen!=null?nomPos(e.posicion_origen):'?'} → ${e.posicion_destino!=null?nomPos(e.posicion_destino):'?'}`:(e.posicion_origen!=null?nomPos(e.posicion_origen):'');
-    return html`<div class="ciclo-ev ciclo-ev-${safeCls(e.tipo)}">
-      <div class="ciclo-ev-head"><strong>${TIPO_LABEL[e.tipo]||e.tipo}</strong> <span class="ciclo-sub">${pos}${n?' · '+(n.marca||''):(e.idneumatico?' · '+e.idneumatico:'')}</span></div>
-      <div class="ciclo-sub">${fmtFecha(e.created_at)}${e.odometro_km!=null?' · '+fmtKm(e.odometro_km):''}${textoCosto(e.costo)}</div>
+    const pos=e.tipo==='rotacion'?`${e.posicion_origen!=null?`de ${nomPos(e.posicion_origen)}`:''}${e.posicion_destino!=null?` a ${nomPos(e.posicion_destino)}`:''}`.trim():(e.posicion_origen!=null?nomPos(e.posicion_origen):'');
+    return html`<div class="ciclo-ev">
+      <div class="ciclo-ev-head"><strong>${TIPO_LABEL[e.tipo]||e.tipo}</strong> <span>${pos}</span> <span class="ciclo-sub">${(n?n.marca:e.idneumatico)||''}</span></div>
+      <div class="ciclo-ev-datos ciclo-sub"><span>${fmtFecha(e.created_at)}</span> <span>${e.odometro_km!=null?fmtKm(e.odometro_km):''}</span> <span>${textoCosto(e.costo)}</span></div>
       ${e.motivo_codigo?html`<div class="ciclo-sub">Motivo: ${etiquetaMotivo(catalogoMotivos,e.motivo_codigo,e.motivo_texto)}</div>`:''}
       ${e.notas?html`<div class="ciclo-ev-notas">${textoNota(e.notas)}</div>`:''}</div>`;
   })):html`<div class="ciclo-sub">Sin eventos registrados.</div>`);
 }
 
 function renderTodo(){
-  $('ciclo-title').textContent=`Odómetro y ciclo de vida · ${etiquetaCoche(veh.nombre)}`;
+  $('ciclo-sub').textContent=etiquetaCoche(veh.nombre);
+  $('ciclo-carga').replaceChildren(); $('ciclo-cuerpo').hidden=false;
   renderOdometro(); renderCambio(); renderTimeline();
 }
 
@@ -143,6 +145,8 @@ ACTIONS.cicloRegistrarCosto=function(id){
 };
 ACTIONS.openCicloVida=async function(id, detalle){
   vehId=id; desdeDetalle=detalle===true; filtroNeum='';
+  // El diálogo no se abre con los datos del vehículo anterior mientras llegan los de este.
+  $('ciclo-sub').textContent=''; $('ciclo-cuerpo').hidden=true; setHtml($('ciclo-carga'), estadoCarga());
   $('modal-ciclo').classList.add('show');
   if(await cargar()) renderTodo(); else ACTIONS.closeCicloVida();
 };

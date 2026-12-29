@@ -89,10 +89,8 @@ function pintarMotivos(tipo, anterior) {
 }
 
 // La última lectura del vehículo es la referencia: la base no acepta una lectura menor (RN-12).
-function pistaOdometro(actual, obligatorio) {
-  const pref = obligatorio ? 'Obligatorio' : 'Opcional';
-  const hay = actual !== null && actual !== undefined;
-  return hay ? `${pref}. No puede ser menor al actual (${fmtNum(actual)} km).` : `${pref}. Lectura actual del vehículo.`;
+function pistaOdometro(actual) {
+  return actual !== null && actual !== undefined ? `No puede ser menor al actual (${fmtNum(actual)} km).` : '';
 }
 
 function actualizar() {
@@ -111,7 +109,7 @@ function actualizar() {
   $('cambio-retorno-wrap').style.display = vuelve ? 'block' : 'none';
   $('cambio-quema-viejo-wrap').style.display = vuelve && ctx && ctx.neum && !ctx.neum.numero_quema ? '' : 'none';
   const r = validarCambio(f);
-  $('cambio-resumen').textContent = r.ok ? r.resumen : 'Completar los datos para ver el resumen';
+  $('cambio-resumen').textContent = r.ok ? r.resumen : '';
   $('cambio-error').textContent = '';
   return r;
 }
@@ -129,7 +127,7 @@ function pintarLista() {
   setHtml($('cambio-lista'), html`${vistas.map(c => html`<label class="mont-fila"><input type="radio" name="cambio-cubierta" value="${c.id}" ${String(ctx.cubiertaId) === String(c.id) ? 'checked' : ''} data-change="neumatico-cambiar-cubierta"/>
     <span class="mont-quema">${identificacion(c)}</span>
     <span class="mont-desc">${[c.marca, c.modelo].filter(Boolean).join(' ') || 'Sin marca'}</span>
-    <span class="mont-meta">${etiquetaCondicion(c.condicion)} · ${nombreUbicacion(c.sucursal_id, ctx.sucursales)}</span></label>`)}${
+    <span class="mont-meta"><span>${etiquetaCondicion(c.condicion)}</span> <span>${nombreUbicacion(c.sucursal_id, ctx.sucursales)}</span></span></label>`)}${
     filtradas.length > vistas.length ? html`<div class="mont-vacio">Se muestran ${vistas.length} de ${filtradas.length}. Usar el buscador para acotar.</div>` : ''}`);
 }
 
@@ -137,10 +135,11 @@ function pintar() {
   const { veh, neum, stock, cubiertas, sucursales } = ctx;
   const hayStock = stock.length > 0, hayCubiertas = cubiertas.length > 0;
   $('cambio-sub').textContent = veh && veh.nombre ? etiquetaCoche(veh.nombre) : 'Registro del cambio hecho en el taller';
-  setHtml($('cambio-actual'), html`<div>Neumático actual en <strong>${nombrePos(neum.posicion, tipoLayout(veh))}</strong>:
-    <strong>${[neum.marca, neum.modelo].filter(Boolean).join(' ') || 'Sin marca'}</strong>
-    · ${neum.estado || 'montado'} · ${etiquetaVida(neum.vida)}${identificacionEnFrase(neum) ? html` · ${identificacionEnFrase(neum)}` : ''}${veh && veh.odometro_km != null ? html` · vehículo con ${fmtNum(veh.odometro_km)} km` : ''}</div>`);
-  setHtml($('cambio-destinos'), joinHtml(DESTINOS.map((d, i) => radio('cambio-destino', d.id, d.label, i === 0, 'neumatico-cambiar-resumen'))));
+  setHtml($('cambio-actual'), html`<div>Neumático actual en <strong>${nombrePos(neum.posicion, tipoLayout(veh))}</strong></div>
+    <div class="cambio-actual-datos"><span>${[neum.marca, neum.modelo].filter(Boolean).join(' ') || 'Sin marca'}</span>
+    ${neum.estado && neum.estado !== 'montado' ? html`<span>${neum.estado}</span>` : ''} <span>${etiquetaVida(neum.vida)}</span>
+    ${identificacionEnFrase(neum) ? html`<span>${identificacionEnFrase(neum)}</span>` : ''}</div>`);
+  setHtml($('cambio-destinos'), joinHtml(DESTINOS.map((d, i) => radio('cambio-destino', d.id, d.id === 'almacenado' && ctx.puedeStock ? 'Stock' : d.label, i === 0, 'neumatico-cambiar-resumen'))));
   setHtml($('cambio-origenes'), joinHtml([
     hayCubiertas ? radio('cambio-origen', 'cubierta', 'Neumático del stock', true, 'neumatico-cambiar-resumen') : '',
     hayStock ? radio('cambio-origen', 'stock', 'Stock por cantidad', !hayCubiertas, 'neumatico-cambiar-resumen') : '',
@@ -158,10 +157,16 @@ function pintar() {
   $('cambio-motivo-texto').value = '';
   $('cambio-marca').value = ''; $('cambio-modelo').value = ''; mmIniciales.limpiar(); $('cambio-odo').value = '';
   $('cambio-quema').value = ''; $('cambio-km-previos').value = '0';
-  $('cambio-odo-opt').textContent = ctx.odometroObligatorio ? '(obligatorio)' : '(opcional)';
-  $('cambio-odo-hint').textContent = pistaOdometro(veh.odometro_km, ctx.odometroObligatorio);
+  $('cambio-odo-opt').textContent = ctx.odometroObligatorio ? '' : '(opcional)';
+  $('cambio-odo-hint').textContent = pistaOdometro(veh.odometro_km);
   $('cambio-confirmar').disabled = false;
   actualizar();
+}
+
+// Lo que falta completar se dice una sola vez, dentro del diálogo (es role=alert); se acerca a la vista porque el cuerpo se desplaza.
+function errorEnLinea(id, msg) {
+  $(id).textContent = msg;
+  $(id).scrollIntoView({ block: 'nearest' });
 }
 
 const AVISO_EN_CURSO = 'Esperar a que termine el cambio en curso';
@@ -223,7 +228,7 @@ ACTIONS['neumatico-cambiar-confirmar'] = async function () {
   }
   const r = validarCambio(f);
   if (!r.ok) {
-    $('cambio-error').textContent = r.error; showToast(r.error, true);
+    errorEnLinea('cambio-error', r.error);
     // Sin cubierta ni lote elegidos, el foco va al campo que falta
     if (f.origen === 'cubierta' && f.cubiertaId === null) $('cambio-buscar').focus();
     else if (f.origen === 'stock' && f.stockId === '') $('cambio-stock').focus();
@@ -262,8 +267,8 @@ const MODO = Object.freeze({ posicion: 'posicion', disco: 'disco', alineacion: '
 // Valor del select «Rotar con la posición» que elige la rotación en disco (no es una posición).
 const DESTINO_DISCO = 'disco';
 const TEXTO_MODO = Object.freeze({
-  posicion: { titulo: 'Rotar neumáticos', boton: 'Rotar', nombre: 'la rotación', sub: 'Rotación entre posiciones del vehículo' },
-  disco: { titulo: 'Rotar en disco', boton: 'Rotar', nombre: 'la rotación' },
+  posicion: { titulo: 'Rotar neumáticos', boton: 'Rotar neumáticos', nombre: 'la rotación', sub: 'Rotación entre posiciones del vehículo' },
+  disco: { titulo: 'Rotar en disco', boton: 'Rotar en disco', nombre: 'la rotación' },
   alineacion: { titulo: 'Registrar alineación', boton: 'Registrar alineación', nombre: 'la alineación', sub: 'Alineación del vehículo' }
 });
 const TIPO_MOTIVO_MODO = Object.freeze({ posicion: TIPO_MOTIVO.rotar, disco: TIPO_MOTIVO.rotarDisco, alineacion: TIPO_MOTIVO.alinear });
@@ -298,7 +303,7 @@ function actualizarRotar() {
   const f = estadoRotar();
   $('rotar-motivo-texto-wrap').style.display = f.motivoCodigo === MOTIVO_OTRO ? '' : 'none';
   const r = VALIDAR_MODO[rotCtx.modo](f);
-  $('rotar-resumen').textContent = r.ok ? resumenRotar() : 'Completar los datos para ver el resumen';
+  $('rotar-resumen').textContent = r.ok ? resumenRotar() : '';
   $('rotar-error').textContent = '';
   return r;
 }
@@ -317,8 +322,8 @@ function pintarRotar() {
   $('rotar-motivo').value = '';
   $('rotar-motivo-texto').value = '';
   $('rotar-odo').value = '';
-  $('rotar-odo-opt').textContent = odometroObligatorio ? '(obligatorio)' : '(opcional)';
-  $('rotar-odo-hint').textContent = pistaOdometro(veh.odometro_km, odometroObligatorio);
+  $('rotar-odo-opt').textContent = odometroObligatorio ? '' : '(opcional)';
+  $('rotar-odo-hint').textContent = pistaOdometro(veh.odometro_km);
   $('rotar-confirmar').disabled = false;
   actualizarRotar();
 }
@@ -402,7 +407,7 @@ const detalleCambio = c => (c.modo === MODO.disco ? { vehiculoId: c.vehiculoId, 
 ACTIONS['neumatico-rotar-confirmar'] = async function () {
   if (!rotCtx || rotando || esAdmin()) return;
   const r = actualizarRotar();
-  if (!r.ok) { $('rotar-error').textContent = r.error; showToast(r.error, true); return; }
+  if (!r.ok) { errorEnLinea('rotar-error', r.error); return; }
   rotando = true; $('rotar-confirmar').disabled = true;
   const mio = rotCtx; // la respuesta solo toca el diálogo de la operación que la originó
   const coche = mio.coche ? ` en ${mio.coche}` : '';
@@ -431,7 +436,7 @@ ACTIONS['neumatico-rotar-resumen'] = function () { if (rotCtx) actualizarRotar()
 ACTIONS['neumatico-rotar-cerrar'] = function () { $('modal-rotar').classList.remove('show'); rotCtx = null; };
 
 export function init() {
-  // «Enter» en cualquier campo envía (docs/14 §5 r.3); el clic en «Confirmar cambio» llega también como submit.
+  // «Enter» en cualquier campo envía (docs/14 §5 r.3); el clic en «Cambiar neumático» llega también como submit.
   $('cambio-form').addEventListener('submit', e => { e.preventDefault(); ACTIONS['neumatico-cambiar-confirmar'](); });
   // El buscador filtra mientras se escribe (data-change solo dispara al salir del campo), como en Montar.
   $('cambio-buscar').addEventListener('input', () => { if (ctx) { pintarLista(); actualizar(); } });

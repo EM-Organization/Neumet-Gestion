@@ -213,7 +213,7 @@ export function registrar(env) {
       await p.click('#tbody-vehiculos [data-va="ciclo"]');
       await p.esperar(`document.querySelector('#modal-ciclo').classList.contains('show') && document.querySelectorAll('#ciclo-timeline .ciclo-ev').length > 0`, { que: 'línea de tiempo' });
       const lineas = await p.eval(`[...document.querySelectorAll('#ciclo-timeline .ciclo-ev')].map(e => e.textContent)`);
-      const conCosto = lineas.filter(t => / · costo /.test(t)).length;
+      const conCosto = lineas.filter(t => /costo \d/.test(t)).length;
       assert.equal(conCosto, costos.length, `eventos con costo en pantalla (${conCosto}) vs base (${costos.length})`);
       for (const c of costos) assert.ok(lineas.some(t => t.includes(`costo ${c.costo}`)), `falta «costo ${c.costo}»`);
       assert.equal(await p.eval(`!!document.querySelector('#ciclo-form, #ciclo-odo-input')`), false, 'el ciclo de vida es de solo lectura para el equipo Neumet');
