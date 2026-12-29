@@ -229,10 +229,8 @@ describe('Uso: accesibilidad y teclado', () => {
     expect(sel.disabled).toBe(false);
   });
 
-  it('no usa solo color: el aviso del mes en curso lleva símbolo y texto', async () => {
+  it('el aviso del mes en curso es texto, sin depender del color', async () => {
     const { target } = await montar();
-    const insignia = target.querySelector('[data-tono="info"]');
-    expect(insignia.querySelector('[aria-hidden="true"]').textContent).toBe('i');
-    expect(insignia.textContent).toContain('sin cerrar');
+    expect(target.querySelector('p').textContent).toMatch(/En curso: .+ de \d{4}, sin cerrar/);
   });
 });

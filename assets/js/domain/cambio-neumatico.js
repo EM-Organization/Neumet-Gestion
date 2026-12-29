@@ -13,7 +13,7 @@ export const nombrePos = (posicion, tipo) => nombrePosicion(posicion, tipo) || `
 export const etiquetaVida = vida => (Number(vida) > 0 ? `Recauchutado ${fmtNum(vida)}` : 'Sin recauchutar');
 
 export const DESTINOS = [
-  { id: 'baja', label: 'Baja por desgaste', ayuda: 'El neumático se retira definitivamente.' },
+  { id: 'baja', label: 'Baja', ayuda: 'El neumático se retira definitivamente.' },
   { id: 'reencauche', label: 'Recauchutado', ayuda: 'Se manda a recauchutar (suma una vida).' },
   { id: 'reparacion', label: 'Reparación', ayuda: 'Queda en reparación.' },
   { id: 'almacenado', label: 'Almacenar', ayuda: 'Vuelve al stock para reutilizarlo.' }

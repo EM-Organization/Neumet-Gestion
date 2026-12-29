@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  soloObservadas, contarObservadas, textoObservaciones, detalleObservaciones, textoAvisoInicio, valoresTexto,
+  soloObservadas, contarObservadas, textoObservaciones, detalleObservaciones, textoAvisoInicio, valoresHuellas,
   agruparPorNeumatico, validarMotivo, traducirErrorCalidad, etiquetaCalidad, simboloCalidad, MOTIVO_MAX,
   esCorregida, esCaidaBrusca, validarCorreccion, sinCambios, traducirErrorCorreccion,
 } from '../../assets/js/domain/calidad.js';
@@ -35,10 +35,11 @@ test('textoAvisoInicio: vacío sin mediciones por revisar; singular y plural', (
   assert.equal(textoAvisoInicio(1200), `${fmtNum(1200)} mediciones requieren revisión`);
 });
 
-test('valoresTexto: dato no medido se muestra «—», nunca 0', () => {
-  assert.equal(valoresTexto({ mm1: 9.5, mm2: 9, mm3: 8.75 }), `Interna ${fmtNum(9.5, 1)} · Centro ${fmtNum(9, 1)} · Externa ${fmtNum(8.7, 1)} mm`);
-  assert.equal(valoresTexto({ mm1: 9, mm2: null, mm3: undefined }), `Interna ${fmtNum(9, 1)} · Centro — · Externa — mm`);
-  assert.equal(valoresTexto({ mm1: 0, mm2: 0, mm3: 0 }), `Interna ${fmtNum(0, 1)} · Centro ${fmtNum(0, 1)} · Externa ${fmtNum(0, 1)} mm`);
+test('valoresHuellas: zona y valor de cada huella; dato no medido se muestra «—», nunca 0', () => {
+  const texto = r => valoresHuellas(r).map(h => `${h.zona} ${h.valor}`);
+  assert.deepEqual(texto({ mm1: 9.5, mm2: 9, mm3: 8.75 }), ['Interna 9,5 mm', 'Centro 9,0 mm', 'Externa 8,7 mm']);
+  assert.deepEqual(texto({ mm1: 9, mm2: null, mm3: undefined }), ['Interna 9,0 mm', 'Centro —', 'Externa —']);
+  assert.deepEqual(texto({ mm1: 0, mm2: 0, mm3: 0 }), ['Interna 0,0 mm', 'Centro 0,0 mm', 'Externa 0,0 mm']);
 });
 
 test('agruparPorNeumatico: por idneumatico (esté donde esté) o por posición si no lo tiene', () => {

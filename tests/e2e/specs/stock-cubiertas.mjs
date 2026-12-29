@@ -61,12 +61,12 @@ export function registrar(env) {
     await flujo(env, 'lista', 'global', async p => {
       await abrirStock(p, esperadas.length);
       const ui = await p.eval(`[...document.querySelectorAll('#stk-lista .stk-fila')].map(f => ({
-        quema: f.querySelector('.stk-quema').firstChild.textContent.trim(), cond: f.querySelector('.badge').textContent.trim(),
+        quema: f.querySelector('.stk-quema').firstChild.textContent.trim(), cond: f.querySelector('.stk-cond').textContent.trim(),
         ubic: f.querySelector('.stk-loc').textContent.trim(), marca: f.querySelector('.stk-desc').firstChild.textContent.trim() }))`);
       assert.deepEqual(ui, esperadas.map(c => ({ quema: c.numero_quema, cond: ETQ[c.condicion], ubic: c.ubicacion, marca: c.marca })));
       const t = await texto(p, '#view-stock');
       assert.doesNotMatch(t, /MarcaAjena|OTRA-Q1|Modelo Z/);
-      assert.match(t, /12 neumáticos · Nuevo 6 · Usado 2 · Reparado 2 · Recauchutado 2/);
+      assert.match(t, /12 neumáticos Nuevo 6 Usado 2 Reparado 2 Recauchutado 2/);
       assert.equal(await p.eval(`!!document.querySelector('#btn-cubierta-nueva').offsetParent`), true, 'el perfil global puede agregar');
       assert.equal(await p.eval(`!!document.querySelector('#filter-cliente-stock').offsetParent`), false, 'sin filtro de cliente');
       assert.equal(await p.eval(`!!document.querySelector('#sec-selector').offsetParent`), false, 'el selector de vehículos no se muestra en Stock');
@@ -310,7 +310,7 @@ export function registrar(env) {
     assert.equal(abiertos(), 1);
   });
 
-  test('Recauchutado (global): el buscador del modal muestra el texto completo de cada fila (quema · marca modelo · condición · sucursal)', async () => {
+  test('Recauchutado (global): el buscador del modal muestra el texto completo de cada fila (quema, marca y modelo, condición, sucursal)', async () => {
     const c = unaCubierta(env, 'S-001');
     assert.ok(c && c.estado === 'almacenado');
     await flujo(env, 'reca-texto-fila', 'global', async p => {
@@ -320,8 +320,8 @@ export function registrar(env) {
       await p.click('#btn-reca-enviar');
       await p.esperar(`document.querySelector('#modal-reca').classList.contains('show')`, { que: 'modal de envío' });
       await p.esperar(`document.querySelector('#reca-cubierta-lista').textContent.includes('S-001')`, { que: 'S-001 en la lista inicial' });
-      const esperado = `${c.numero_quema} · ${[c.marca, c.modelo].filter(Boolean).join(' ')} · ${ETQ[c.condicion]} · ${c.ubicacion}`;
-      const actual = await p.eval(`document.querySelector('#reca-cubierta-lista .reca-cubierta-fila input[value="${c.id}"]')?.closest('label')?.textContent.trim()`);
+      const esperado = [c.numero_quema, c.marca, c.modelo, ETQ[c.condicion], c.ubicacion].filter(Boolean).join(' ');
+      const actual = await p.eval(`document.querySelector('#reca-cubierta-lista .reca-cubierta-fila input[value="${c.id}"]')?.closest('label')?.textContent.trim().replace(/\\s+/g, ' ')`);
       assert.equal(actual, esperado, 'texto completo de la fila del buscador');
     });
   });
@@ -372,11 +372,11 @@ export function registrar(env) {
       await poner(p, '#cb-marca', 'Marca Editada'); await elegir(p, '#cb-condicion', 'reparado');
       await p.click('#cb-guardar');
       await toast(p, /Neumático actualizado/);
-      await p.esperar(`document.querySelector(\`[data-cubierta="${c.id}"] .badge\`).textContent.trim() === 'Reparado'`, { que: 'badge Reparado' });
+      await p.esperar(`document.querySelector(\`[data-cubierta="${c.id}"] .stk-cond\`).textContent.trim() === 'Reparado'`, { que: 'condición Reparado' });
       // Mover de Salto a Montevideo
       await p.click(`[data-cubierta="${c.id}"] [data-action="cubiertaMover"]`);
       await p.esperar(`document.querySelector('#modal-cubierta-mover').classList.contains('show')`, { que: 'modal de traslado' });
-      assert.match(await texto(p, '#cubierta-mover-sub'), /OTRA-Q1 · ahora en Salto/);
+      assert.match(await texto(p, '#cubierta-mover-sub'), /OTRA-Q1, ahora en Salto/);
       await elegir(p, '#cbm-sucursal', mvd);
       await p.click('#cbm-guardar');
       await toast(p, /Sucursal actualizada/);
@@ -443,7 +443,7 @@ export function registrar(env) {
       await p.eval(`document.querySelector('input[name="cambio-destino"][value="almacenado"]').click()`);
       await p.esperar(`!!document.querySelector('#cambio-retorno-wrap').offsetParent`, { que: 'sucursal donde queda en stock' });
       assert.equal(await p.eval(`!!document.querySelector('#cambio-quema-viejo-wrap').offsetParent`), false, 'el neumático retirado ya tiene quema');
-      assert.equal(await p.eval(`[...document.querySelectorAll('#cambio-lista .mont-fila')].some(f => f.querySelector('.mont-quema').textContent === 'S-003' && /Nuevo · Sin sucursal/.test(f.textContent))`), true);
+      assert.equal(await p.eval(`[...document.querySelectorAll('#cambio-lista .mont-fila')].some(f => f.querySelector('.mont-quema').textContent === 'S-003' && /Nuevo\\s+Sin sucursal/.test(f.textContent))`), true);
       assert.equal(await p.eval(`[...document.querySelectorAll('#cambio-lista .mont-fila')].some(f => /MarcaAjena/.test(f.textContent))`), false, 'no ofrece cubiertas de otro cliente');
       await p.eval(`document.querySelector('input[name="cambio-cubierta"][value="${cub.id}"]').click()`);
       await elegir(p, '#cambio-retorno-suc', salto);

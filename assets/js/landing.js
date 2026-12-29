@@ -93,17 +93,18 @@ async function submitForm(){
   const captcha  = document.getElementById('captcha-input').value.trim().toUpperCase();
 
   if(!nombre || !email){
-    errEl.textContent = 'Por favor completá nombre y email.';
-    errEl.style.display = 'block'; return;
+    errEl.textContent = !nombre && !email ? 'Falta el nombre y el correo.' : !nombre ? 'Falta el nombre.' : 'Falta el correo.';
+    errEl.style.display = 'block';
+    document.getElementById(!nombre ? 'f-nombre' : 'f-email').focus(); return;
   }
 
   if(captcha !== captchaCode){
-    errEl.textContent = 'El código de verificación no es correcto.';
+    errEl.textContent = 'El código no coincide con la imagen. Escribir el código de la imagen nueva.';
     errEl.style.display = 'block';
-    refreshCaptcha(); return;
+    refreshCaptcha(); document.getElementById('captcha-input').focus(); return;
   }
 
-  btn.disabled = true; btn.textContent = 'Enviando...';
+  btn.disabled = true; btn.textContent = 'Enviando…';
 
   try {
     const res = await fetch(`${window.NEUMET_CONFIG.SUPABASE_URL}/functions/v1/contacto`, {
@@ -116,7 +117,7 @@ async function submitForm(){
     document.getElementById('form-fields').style.display = 'none';
     document.getElementById('form-success').style.display = 'block';
   } catch {
-    errEl.textContent = 'No se pudo enviar el mensaje. Reintentar más tarde.';
+    errEl.textContent = 'No se pudo enviar. El mensaje sigue en el formulario: escribir el código nuevo y reintentar.';
     errEl.style.display = 'block';
     btn.disabled = false; btn.textContent = 'Enviar consulta';
     refreshCaptcha();

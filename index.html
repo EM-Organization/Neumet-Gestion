@@ -19,275 +19,128 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="assets/brand/png/logo-horizontal-claro.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
-<!-- PROVISORIO: reemplazar por tipografía de marca (ver docs/06 §4) -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <style>
-/* La landing es la única página con familias adicionales; el panel usa solo Inter (docs/14, sección 6). */
-:root { --font-mono: 'JetBrains Mono', monospace; --font-display: 'Source Serif 4', Georgia, 'Times New Roman', serif; }
+/* Misma familia y grosores que el panel (docs/14, sección 6). Tamaños de la landing: 13, 16, 20, 32 y 48 px. */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-
-html { scroll-behavior: smooth; }
-body { font-family: var(--font); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+html { scroll-behavior: smooth; scroll-padding-top: 58px; }
+body { font-family: var(--font); font-size: 16px; line-height: 1.5; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* ── NAV ── */
 nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  height: 58px;
-  background: rgba(235,235,235,0.88);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 48px;
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: 58px;
+  background: var(--bg); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 0 max(48px, calc((100vw - 1004px) / 2));
 }
-.nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .nav-logo-img { display: block; width: 190px; height: auto; }
-.nav-name { font-size: 17px; font-weight: 700; color: var(--accent-dark); letter-spacing: -0.3px; }
-.nav-links { display: flex; align-items: center; gap: 28px; }
-.nav-links a { font-size: 14px; font-weight: 500; color: var(--text-2); text-decoration: none; transition: color .15s; }
-.nav-links a:hover { color: var(--text); }
-.nav-cta {
-  background: var(--accent-dark); color: var(--n-blanco);
-  font-size: 14px; font-weight: 500; padding: 8px 20px;
-  border-radius: 8px; text-decoration: none;
-  transition: background .15s, transform .12s;
-}
-.nav-cta:hover { background: var(--accent-dark-hover); transform: translateY(-1px); }
-.nav-actions { display: flex; align-items: center; gap: 10px; }
-.nav-login {
-  color: var(--accent-dark); border: 1.5px solid var(--accent-dark);
-  font-size: 14px; font-weight: 500; padding: 7px 18px;
-  border-radius: 8px; text-decoration: none;
-  transition: background .15s, color .15s;
-}
-.nav-login:hover { background: var(--accent-dark); color: var(--n-blanco); }
+.nav-links { display: flex; align-items: center; gap: 24px; }
+.nav-links a, .nav-login { color: var(--text-2); text-decoration: none; white-space: nowrap; }
+.nav-links a:hover, .nav-login:hover { color: var(--text); text-decoration: underline; }
+.nav-actions { display: flex; align-items: center; gap: 16px; }
+.nav-cta { color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); padding: 7px 12px; border-radius: 8px; text-decoration: none; white-space: nowrap; }
+.nav-cta:hover { background: var(--surface-2); }
 
 /* ── HERO ── */
-.hero { padding: 120px 48px 80px; max-width: 1100px; margin: 0 auto; }
+.hero, .section-inner { max-width: 1100px; margin: 0 auto; padding: 0 48px; }
+.hero { padding-top: 122px; }
+h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 700; line-height: 1.1; max-width: 820px; margin-bottom: 24px; }
+.hero-sub { font-size: 20px; color: var(--text-2); max-width: 640px; margin-bottom: 32px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 64px; }
+.btn-primary, .btn-ghost, .form-btn { font-family: var(--font); font-size: 16px; padding: 12px 24px; border-radius: 8px; text-decoration: none; border: 1px solid var(--accent-dark); }
+.btn-primary, .form-btn { background: var(--accent-dark); color: var(--n-blanco); }
+.btn-primary:hover, .form-btn:hover { background: var(--accent-dark-hover); }
+.btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.btn-ghost:hover { background: var(--surface-2); }
 
-h1 {
-  font-family: var(--font-display); /* PROVISORIO: reemplazar por tipografía de marca (ver docs/06 §4) */
-  font-size: clamp(34px, 5vw, 60px); font-weight: 700;
-  letter-spacing: -1px; line-height: 1.06;
-  color: var(--text); max-width: 820px; margin-bottom: 22px;
-}
-h1 em { font-style: normal; }
+.flow-diagram { background: var(--accent-dark); border-radius: 16px; padding: 32px; overflow-x: auto; }
+.flow-diagram svg { color: var(--accent); width: 100%; min-width: 860px; display: block; }
 
-.hero-sub {
-  font-size: clamp(15px, 1.8vw, 18px); color: var(--text-2);
-  line-height: 1.65; max-width: 580px; margin-bottom: 40px;
-}
-.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 64px; }
-.btn-primary {
-  background: var(--accent-dark); color: var(--n-blanco);
-  font-size: 15px; font-weight: 500; padding: 13px 28px;
-  border-radius: 10px; text-decoration: none;
-  transition: background .15s, transform .12s;
-  box-shadow: 0 2px 8px rgba(56,52,36,0.25);
-}
-.btn-primary:hover { background: var(--accent-dark-hover); transform: translateY(-1px); }
-.btn-ghost {
-  background: var(--surface); color: var(--text);
-  font-size: 15px; font-weight: 500; padding: 13px 28px;
-  border-radius: 10px; text-decoration: none;
-  border: 1px solid var(--border-strong);
-  transition: background .15s, transform .12s;
-}
-.btn-ghost:hover { background: var(--surface-2); transform: translateY(-1px); }
+/* ── CIFRAS ── */
+.stats-strip { max-width: 1004px; margin: 32px auto 0; display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; }
+.stat-big { font-size: 32px; font-weight: 700; line-height: 1.25; }
+.stat-lbl { color: var(--text-2); }
 
-/* ── FLOW DIAGRAM ── */
-.flow-diagram {
-  background: var(--accent-dark); border-radius: var(--radius);
-  padding: 32px 40px; overflow-x: auto;
-}
-.flow-diagram svg { color: var(--accent); width: 100%; min-width: 640px; display: block; }
+/* ── SECCIONES ── */
+.section { padding-top: 96px; }
+h2 { font-size: 32px; font-weight: 700; line-height: 1.2; margin-bottom: 8px; max-width: 720px; }
+h3 { font-size: 20px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+.section-sub { color: var(--text-2); max-width: 600px; }
 
-/* ── STATS ── */
-.stats-strip {
-  background: var(--accent-dark); border-radius: var(--radius);
-  display: grid; grid-template-columns: repeat(3,1fr);
-  margin: 0 48px;
-}
-.stat-cell { padding: 32px 40px; text-align: center; }
-.stat-cell:not(:last-child) { border-right: 1px solid rgba(255,255,255,0.08); }
-.stat-big { font-family: var(--font-display); font-variant-numeric: lining-nums; font-size: 38px; font-weight: 700; letter-spacing: -1px; color: var(--accent); }
-.stat-lbl { font-size: 13px; color: rgba(255,255,255,0.45); margin-top: 4px; font-weight: 500; }
-
-/* ── SECTION ── */
-.section { padding: 90px 0; }
-.section-inner { max-width: 1100px; margin: 0 auto; padding: 0 48px; }
-.tag { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-2); margin-bottom: 10px; }
-h2 { font-family: var(--font-display); font-variant-numeric: lining-nums; font-size: clamp(26px, 3.5vw, 40px); font-weight: 700; letter-spacing: -0.8px; line-height: 1.12; margin-bottom: 14px; color: var(--text); }
-.section-sub { font-size: 16px; color: var(--text-2); line-height: 1.65; max-width: 520px; }
-
-/* ── PROBLEMA / SOLUCIÓN ── */
-.problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 52px; }
-.problem-card { border-radius: var(--radius); padding: 32px; }
-.problem-card.before { background: var(--surface); border: 1px solid var(--border); }
-.problem-card.after  { background: var(--accent-dark); border: 1px solid transparent; }
-.pc-tag { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px; }
-.before .pc-tag { color: var(--text-2); }
-.after  .pc-tag { color: rgba(255,255,255,0.3); }
-.pc-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; font-size: 14px; line-height: 1.55; }
-.before .pc-item { color: var(--text-2); }
-.after  .pc-item { color: rgba(255,255,255,0.65); }
-.pc-icon { width: 20px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
-.pc-icon.x  { background: var(--danger-bg); }
-.pc-icon.x  svg { color: var(--danger); }
-.pc-icon.ok { background: var(--accent-light); }
+.problem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+.problem-card { border-radius: 16px; padding: 32px; }
+.problem-card h3 { margin-bottom: 16px; }
+.problem-card.before { background: var(--surface); }
+.problem-card.after { background: var(--accent-dark); color: var(--n-blanco); }
+.pc-item { display: flex; align-items: flex-start; gap: 8px; }
+.pc-item + .pc-item { margin-top: 12px; }
+.pc-icon { flex-shrink: 0; height: 24px; display: flex; align-items: center; }
+.pc-icon svg { width: 16px; height: 16px; }
+.pc-icon.x svg { color: var(--text-2); }
 .pc-icon.ok svg { color: var(--accent); }
-.pc-icon svg { width: 11px; height: 11px; }
 
-/* ── COMO FUNCIONA ── */
-.steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 52px; }
-.step {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 30px; position: relative; overflow: hidden;
-}
-.step-ghost { position: absolute; right: 18px; top: 14px; font-size: 60px; font-weight: 900; color: rgba(56,52,36,0.04); line-height: 1; }
-.step-icon-wrap {
-  width: 44px; height: 44px; border-radius: 12px;
-  background: var(--accent-light); border: 1px solid var(--accent-border);
-  display: flex; align-items: center; justify-content: center; margin-bottom: 18px;
-}
-.step-icon-wrap svg { width: 22px; height: 22px; color: var(--accent-dark); }
-.step h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 10px; }
-.step p { font-size: 14px; color: var(--text-2); line-height: 1.65; }
+.steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; margin-top: 32px; }
+.step-n { display: block; font-size: 32px; line-height: 1.25; color: var(--text-2); }
+.step p, .int-desc { color: var(--text-2); }
 
-/* ── VIDEO SECTION ── */
-.video-section {
-  background: var(--accent-dark); border-radius: 24px;
-  margin: 0 48px; padding: 72px 64px;
-  display: flex; flex-direction: column; align-items: center; gap: 32px;
-}
-.video-section .tag { color: rgba(255,255,255,0.3); }
-.video-section h2 { color: var(--n-blanco); text-align: center; }
-.video-section .section-sub { color: rgba(255,255,255,0.5); text-align: center; max-width: 480px; }
-.video-placeholder {
-  width: 100%; max-width: 720px;
-  aspect-ratio: 16/9;
-  background: rgba(255,255,255,0.04); border: 2px dashed var(--accent-border);
-  border-radius: 16px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-}
-.video-play-icon {
-  width: 72px; height: 72px; border-radius: 50%;
-  background: var(--accent-light); border: 1.5px solid var(--accent-border);
-  display: flex; align-items: center; justify-content: center;
-}
-.video-play-icon svg { width: 32px; height: 32px; color: var(--accent); margin-left: 4px; }
-.video-placeholder-label { font-size: 14px; color: rgba(255,255,255,0.25); font-weight: 500; }
+/* ── VIDEO ── */
+.video-section { max-width: 1004px; margin: 96px auto 0; background: var(--accent-dark); color: var(--n-blanco); border-radius: 16px; padding: 48px; }
+.video-section .section-sub { color: rgba(255,255,255,0.8); margin-bottom: 32px; }
+.video-section video { width: 100%; aspect-ratio: 16/9; border-radius: 8px; display: block; background: var(--n-negro); }
 
-/* ── INTEGRATIONS ── */
-.integrations-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-top: 52px; }
-.int-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 24px;
-}
-.int-icon { font-size: 28px; margin-bottom: 12px; }
-.int-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
-.int-desc { font-size: 13px; color: var(--text-2); line-height: 1.6; }
-.int-tag {
-  display: inline-block; margin-top: 12px;
-  background: var(--accent-light); border: 1px solid var(--accent-border);
-  color: var(--accent-dark); font-size: 11px; font-weight: 600;
-  padding: 3px 9px; border-radius: 5px;
-}
+.integrations-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 32px; margin-top: 32px; }
+.int-tag { margin-top: 8px; font-weight: 700; }
 
-/* ── CONTACT ── */
+/* ── CONTACTO ── */
 .contact-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: start; }
-.contact-aside h2 { margin-bottom: 14px; }
-.contact-aside p { font-size: 15px; color: var(--text-2); line-height: 1.65; margin-bottom: 32px; }
+.contact-aside p { color: var(--text-2); margin-bottom: 24px; }
 .contact-detail { display: flex; flex-direction: column; gap: 12px; }
-.cd-item { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-2); }
-.cd-item svg { width: 16px; height: 16px; color: var(--accent-dark); flex-shrink: 0; }
-
-.form-card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 36px; box-shadow: var(--shadow-lg);
-}
+.cd-item { display: flex; align-items: center; gap: 8px; color: var(--text-2); }
+.cd-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.form-card { background: var(--surface); border-radius: 16px; padding: 32px; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-.field label { font-size: 12px; font-weight: 600; color: var(--text-2); }
-.field input, .field textarea {
-  background: var(--surface-2); border: 1px solid var(--border-strong);
-  border-radius: 9px; padding: 10px 13px;
-  font-size: 14px; font-family: var(--font); color: var(--text);
-  outline: none; transition: border-color .15s, box-shadow .15s; resize: none;
-}
-.field input:focus, .field textarea:focus {
-  border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light); background: var(--surface);
-}
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.field label { font-size: 13px; color: var(--text-2); }
+.field input, .field textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 8px; padding: 9px 12px; font-size: 16px; font-family: var(--font); color: var(--text); resize: none; }
 .field textarea { height: 100px; }
-.form-btn {
-  width: 100%; background: var(--accent-dark); color: var(--n-blanco); border: none;
-  font-size: 15px; font-weight: 500; padding: 13px; border-radius: 10px;
-  cursor: pointer; font-family: var(--font); margin-top: 4px;
-  transition: background .15s, transform .12s;
-}
-.form-btn:hover { background: var(--accent-dark-hover); transform: translateY(-1px); }
-.form-btn:disabled { opacity: .55; transform: none; cursor: not-allowed; }
-.captcha-wrap {
-  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
-}
-#captcha-canvas {
-  border-radius: 8px; border: 1.5px solid var(--border-strong);
-  background: var(--surface); display: block;
-}
-.captcha-refresh {
-  width: 36px; height: 36px; flex-shrink: 0;
-  background: var(--surface-2); border: 1px solid var(--border-strong);
-  border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  transition: background .15s;
-}
-.captcha-refresh:hover { background: var(--accent-light); border-color: var(--accent-border); }
-.captcha-refresh svg { width: 15px; height: 15px; color: var(--text-2); }
-.form-error {
-  display: none; background: var(--danger-bg); border: 1px solid var(--danger-border);
-  border-radius: 8px; padding: 10px 13px; font-size: 13px; color: var(--danger); margin-bottom: 12px;
-}
-.form-success { display: none; text-align: center; padding: 32px 0; }
-.form-success-icon { font-size: 44px; margin-bottom: 12px; }
-.form-success h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
-.form-success p { font-size: 14px; color: var(--text-2); }
+:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+.form-btn { width: 100%; cursor: pointer; }
+.form-btn:disabled { opacity: .55; cursor: not-allowed; }
+.captcha-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+#captcha-canvas { border-radius: 8px; border: 1px solid var(--border-strong); display: block; }
+.captcha-refresh { width: 40px; height: 40px; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; cursor: pointer; display: grid; place-items: center; }
+.captcha-refresh:hover { background: var(--surface-2); }
+.captcha-refresh svg { width: 16px; height: 16px; color: var(--text-2); }
+.form-error { display: none; background: var(--danger-bg); border: 1px solid var(--danger-border); border-radius: 8px; padding: 9px 12px; color: var(--danger); margin-bottom: 16px; }
+.form-success { display: none; padding: 32px 0; }
+.form-success p { color: var(--text-2); }
 
-/* ── FOOTER ── */
-footer {
-  background: var(--accent-dark); color: rgba(255,255,255,0.35);
-  padding: 40px 48px; margin-top: 80px;
-  display: flex; justify-content: space-between; align-items: center;
-}
-.footer-brand { font-size: 17px; font-weight: 700; color: var(--accent); letter-spacing: -0.3px; }
-.footer-copy { font-size: 12px; }
+footer { background: var(--accent-dark); color: rgba(255,255,255,0.8); padding: 32px max(48px, calc((100vw - 1004px) / 2)); margin-top: 96px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.footer-brand { font-weight: 700; color: var(--accent); }
+.footer-copy { font-size: 13px; }
 
-/* ── PULSE ── */
-.pulse { width: 6px; height: 6px; border-radius: 50%; animation: pulse-a 1.6s ease-in-out infinite; flex-shrink: 0; }
-@keyframes pulse-a { 0%,100%{opacity:1} 50%{opacity:.3} }
-
-/* ── RESPONSIVE ── */
+@media (max-width: 1000px) { .nav-links { display: none; } }
+@media (max-width: 1100px) { .stats-strip, .video-section { margin-left: 48px; margin-right: 48px; } }
 @media (max-width: 860px) {
-  nav { padding: 0 20px; }
-  .nav-links { display: none; }
-  .nav-logo-img { width: 150px; }
-  .nav-cta { white-space: nowrap; padding: 8px 14px; font-size: 13px; }
-  .nav-login { white-space: nowrap; padding: 6px 12px; font-size: 13px; }
-  .nav-actions { gap: 8px; }
+  nav, footer { padding-left: 20px; padding-right: 20px; }
+  .nav-logo-img { width: 130px; }
   .hero, .section-inner { padding-left: 20px; padding-right: 20px; }
-  h1 { font-size: 32px; }
-  .flow-diagram { padding: 24px 16px; }
-  .stats-strip { grid-template-columns: 1fr; margin: 0 20px; }
-  .stat-cell:not(:last-child) { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
-  .problem-grid { grid-template-columns: 1fr; }
-  .steps { grid-template-columns: 1fr; }
-  .video-section { margin: 0 20px; padding: 48px 28px; }
-  .integrations-grid { grid-template-columns: 1fr; }
-  .contact-grid { grid-template-columns: 1fr; gap: 40px; }
-  .form-row { grid-template-columns: 1fr; }
-  footer { flex-direction: column; gap: 12px; text-align: center; padding: 32px 20px; }
+  .hero { padding-top: 98px; }
+  .hero-sub { font-size: 16px; }
+  .flow-diagram { padding: 16px; }
+  .stats-strip, .video-section { margin-left: 20px; margin-right: 20px; }
+  .stats-strip { gap: 16px; }
+  .stats-strip, .problem-grid, .steps, .integrations-grid, .contact-grid, .form-row { grid-template-columns: 1fr; }
+  .form-row { gap: 0; }
+  .contact-grid { gap: 32px; }
+  h2 { font-size: 26px; }
+  .problem-card, .video-section, .form-card { padding: 20px; }
+  footer { flex-direction: column; align-items: flex-start; }
 }
-.hp-field{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -305,14 +158,14 @@ footer {
   </div>
   <div class="nav-actions">
     <a href="/adminpanel" class="nav-login">Acceder</a>
-    <a href="#contacto" class="nav-cta">Quiero una demo</a>
+    <a href="#contacto" class="nav-cta">Solicitar demo</a>
   </div>
 </nav>
 
 <!-- HERO -->
 <div class="hero">
-  <h1>Medición de neumáticos <em>sin papel, sin errores, rápido y fácil</em></h1>
-  <p class="hero-sub">NEUMET es una solución que integra el proceso de medición de la profundidad de huella de sus neumáticos con su plataforma de gestión de flota. El proceso es simple: nuestro calibre inteligente mide la profundidad, se envía a una aplicación móvil y desde allí, con un solo botón, las mediciones llegan directamente a su sistema — sin transcripción manual, sin errores.</p>
+  <h1>Medición de neumáticos sin papel, sin errores, rápido y fácil</h1>
+  <p class="hero-sub">El calibre NEUMET mide la profundidad de huella y la envía a una aplicación móvil. Desde ahí, con un solo botón, las mediciones llegan a tu sistema de gestión de flota, sin transcripción manual.</p>
   <div class="hero-actions">
     <a href="#contacto" class="btn-primary">Solicitar demo</a>
     <a href="#problema" class="btn-ghost">Ver el problema que resuelve</a>
@@ -320,79 +173,32 @@ footer {
 
   <!-- Diagrama de flujo -->
   <div class="flow-diagram">
-    <svg viewBox="0 0 960 208" xmlns="http://www.w3.org/2000/svg" font-family="'Inter',-apple-system,sans-serif">
+    <svg viewBox="0 0 960 208" xmlns="http://www.w3.org/2000/svg" font-family="'IBM Plex Sans',-apple-system,sans-serif">
       <defs>
         <marker id="arr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
-          <polygon points="0 0, 10 3.5, 0 7" fill="currentColor" fill-opacity="0.65"/>
+          <polygon points="0 0, 10 3.5, 0 7" fill="currentColor"/>
         </marker>
       </defs>
-
-      <!-- NODE 1 — Calibre NEUMET -->
-      <rect x="12" y="56" width="208" height="100" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
-      <rect x="30" y="74" width="36" height="36" rx="9" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
-      <!-- ruler icon -->
-      <rect x="32" y="83" width="32" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
-      <line x1="36" y1="83" x2="36" y2="89" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      <line x1="40" y1="83" x2="40" y2="87" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      <line x1="44" y1="83" x2="44" y2="89" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      <line x1="48" y1="83" x2="48" y2="87" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      <line x1="52" y1="83" x2="52" y2="89" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      <line x1="56" y1="83" x2="56" y2="87" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      <!-- labels -->
-      <text x="76" y="89" fill="white" font-size="13.5" font-weight="700" letter-spacing="-0.3">Calibre NEUMET</text>
-      <text x="30" y="130" fill="rgba(255,255,255,0.38)" font-size="11.5">Mide la profundidad de</text>
-      <text x="30" y="145" fill="rgba(255,255,255,0.38)" font-size="11.5">huella de cada neumático</text>
-
-      <!-- ARROW 1: Calibre → App -->
-      <line x1="220" y1="106" x2="356" y2="106" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#arr)" stroke-linecap="round"/>
-      <text x="288" y="97" fill="currentColor" fill-opacity="0.4" font-size="10" font-weight="600" text-anchor="middle" letter-spacing="0.8">BLUETOOTH</text>
-
-      <!-- NODE 2 — App NEUMET -->
-      <rect x="360" y="56" width="208" height="100" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
-      <rect x="378" y="74" width="36" height="36" rx="9" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
-      <!-- phone icon -->
-      <rect x="385" y="78" width="22" height="28" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/>
-      <circle cx="396" cy="100" r="1.8" fill="currentColor"/>
-      <line x1="391" y1="82" x2="401" y2="82" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-      <!-- labels -->
-      <text x="424" y="89" fill="white" font-size="13.5" font-weight="700" letter-spacing="-0.3">App NEUMET</text>
-      <text x="378" y="130" fill="rgba(255,255,255,0.38)" font-size="11.5">Recibe y centraliza</text>
-      <text x="378" y="145" fill="rgba(255,255,255,0.38)" font-size="11.5">todas las mediciones</text>
-
-      <!-- FORK stem from App right edge -->
-      <line x1="568" y1="106" x2="636" y2="106" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round"/>
-      <!-- vertical connector -->
-      <line x1="636" y1="52" x2="636" y2="160" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round"/>
-      <!-- junction dot -->
-      <circle cx="636" cy="106" r="3.5" fill="currentColor" fill-opacity="0.55"/>
-      <!-- upper branch → Panel -->
-      <line x1="636" y1="52" x2="706" y2="52" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#arr)" stroke-linecap="round"/>
-      <!-- lower branch → Software -->
-      <line x1="636" y1="160" x2="706" y2="160" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" marker-end="url(#arr)" stroke-linecap="round"/>
-
-      <!-- NODE 3 — Panel NEUMET -->
-      <rect x="710" y="10" width="238" height="84" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
-      <rect x="728" y="26" width="32" height="32" rx="8" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
-      <!-- monitor icon -->
-      <rect x="732" y="30" width="24" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
-      <line x1="738" y1="47" x2="748" y2="47" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-      <line x1="744" y1="47" x2="744" y2="52" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-      <!-- labels -->
-      <text x="770" y="38" fill="white" font-size="11" font-weight="700" letter-spacing="-0.3">Panel de visualización NEUMET</text>
-      <text x="728" y="78" fill="rgba(255,255,255,0.38)" font-size="10">Brindamos un panel propio para que</text>
-      <text x="728" y="90" fill="rgba(255,255,255,0.38)" font-size="10">visualices tus datos.</text>
-
-      <!-- NODE 4 — Software del cliente -->
-      <rect x="710" y="118" width="238" height="84" rx="16" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
-      <rect x="728" y="134" width="32" height="32" rx="8" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
-      <!-- grid / ERP icon -->
-      <rect x="732" y="138" width="24" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
-      <line x1="732" y1="144" x2="756" y2="144" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
-      <line x1="744" y1="138" x2="744" y2="158" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
-      <!-- labels -->
-      <text x="770" y="146" fill="white" font-size="11" font-weight="700" letter-spacing="-0.3">Software de flota del cliente</text>
-      <text x="728" y="186" fill="rgba(255,255,255,0.38)" font-size="10">NEUMET se puede integrar con el</text>
-      <text x="728" y="198" fill="rgba(255,255,255,0.38)" font-size="10">software de gestión que ya tenés.</text>
+      <rect x="0" y="58" width="210" height="92" rx="12" fill="rgba(255,255,255,0.08)"/>
+      <text x="16" y="88" fill="white" font-size="16" font-weight="700">Calibre NEUMET</text>
+      <text x="16" y="112" fill="rgba(255,255,255,0.8)" font-size="13">Mide la profundidad de</text>
+      <text x="16" y="130" fill="rgba(255,255,255,0.8)" font-size="13">huella de cada neumático</text>
+      <path d="M210 104H336" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text x="270" y="94" fill="currentColor" font-size="13" text-anchor="middle">Bluetooth</text>
+      <rect x="340" y="58" width="210" height="92" rx="12" fill="rgba(255,255,255,0.08)"/>
+      <text x="356" y="88" fill="white" font-size="16" font-weight="700">App NEUMET</text>
+      <text x="356" y="112" fill="rgba(255,255,255,0.8)" font-size="13">Recibe y centraliza</text>
+      <text x="356" y="130" fill="rgba(255,255,255,0.8)" font-size="13">todas las mediciones</text>
+      <path d="M550 104H620V46H686" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+      <path d="M620 104V162H686" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#arr)"/>
+      <rect x="690" y="0" width="270" height="92" rx="12" fill="rgba(255,255,255,0.08)"/>
+      <text x="706" y="30" fill="white" font-size="16" font-weight="700">Panel NEUMET</text>
+      <text x="706" y="54" fill="rgba(255,255,255,0.8)" font-size="13">Panel propio para visualizar</text>
+      <text x="706" y="72" fill="rgba(255,255,255,0.8)" font-size="13">tus datos</text>
+      <rect x="690" y="116" width="270" height="92" rx="12" fill="rgba(255,255,255,0.08)"/>
+      <text x="706" y="146" fill="white" font-size="16" font-weight="700">Software de flota del cliente</text>
+      <text x="706" y="170" fill="rgba(255,255,255,0.8)" font-size="13">NEUMET se puede integrar con el</text>
+      <text x="706" y="188" fill="rgba(255,255,255,0.8)" font-size="13">software de gestión que ya tenés</text>
     </svg>
   </div>
 </div>
@@ -416,12 +222,11 @@ footer {
 <!-- EL PROBLEMA -->
 <div class="section" id="problema">
   <div class="section-inner">
-    <div class="tag">El problema que resolvemos</div>
     <h2>Hoy la medición de neumáticos es lenta, manual y propensa a errores</h2>
     <p class="section-sub">En la mayoría de las flotas, el control de neumáticos depende de procesos manuales y planillas. Eso tiene un costo real.</p>
     <div class="problem-grid">
       <div class="problem-card before">
-        <div class="pc-tag">Sin NEUMET</div>
+        <h3>Sin NEUMET</h3>
         <div class="pc-item">
           <div class="pc-icon x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
           El proceso de medición y registro es completamente manual
@@ -440,7 +245,7 @@ footer {
         </div>
       </div>
       <div class="problem-card after">
-        <div class="pc-tag">Con NEUMET</div>
+        <h3>Con NEUMET</h3>
         <div class="pc-item">
           <div class="pc-icon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></div>
           El operario mide con el calibre NEUMET
@@ -451,7 +256,7 @@ footer {
         </div>
         <div class="pc-item">
           <div class="pc-icon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></div>
-          La información es exacta, sin margen de error humano
+          El dato llega tal como se midió, sin transcribirlo
         </div>
         <div class="pc-item">
           <div class="pc-icon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg></div>
@@ -469,40 +274,19 @@ footer {
 <!-- COMO FUNCIONA -->
 <div class="section" id="como-funciona">
   <div class="section-inner">
-    <div class="tag">Cómo funciona</div>
-    <h2>Simple para el operario, poderoso para la gestión</h2>
-    <p class="section-sub">Tres pasos que eliminan el trabajo manual sin cambiar la forma en que opera tu equipo.</p>
+    <h2>Cómo funciona</h2>
+    <p class="section-sub">Tres pasos, sin cambiar la forma en que opera tu equipo.</p>
     <div class="steps">
       <div class="step">
-        <div class="step-ghost">1</div>
-        <div class="step-icon-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="2" y="8" width="20" height="8" rx="2"/>
-            <line x1="5"  y1="8" x2="5"  y2="13" stroke-linecap="round"/>
-            <line x1="8"  y1="8" x2="8"  y2="11" stroke-linecap="round"/>
-            <line x1="11" y1="8" x2="11" y2="13" stroke-linecap="round"/>
-            <line x1="14" y1="8" x2="14" y2="11" stroke-linecap="round"/>
-            <line x1="17" y1="8" x2="17" y2="13" stroke-linecap="round"/>
-            <line x1="20" y1="8" x2="20" y2="11" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <h3>El operario mide con el calibre</h3>
+        <h3><span class="step-n">1</span>El operario mide con el calibre</h3>
         <p>Apoya el calibre NEUMET sobre cada neumático y toma la lectura de profundidad de huella. El dato queda registrado digitalmente en el instante.</p>
       </div>
       <div class="step">
-        <div class="step-ghost">2</div>
-        <div class="step-icon-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="17" r="1"/><path d="M9 6h6"/></svg>
-        </div>
-        <h3>El calibre envía a la app NEUMET</h3>
+        <h3><span class="step-n">2</span>El calibre envía a la app NEUMET</h3>
         <p>Vía Bluetooth, cada medición se transmite automáticamente a la app. Sin papel, sin tipeo, sin pasos intermedios.</p>
       </div>
       <div class="step">
-        <div class="step-ghost">3</div>
-        <div class="step-icon-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        </div>
-        <h3>Los datos llegan a tu sistema</h3>
+        <h3><span class="step-n">3</span>Los datos llegan a tu sistema</h3>
         <p>Desde la app, las mediciones se envían al panel NEUMET o al software de gestión que ya usás, disponibles al instante para quien las necesite.</p>
       </div>
     </div>
@@ -511,45 +295,39 @@ footer {
 
 <!-- VIDEO DEL DISPOSITIVO -->
 <div class="video-section" id="dispositivo">
-  <div class="tag">El dispositivo</div>
-  <h2>Mirá cómo funciona el calibre NEUMET</h2>
-  <p class="section-sub">Un calibre digital robusto, conectado y pensado para el trabajo real en taller y ruta.</p>
+  <h2>El calibre NEUMET</h2>
+  <p class="section-sub">Calibre digital robusto, con Bluetooth, para usar en taller y en ruta.</p>
   <video
     src="app-demo.mp4"
     controls
     playsinline
-    style="width:100%;max-width:720px;border-radius:16px;display:block;outline:none;"
+    aria-label="Video del calibre y la app NEUMET"
   ></video>
 </div>
 
 <!-- INTEGRACIONES -->
 <div class="section" id="integraciones">
   <div class="section-inner">
-    <div class="tag">Integraciones</div>
-    <h2>Los datos van a donde ya trabajás</h2>
-    <p class="section-sub">NEUMET no te obliga a cambiar tu sistema. Los datos del calibre llegan a donde los necesitás, sin fricción.</p>
+    <h2>Integraciones</h2>
+    <p class="section-sub">NEUMET no te obliga a cambiar tu sistema: los datos del calibre llegan al que ya usás.</p>
     <div class="integrations-grid">
       <div class="int-card">
-        <div class="int-icon">📱</div>
-        <div class="int-title">App NEUMET</div>
+        <h3>App NEUMET</h3>
         <div class="int-desc">El calibre se conecta vía Bluetooth a nuestra app. Desde ahí el operario asigna cada medición al vehículo y posición correspondiente, y los datos salen hacia los destinos configurados.</div>
         <div class="int-tag">Incluido</div>
       </div>
       <div class="int-card">
-        <div class="int-icon">🖥️</div>
-        <div class="int-title">Panel de administración NEUMET</div>
+        <h3>Panel de administración NEUMET</h3>
         <div class="int-desc">Todas las mediciones quedan registradas en el panel web. El responsable visualiza el historial de cada neumático y el estado de desgaste de la flota en tiempo real.</div>
         <div class="int-tag">Incluido</div>
       </div>
       <div class="int-card">
-        <div class="int-icon">🔌</div>
-        <div class="int-title">Integración con tu software actual</div>
+        <h3>Integración con tu software actual</h3>
         <div class="int-desc">Si ya usás un sistema de gestión de flota, NEUMET puede alimentarlo con las mediciones del calibre directo, sin duplicar trabajo. Puede requerir desarrollo adicional según la plataforma.</div>
         <div class="int-tag">A consultar</div>
       </div>
       <div class="int-card">
-        <div class="int-icon">📊</div>
-        <div class="int-title">Reportes y exportación</div>
+        <h3>Reportes y exportación</h3>
         <div class="int-desc">Exportá el historial de mediciones por vehículo o por flota. Accedé a los datos para análisis, auditorías o planificación de reposición de neumáticos.</div>
         <div class="int-tag">Incluido</div>
       </div>
@@ -562,8 +340,7 @@ footer {
   <div class="section-inner">
     <div class="contact-grid">
       <div class="contact-aside">
-        <div class="tag">Contacto</div>
-        <h2>¿Querés que tus mediciones dejen de ser manuales?</h2>
+        <h2>Solicitar una demo</h2>
         <p>Contanos cómo gestionan hoy el control de neumáticos y te mostramos cómo NEUMET encaja en tu operación. Sin compromisos.</p>
         <div class="contact-detail">
           <div class="cd-item">
@@ -572,36 +349,36 @@ footer {
           </div>
           <div class="cd-item">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            Uruguay · Servicio a todo el país
+            Servicio en todo Uruguay
           </div>
         </div>
       </div>
 
       <div class="form-card">
-        <div class="form-error" id="form-error"></div>
+        <div class="form-error" id="form-error" role="alert"></div>
         <div id="form-fields">
           <div class="form-row">
             <div class="field">
-              <label>Nombre *</label>
+              <label for="f-nombre">Nombre *</label>
               <input type="text" id="f-nombre" required/>
             </div>
             <div class="field">
-              <label>Empresa</label>
+              <label for="f-empresa">Empresa</label>
               <input type="text" id="f-empresa"/>
             </div>
           </div>
           <div class="form-row">
             <div class="field">
-              <label>Email *</label>
+              <label for="f-email">Correo electrónico *</label>
               <input type="email" id="f-email" required/>
             </div>
             <div class="field">
-              <label>Teléfono</label>
+              <label for="f-telefono">Teléfono</label>
               <input type="tel" id="f-telefono"/>
             </div>
           </div>
           <div class="field">
-            <label>Mensaje</label>
+            <label for="f-mensaje">Mensaje</label>
             <textarea id="f-mensaje"></textarea>
           </div>
           <div class="hp-field" aria-hidden="true">
@@ -609,21 +386,20 @@ footer {
             <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off"/>
           </div>
           <div class="field">
-            <label>Verificación de seguridad</label>
+            <label for="captcha-input">Código de la imagen</label>
             <div class="captcha-wrap">
               <canvas id="captcha-canvas" width="200" height="56"></canvas>
-              <button type="button" class="captcha-refresh" data-action="refresh-captcha" title="Nueva imagen">
+              <button type="button" class="captcha-refresh" data-action="refresh-captcha" title="Nueva imagen" aria-label="Nueva imagen">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
               </button>
             </div>
-            <input type="text" id="captcha-input" maxlength="6" autocomplete="off" spellcheck="false" style="letter-spacing:4px;font-family:var(--font-mono);text-transform:uppercase"/>
+            <input type="text" id="captcha-input" maxlength="6" autocomplete="off" spellcheck="false" style="letter-spacing:4px;text-transform:uppercase"/>
           </div>
           <button class="form-btn" id="form-btn" data-action="submit">Enviar consulta</button>
         </div>
         <div class="form-success" id="form-success">
-          <div class="form-success-icon">✅</div>
-          <h3>¡Mensaje enviado!</h3>
-          <p>Gracias por tu consulta. Nos ponemos en contacto a la brevedad.</p>
+          <h3>Consulta enviada</h3>
+          <p>Nos ponemos en contacto a la brevedad.</p>
         </div>
       </div>
     </div>
@@ -633,7 +409,7 @@ footer {
 <!-- FOOTER -->
 <footer>
   <span class="footer-brand">NEUMET</span>
-  <span class="footer-copy">© 2026 NEUMET · Calibre digital inteligente para flotas de transporte</span>
+  <span class="footer-copy">© 2026 NEUMET. Calibre digital para flotas de transporte</span>
 </footer>
 
 <script src="assets/config.js"></script>

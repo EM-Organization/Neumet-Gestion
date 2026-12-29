@@ -4,17 +4,18 @@ import { db } from '../core/supabase.js';
 import { html, setHtml, joinHtml, safeCls } from '../core/html.js';
 import { showToast, userError, relDate } from '../core/ui.js';
 import { chipEstado, estadoVacio, estadoCarga, estadoError } from '../core/componentes.js';
+import { abrirConLaFila } from '../core/filas.js';
 import { fmtNum, fmtMm } from '../domain/formato.js';
 import { ESTADOS } from '../domain/estado-desgaste.js';
 import { isClienteMode } from '../core/auth.js';
-import { registerView } from '../core/nav.js';
+import { registerView, actualizarPantalla } from '../core/nav.js';
 import { registerActions } from '../core/actions.js';
 import { fetchAll, PAGE_SIZE } from '../domain/reportes.js';
 import { contextoListo, hayFiltroSeccional, filtrarFilas } from '../core/seccional.js';
 import { resumenDesdeFilas } from '../domain/seccional.js';
 import { nombrePosicion } from '../domain/posicion.js';
 import {
-  agruparVehiculos, filtrarVehiculos, kpisFlota,
+  agruparVehiculos, filtrarVehiculos, kpisFlota, ESTADO_LABEL,
 } from '../domain/flota.js';
 import { etiquetaCoche } from '../domain/coche.js';
 
@@ -23,6 +24,7 @@ const MAX_FILAS = 20000;
 let estadoRows = [];
 let resumen = [];
 let vehiculos = [];
+let clienteSel = ''; // aparte del select: sus opciones llegan con los datos, después de restaurar los filtros
 
 function kpiCard(valor, etiqueta, cls = '') {
   return html`<div class="dash-kpi-card ${cls}"><div><div class="dash-kpi-val">${fmtNum(valor)}</div><div class="dash-kpi-label">${etiqueta}</div></div></div>`;
@@ -43,8 +45,8 @@ function card(v, mostrarCliente) {
   const arg = JSON.stringify([v.vehiculo_id]);
   const clienteNombre = mostrarCliente ? (resumen.find(r => String(r.cliente_id) === String(v.cliente_id)) || {}).nombre : '';
   return html`<div class="dash-fleet-card flota-card ${'sev-' + safeCls(v.semaforo)}" data-vehiculo="${v.vehiculo_id}" data-semaforo="${v.semaforo}">
-    <div class="dash-fleet-name">${etiquetaCoche(v.nombre)}${v.patente ? html`<span class="dash-fleet-pat">${v.patente}</span>` : ''}
-      ${chipEstado(v.semaforo)}</div>
+    <div class="dash-fleet-name"><button type="button" class="alert-veh flota-link" data-action="verVehiculo" data-args="${arg}">${etiquetaCoche(v.nombre)}</button>${v.patente ? html`<span class="dash-fleet-pat">${v.patente}</span>` : ''}</div>
+    <div>${chipEstado(v.semaforo)}</div>
     ${clienteNombre ? html`<div class="flota-cliente">${clienteNombre}</div>` : ''}
     <div class="dash-fleet-stats">
       ${v.n_desgaste_limite ? html`<span class="flota-n red">${v.n_desgaste_limite} límite</span>` : ''}
@@ -54,17 +56,16 @@ function card(v, mostrarCliente) {
       ${v.n_desconocido ? html`<span class="flota-n">${v.n_desconocido} ${ESTADOS.sinDatos.texto.toLowerCase()}</span>` : ''}
     </div>
     <div class="flota-meta">
-      ${v.min_mm === null ? `${ESTADOS.sinDatos.texto} de medición` : html`Más gastado: ${nombrePosicion(v.peor_posicion).toLowerCase()}, ${fmtMm(v.min_mm)}`}
-      ${v.n_sin_medir ? html` · ${v.n_sin_medir} sin medir` : ''}${v.n_irregular ? html` · ${v.n_irregular} con desgaste irregular` : ''}
-      <br>Última medición: ${v.ultima_medicion_at ? relDate(v.ultima_medicion_at) : 'nunca'}
+      ${v.min_mm === null ? '' : html`<div>Más gastado: ${nombrePosicion(v.peor_posicion).toLowerCase()}, ${fmtMm(v.min_mm)}</div>`}
+      ${v.n_sin_medir ? html`<div>${v.n_sin_medir} sin medir</div>` : ''}${v.n_irregular ? html`<div>${v.n_irregular} con desgaste irregular</div>` : ''}
+      <div>Última medición: ${v.ultima_medicion_at ? relDate(v.ultima_medicion_at) : 'nunca'}</div>
     </div>
-    <button class="btn ghost flota-link" data-action="verVehiculo" data-args="${arg}">Ver vehículo</button>
   </div>`;
 }
 
 function filtros() {
   return {
-    clienteId: isClienteMode() ? '' : ($('flota-cliente')?.value || ''),
+    clienteId: isClienteMode() ? '' : clienteSel,
     estado: $('flota-estado').value,
     q: $('flota-q').value,
   };
@@ -87,10 +88,9 @@ export function render() {
 function fillClientes() {
   const sel = $('flota-cliente');
   if (!sel || isClienteMode()) return;
-  const actual = sel.value;
   setHtml(sel, joinHtml([html`<option value="">Todos los clientes</option>`,
     ...resumen.map(r => html`<option value="${r.cliente_id}">${r.nombre}</option>`)]));
-  sel.value = actual;
+  sel.value = clienteSel;
 }
 
 export async function load() {
@@ -123,9 +123,23 @@ export async function load() {
 registerActions({ loadFlota: () => load() });
 
 export function init() {
-  $('flota-cliente').addEventListener('change', render);
-  $('flota-estado').addEventListener('change', render);
+  const url = new URLSearchParams(location.search);
+  if (url.get('vista') === 'flota') pantalla.restaurar({ cliente: url.get('cliente'), estado: url.get('estado') });
+  $('flota-cliente').addEventListener('change', e => { clienteSel = e.target.value; render(); actualizarPantalla(); });
+  $('flota-estado').addEventListener('change', () => { render(); actualizarPantalla(); });
   $('flota-q').addEventListener('input', render);
+  $('flota-q').addEventListener('change', actualizarPantalla);
+  abrirConLaFila($('flota-grid'), '.flota-card', '.flota-link');
 }
 
-registerView('flota', 'Estado de la flota', load);
+// Filtros que sobreviven a la recarga y a «atrás» (core/nav.js). La matrícula buscada no va en la dirección.
+const pantalla = {
+  estado: () => ({ cliente: clienteSel, estado: $('flota-estado').value, q: $('flota-q').value }),
+  restaurar: e => {
+    clienteSel = e.cliente || '';
+    $('flota-estado').value = Object.hasOwn(ESTADO_LABEL, e.estado) ? e.estado : '';
+    $('flota-q').value = e.q || '';
+  },
+  query: e => `?${new URLSearchParams({ vista: 'flota', ...(e?.cliente && { cliente: e.cliente }), ...(e?.estado && { estado: e.estado }) })}`,
+};
+registerView('flota', 'Estado de la flota', load, { pantalla });

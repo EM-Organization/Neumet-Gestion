@@ -70,7 +70,7 @@ export function registrar(env) {
     await flujo(env, 'buscador', 'admin', async p => {
       await irA(p, 'vehiculos');
       await p.esperar(`document.querySelectorAll('#tbody-vehiculos tr').length >= 15`, { que: 'todos los vehículos en la tabla' });
-      const nombres = () => p.eval(`[...document.querySelectorAll('#tbody-vehiculos tr .name-cell')].map(e => e.textContent.trim().slice(1))`);
+      const nombres = () => p.eval(`[...document.querySelectorAll('#tbody-vehiculos tr .name-cell')].map(e => e.textContent.trim())`);
       const patentes = () => p.eval(`[...document.querySelectorAll('#tbody-vehiculos tr .mono-cell')].map(e => e.textContent.trim())`);
       for (const [q, esperado] of [['DEMO010', ['DEMO010']], ['demo 010', ['DEMO010']], ['201', ['DEMO010']], ['OTRA001', ['OTRA001']], ['demo01', ['DEMO010', 'DEMO011', 'DEMO012', 'DEMO013', 'DEMO014']]]) {
         await p.escribir('#search-vehiculos', q);

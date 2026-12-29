@@ -5,8 +5,7 @@ import { currentClienteId, onLogout } from '../core/auth.js';
 import { devolverFoco } from '../core/foco.js';
 import { registerView } from '../core/nav.js';
 import { ACTIONS } from '../core/actions.js';
-import { comaDecimal } from '../domain/formato.js';
-import { CAMPOS_UMBRAL, camposBasicos, validarUmbrales } from '../domain/umbrales.js';
+import { CAMPOS_UMBRAL, camposBasicos, validarUmbrales, valorUmbral, leerUmbral } from '../domain/umbrales.js';
 import { argsAlertaConfigurar, mensajeErrorConfigurar } from '../domain/empresa.js';
 import { opcionesMoneda, validarMoneda, traducirErrorMoneda, monedaInicial } from '../domain/costos.js';
 import { ESTADOS } from '../domain/estado-desgaste.js';
@@ -21,10 +20,11 @@ const errMoneda = msg => { const el = $('emp-moneda-error'); el.textContent = ms
 // Códigos que traducirErrorMoneda explica; cualquier otro es un fallo inesperado y se registra en consola.
 const CODIGOS_MONEDA = ['42501', '23514'];
 
-const campoHtml = (c, f) => html`<div class="field">
+// La escala ya dice qué estado queda a cada lado de los tres umbrales de desgaste: ahí la ayuda la repetiría.
+const campoHtml = (c, f, ayuda = true) => html`<div class="field">
     <label for="eu-${f.key}">${f.lbl}</label>
-    <input type="text" inputmode="decimal" id="eu-${f.key}" data-umbral="${f.key}" value="${comaDecimal(c[f.key] ?? '')}"/>
-    <div class="ficha-ayuda">${f.ayuda}</div>
+    <input type="text" inputmode="decimal" id="eu-${f.key}" data-umbral="${f.key}" value="${valorUmbral(f.key, c[f.key])}"/>
+    ${ayuda ? html`<div class="ficha-ayuda">${f.ayuda}</div>` : ''}
   </div>`;
 
 // Todos los ajustes a la vista, en tres grupos: los estados de desgaste con su escala, y los demás por tema.
@@ -53,7 +53,7 @@ function render(c) {
   const campo = key => campoHtml(c, CAMPOS_UMBRAL.find(f => f.key === key));
   setHtml($('emp-umb-campos'), joinHtml([
     escalaHtml(),
-    html`<div class="umb-estados">${joinHtml(camposBasicos().map(f => campoHtml(c, f)))}</div>`,
+    html`<div class="umb-estados">${joinHtml(camposBasicos().map(f => campoHtml(c, f, false)))}</div>`,
     html`<div class="umb-grupos">${joinHtml(GRUPOS_AJUSTE.map(g => html`<fieldset class="umb-grupo"><legend>${g.titulo}</legend>${joinHtml(g.keys.map(campo))}</fieldset>`))}</div>`,
   ]));
   pintarEscala();
@@ -103,7 +103,7 @@ async function guardarMoneda() {
 
 async function guardar() {
   const raw = {};
-  document.querySelectorAll('#emp-umb-campos [data-umbral]').forEach(i => { raw[i.dataset.umbral] = i.value; });
+  document.querySelectorAll('#emp-umb-campos [data-umbral]').forEach(i => { raw[i.dataset.umbral] = leerUmbral(i.dataset.umbral, i.value); });
   const v = validarUmbrales(raw);
   if (!v.ok) { err(v.error); mostrarCampo(v.campo); return; }
   err('');

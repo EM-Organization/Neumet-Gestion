@@ -1,5 +1,6 @@
-// La regla tipográfica de docs/14 (sección 6): una familia (Inter), tres tamaños (20, 16 y 13 px) y dos grosores
-// (400 y 700) en el panel, sus gráficos y sus informes. La landing pública (index.html de la raíz) queda fuera.
+// La regla tipográfica de docs/14 (sección 6): una familia (IBM Plex Sans), tres tamaños (20, 16 y 13 px) y dos grosores
+// (400 y 700) en el panel, sus gráficos y sus informes. La landing pública (index.html de la raíz) comparte familia y grosores,
+// con dos tamaños más para titulares.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -47,7 +48,7 @@ const literales = valor => {
   if (valor.startsWith('${') || valor.includes('?')) return [...valor.matchAll(/['"](\d+(?:px)?)['"]/g)].map(m => m[1]);
   return [valor.replace(/^['"]|['"]$/g, '').replace(/\s*!important$/, '')];
 };
-const familiaValida = v => v === 'var(--font)' || v === 'inherit' || /^["']?'?Inter\b/.test(v);
+const familiaValida = v => v === 'var(--font)' || v === 'inherit' || /^["']?'?IBM Plex Sans\b/.test(v);
 
 export function infracciones(texto) {
   return declaraciones(texto).filter(d => {
@@ -60,16 +61,16 @@ export function infracciones(texto) {
 }
 
 test('el detector reconoce tamaños, grosores y familias fuera de la regla', () => {
-  for (const mal of ['a{font-size:14px}', 'a{font-weight:600}', 'a{font-weight: bold}', "a{font-family:'Source Serif 4'}", 'a{font: 12px monospace}',
+  for (const mal of ['a{font-size:14px}', 'a{font-weight:600}', 'a{font-weight: bold}', "a{font-family:'Source Serif 4'}", "a{font-family:'Inter',sans-serif}", 'a{font: 12px monospace}',
     "svg({'font-size':'11'})", '<text font-size="12">', "({'font-weight': x ? '600' : '400'})", 'e.style.fontSize = "11px"', 'a{font-size:.8rem}']) {
     assert.equal(infracciones(mal).length, 1, mal);
   }
-  for (const bien of ['a{font-size:var(--t-nota);font-weight:700}', "a{font-family:'Inter',sans-serif}", 'a{font: inherit}', "svg({'font-size':'13'})", "({'font-weight': x?'700':'400'})"]) {
+  for (const bien of ['a{font-size:var(--t-nota);font-weight:700}', "a{font-family:'IBM Plex Sans',sans-serif}", 'a{font: inherit}', "svg({'font-size':'13'})", "({'font-weight': x?'700':'400'})"]) {
     assert.deepEqual(infracciones(bien), [], bien);
   }
 });
 
-test('panel, gráficos e informes usan solo Inter, tres tamaños y dos grosores', () => {
+test('panel, gráficos e informes usan solo IBM Plex Sans, tres tamaños y dos grosores', () => {
   const mal = ARCHIVOS.flatMap(r => infracciones(leer(r)).map(d => `${r}:${d.linea} ${d.propiedad} «${d.valor}»`));
   assert.deepEqual(mal, []);
 });
@@ -86,12 +87,19 @@ test('las utilidades de las islas respetan la misma escala', () => {
   assert.deepEqual(mal, []);
 });
 
+test('la landing usa la misma familia y los mismos grosores que el panel', () => {
+  const landing = leer('index.html');
+  assert.deepEqual(infracciones(landing).filter(d => d.propiedad !== 'tamaño'), []);
+  assert.deepEqual([...landing.matchAll(/fonts\.googleapis\.com\/css2\?[^"'\s]+/g)].map(m => m[0]),
+    ['fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap']);
+});
+
 test('los tres tamaños y la carga de la fuente', () => {
   const tokens = leer('assets/css/tokens.css');
   for (const [nombre, px] of [['titulo', 20], ['texto', 16], ['nota', 13]]) assert.match(tokens, new RegExp(`--t-${nombre}:\\s*${px}px;`));
   const enlaces = ARCHIVOS.flatMap(r => [...leer(r).matchAll(/fonts\.googleapis\.com\/css2\?[^"'\s]+/g)].map(m => m[0]));
   assert.ok(enlaces.length >= 3);
-  for (const e of enlaces) assert.equal(e, 'fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+  for (const e of enlaces) assert.equal(e, 'fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap');
   // Lo que el navegador dibuja con valores propios (controles, títulos, negritas) queda dentro de la escala.
   assert.match(leer('assets/css/styles.css'), /:where\(button, input, select, textarea, optgroup\) \{ font-family: var\(--font\); font-size: var\(--t-texto\); \}/);
 });

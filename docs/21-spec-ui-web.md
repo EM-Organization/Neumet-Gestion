@@ -217,7 +217,7 @@ Interacción y accesibilidad:
 
 ### 5.7 Acciones del encabezado (`page-actions`)
 
-- Grupo alineado a la derecha del título, gap 12, alto 40: «Distribución y servicio» (secundario: borde 1.5 `NeumetOliveDark`, texto `NeumetDeepOlive`) y «Eliminar vehículo» (destructivo: borde 1.5 `NeumetError`, texto `NeumetErrorOnWhite`). La destructiva va **última** y separada visualmente (gap 24 respecto de la anterior).
+- Fila propia debajo del título, gap 8, alto 40, todas con el botón secundario común (skill `unslop-ui`, puntos 25 y 37; 2026-12-29). «Eliminar vehículo» va **última**, separada en el borde derecho y sin rojo, que se reserva al desgaste límite; el diálogo de confirmación sí lleva el botón destructivo.
 - «Eliminar vehículo» abre `ConfirmDialog` (`delete-vehicle-dialog`). No elimina con un solo toque. Si ya existía una confirmación, se ajusta a esta.
 
 **ConfirmDialog**: `role="alertdialog"`, ancho 440, radio 16, padding 24, fondo blanco, fondo atenuado `NeumetScrim`.
@@ -233,7 +233,7 @@ Interacción y accesibilidad:
 - **Evolución del desgaste**: el gráfico y, debajo, una tabla con las **últimas 5 mediciones** del neumático (fecha, interna, centro, externa y promedio). Sustituye a «Ver datos»; la serie no se repite en otra tabla.
 - El **pie de acciones** del panel («Cambiar neumático», «Retirar neumático», «Rotar») queda pegado al borde inferior de la ventana (`position: sticky; bottom: 16px`) para que cambiar o rotar no exija bajar la página. En móvil (hasta 860 px) el panel es una hoja inferior con sus tarjetas planas, sin otros cambios.
 - **Leyenda**: la fila de chips ocupa como máximo dos filas en 1280x720 (seis chips, 12 px).
-- **Cabecera**: nombre y **una sola etiqueta de estado** (la del vehículo); el desglose «× N cambiar · N revisar» ya no se repite ahí, vive en los chips del esquema. A la derecha, todas las acciones a la vista, sin menú «Más»: «Registrar alineación» (principal), «Distribución y servicio», «Odómetro y ciclo de vida» (solo administrador de empresa) y, última y separada, «Eliminar vehículo» (solo administrador de empresa, borde y texto en rojo suave, con diálogo de confirmación).
+- **Cabecera**: nombre y **una sola etiqueta de estado** (la del vehículo); el desglose «× N cambiar · N revisar» ya no se repite ahí, vive en los chips del esquema. Debajo, todas las acciones a la vista, sin menú «Más» y ninguna rellena (el único botón relleno es el de la rueda elegida o, en un vehículo sin neumáticos, «Cargar neumáticos»): «Registrar alineación», «Distribución y servicio», «Odómetro y ciclo de vida» (solo administrador de empresa) y, última y separada, «Eliminar vehículo» (solo administrador de empresa, sin rojo, con diálogo de confirmación).
 - **Sin mensajes repetidos en el panel** (decisión del dueño del 2026-11-28): el estado y las banderas del neumático se dicen en los chips de arriba del esquema (y en el color y símbolo de cada rueda). El panel no lleva etiquetas de estado, tarjeta «Alertas», columna «Estado», umbral en la medición ni líneas «ya se alcanzó»; «Velocidad de desgaste» muestra solo los plazos futuros. Las alertas abiertas se consultan en la pantalla Alertas.
 - **Aviso del panel**: un solo aviso por neumático: la razón de las banderas con la proyección como segunda línea; sin bandera, la proyección a límite. Bajo el límite de retiro no hay aviso (RN-08 se cumple al no ofrecer «Rotar»).
 - Los anchos de las dos columnas no cambian.

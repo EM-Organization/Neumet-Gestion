@@ -143,20 +143,21 @@ function cabecera() {
   const ult = filas.reduce((m, f) => (f.ultima_medicion_at && (!m || f.ultima_medicion_at > m) ? f.ultima_medicion_at : m), null);
   const sucursal = !nulo(veh.sucursal_id) ? nombreSucursal(veh.sucursal_id) : '';
   // El estado va una sola vez junto al título (el del peor neumático); el desglose por estado vive en los chips del diagrama.
-  // A la derecha, todo lo que se hace con el vehículo, a la vista y sin menú «Más»; lo destructivo va aparte y al final.
-  const alinear = puedeOperar() ? html`<button type="button" class="btn primary" id="vd-alinear-btn" data-action="vehiculo-alinear" data-vehiculo-id="${vehiculoId}">Registrar alineación</button>` : '';
+  // Debajo, todo lo que se hace con el vehículo, a la vista y sin menú «Más»; lo destructivo va aparte y al final. Ninguna es
+  // primaria: el único botón relleno de la pantalla es el de la rueda elegida o, en un coche vacío, «Cargar neumáticos».
+  const alinear = puedeOperar() ? html`<button type="button" class="btn" id="vd-alinear-btn" data-action="vehiculo-alinear" data-vehiculo-id="${vehiculoId}">Registrar alineación</button>` : '';
   const items = itemsMasCabecera({ puedeOperar: puedeOperar(), esAdminEmpresa: esAdminEmpresa(), vehiculoId });
-  const botonItem = i => html`<button type="button" class="btn ghost${i.peligro ? ' vd-cab-peligro' : ''}" data-action="${i.action}" data-args="${JSON.stringify(i.args || [])}">${i.label}</button>`;
+  const botonItem = i => html`<button type="button" class="btn${i.peligro ? ' vd-cab-peligro' : ''}" data-action="${i.action}" data-args="${JSON.stringify(i.args || [])}">${i.label}</button>`;
   const dato = (t, v) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`;
   setHtml($('vd-cab'), html`
-    <div class="vd-cab-titulo"><h2>${etiquetaCoche(veh.nombre)}</h2>${filas.length ? tagEstado(sem) : chip('gray', 'Sin neumáticos', '–')}${veh.activo === false ? chip('gray', 'Inactivo', '–') : ''}
-      <div class="vd-cab-acciones">${alinear}${items.map(botonItem)}</div></div>
+    <div class="vd-cab-titulo"><h2>${etiquetaCoche(veh.nombre)}</h2>${filas.length ? tagEstado(sem) : chip('gray', 'Sin neumáticos', '–')}${veh.activo === false ? chip('gray', 'Inactivo', '–') : ''}</div>
+    ${alinear || items.length ? html`<div class="vd-cab-acciones">${alinear}${items.map(botonItem)}</div>` : ''}
     <dl class="vd-datos">
       ${dato('Matrícula', veh.patente || '—')}
       ${veh.numero && String(veh.numero) !== String(veh.nombre) ? dato('Número de coche', veh.numero) : ''}
       ${sucursal ? dato('Sucursal', sucursal) : ''}
-      ${dato('Odómetro', !nulo(veh.odometro_km) ? html`${fmtNum(veh.odometro_km)} km${veh.odometro_actualizado_at ? html` <small>(al ${fmtFecha(veh.odometro_actualizado_at)})</small>` : ''}` : 'Sin registrar')}
-      ${dato('Neumáticos', plural(contarEstadosFilas(filas, datos.th).total, 'neumático', 'neumáticos'))}
+      ${dato('Odómetro', !nulo(veh.odometro_km) ? html`${fmtNum(veh.odometro_km)} km${veh.odometro_actualizado_at ? html` <small>al ${fmtFecha(veh.odometro_actualizado_at)}</small>` : ''}` : 'Sin registrar')}
+      ${dato('Montados', plural(contarEstadosFilas(filas, datos.th).total, 'neumático', 'neumáticos'))}
       ${dato('Última medición', ult ? fmtFecha(ult) : 'Nunca')}
     </dl>`);
   setTitulo(etiquetaCoche(veh.nombre), origen); // migas: Origen › Coche NNN
@@ -169,8 +170,7 @@ function resumen() {
   const { filas } = datos;
   if (!filas.length) {
     setHtml($('vd-resumen'), html`<div class="vd-vacio"><div class="vd-vacio-titulo">Sin neumáticos montados</div>
-      <p class="vd-vacio-texto">Cargar los neumáticos de este vehículo para registrar mediciones y ver su estado.</p>
-      ${puedeOperar() ? html`<button type="button" class="btn primary" data-action="neumatico-montar" data-vehiculo-id="${vehiculoId}">Cargar neumáticos</button>` : ''}</div>`);
+      ${puedeOperar() ? html`<button type="button" class="btn primary" id="vd-cargar-btn" data-action="neumatico-montar" data-vehiculo-id="${vehiculoId}">Cargar neumáticos</button>` : ''}</div>`);
     return;
   }
   // Los chips son la leyenda y el filtro a la vez: un chip por estado con neumáticos, de lo más urgente a lo mejor.
@@ -192,7 +192,7 @@ function resumen() {
       return cuantos ? chipFiltro(b.id, `${plural(cuantos, 'neumático', 'neumáticos')} con ${b.texto.toLowerCase()}`,
         html`<span class="vd-flag-dot" aria-hidden="true">${b.simbolo}</span><span aria-hidden="true">${fmtNum(cuantos)} ${b.texto}</span>`) : '';
     }),
-    puedeOperar() && posicionesVacias().length ? html`<button type="button" class="btn ghost vd-montar-mas" data-action="neumatico-montar" data-vehiculo-id="${vehiculoId}">Montar neumático</button>` : '',
+    puedeOperar() && posicionesVacias().length ? html`<button type="button" class="btn vd-montar-mas" data-action="neumatico-montar" data-vehiculo-id="${vehiculoId}">Montar neumático</button>` : '',
   ]));
 }
 
@@ -292,7 +292,7 @@ function dibujarDiagrama() {
   const c = geo.chasis;
   svg.appendChild(svgEl('rect', { class: 'vd-chasis', x: c.x, y: c.y, width: c.ancho, height: c.alto, rx: 10 }));
   svg.appendChild(svgEl('rect', { class: 'vd-cabina', x: geo.cabina.x, y: geo.cabina.y, width: geo.cabina.ancho, height: geo.cabina.alto, rx: 10 }));
-  const frente = svgEl('text', { class: 'vd-txt-suave', x: c.x + c.ancho / 2, y: c.y + 34, 'text-anchor': 'middle' }); frente.textContent = 'FRENTE'; svg.appendChild(frente);
+  const frente = svgEl('text', { class: 'vd-txt-suave', x: c.x + c.ancho / 2, y: c.y + 34, 'text-anchor': 'middle' }); frente.textContent = 'Frente'; svg.appendChild(frente);
   geo.ejes.forEach(e => {
     const delEje = geo.ruedas.filter(r => r.eje === e.eje);
     const x1 = Math.min(...delEje.map(r => r.x + r.ancho / 2)), x2 = Math.max(...delEje.map(r => r.x + r.ancho / 2));
@@ -301,7 +301,7 @@ function dibujarDiagrama() {
   geo.ruedas.forEach(r => dibujarRueda(svg, r, banderas));
   if (geo.auxilios.length) {
     const a = geo.auxilios[0];
-    const et = svgEl('text', { class: 'vd-txt-suave', x: a.x + a.ancho / 2, y: a.y - 8, 'text-anchor': 'middle' }); et.textContent = 'AUXILIO'; svg.appendChild(et);
+    const et = svgEl('text', { class: 'vd-txt-suave', x: a.x + a.ancho / 2, y: a.y - 8, 'text-anchor': 'middle' }); et.textContent = 'Auxilio'; svg.appendChild(et);
     geo.auxilios.forEach(r => dibujarRueda(svg, r, banderas));
   }
   banderas.forEach(b => dibujarBandera(svg, b));
@@ -325,7 +325,7 @@ function seccionMedicion(fila) {
   const zonas = ZONAS.map(([k, nombre]) => ({ nombre, valor: fila[k], id: wearStatus(fila[k], datos.th) }));
   const zonaMin = zonas.find(z => Number(z.valor) === minimo);
   const mayor = Math.max(0, ...zonas.map(z => Number(z.valor) || 0));
-  return html`<div class="vd-med-cab">${titulo}<span class="vd-med-fecha">Medido el ${fmtFecha(fila.ultima_medicion_at)}${!nulo(fila.odometro_km) ? html` · ${fmtNum(fila.odometro_km)} km` : ''}</span></div>
+  return html`<div class="vd-med-cab">${titulo}<span class="vd-med-fecha">Medido el ${fmtFecha(fila.ultima_medicion_at)}${!nulo(fila.odometro_km) ? html` con ${fmtNum(fila.odometro_km)} km` : ''}</span></div>
   <div class="vd-medicion">
     <div class="vd-med-min">
       <span class="vd-med-etq">Profundidad mínima</span>
@@ -348,8 +348,7 @@ function seccionTasa(fila, u, razonMostrada) {
   const est = wearStatus(huellaMinima(fila), datos.th);
   const yaCritico = est === 'mayor' || est === 'limite', yaRetiro = est === 'limite';
   return html`${razonMostrada ? '' : html`<p class="vd-p-texto">Se gasta ${fmtNum(tasa, 2)} mm por semana.</p>`}
-    <ul class="vd-alertas">${frase(`${ESTADOS.poco.texto} / ${ESTADOS.mayor.texto.toLowerCase()} (${fmtNum(u.critico, 1)} mm)`, semanasHasta(huellaMinima(fila), u.critico, tasa), yaCritico)}${frase(`${ESTADOS.limite.texto} (${fmtNum(u.retiro, 1)} mm)`, semanasHasta(huellaMinima(fila), u.retiro, tasa), yaRetiro)}</ul>
-    <p class="vd-p-nota">El mínimo decide el estado; el promedio es informativo.</p>`;
+    <ul class="vd-alertas">${frase(`${ESTADOS.poco.texto} / ${ESTADOS.mayor.texto.toLowerCase()} (${fmtNum(u.critico, 1)} mm)`, semanasHasta(huellaMinima(fila), u.critico, tasa), yaCritico)}${frase(`${ESTADOS.limite.texto} (${fmtNum(u.retiro, 1)} mm)`, semanasHasta(huellaMinima(fila), u.retiro, tasa), yaRetiro)}</ul>`;
 }
 
 // Uso y costo del neumático montado, en dos tarjetas (km: v_km_cubierta; costo: v_costo_cubierta). El número de quema va en la cabecera del panel.
@@ -379,7 +378,7 @@ function seccionCosto(n) {
     ${dato('Costo', c.textoCosto)}
     ${dato('Costo por km', c.textoCpk)}
   </dl>${c.nota ? html`<p class="vd-p-nota">${c.nota}</p>` : ''}
-  ${puedeRegistrarCosto() ? html`<button type="button" class="btn ghost vd-costo-btn" data-action="detalleRegistrarCosto" data-args="[${n.id}]">Registrar costo</button>` : ''}</section>`;
+  ${puedeRegistrarCosto() ? html`<button type="button" class="btn vd-costo-btn" data-action="detalleRegistrarCosto" data-args="[${n.id}]">Registrar costo</button>` : ''}</section>`;
 }
 
 function etiquetasPanel(fila, r) {
@@ -430,7 +429,7 @@ function eventosDe(pos, fila) {
 function seccionEventos(pos, fila) {
   const ev = eventosDe(pos, fila);
   if (!ev.length) return html`<p class="vd-p-nota">Sin eventos registrados para este neumático.</p>`;
-  return html`<ul class="vd-eventos">${ev.map(e => html`<li><strong>${fmtFecha(e.created_at)}</strong> · ${TIPO_LABEL[e.tipo] || e.tipo}${!nulo(e.odometro_km) ? html` · ${fmtNum(e.odometro_km)} km` : ''}${e.motivo_codigo ? html` · Motivo: ${etiquetaMotivo(datos.catalogoMotivos, e.motivo_codigo, e.motivo_texto)}` : ''}${e.notas ? html` · ${textoNota(e.notas)}` : ''}</li>`)}</ul>`;
+  return html`<ul class="vd-eventos">${ev.map(e => html`<li><span class="vd-ev-fecha">${fmtFecha(e.created_at)}</span> <strong>${TIPO_LABEL[e.tipo] || e.tipo}</strong> <span class="vd-ev-km">${nulo(e.odometro_km) ? '' : `${fmtNum(e.odometro_km)} km`}</span>${e.motivo_codigo ? html` <span class="vd-ev-nota">Motivo: ${etiquetaMotivo(datos.catalogoMotivos, e.motivo_codigo, e.motivo_texto)}</span>` : ''}${e.notas ? html` <span class="vd-ev-nota">${textoNota(e.notas)}</span>` : ''}</li>`)}</ul>`;
 }
 
 // Qué hay en el destino de una rotación: sin esto el operario elige a ciegas entre nombres de posición.
@@ -465,9 +464,11 @@ function acciones(pos, bajoRetiro = false) {
 
 function renderPanel() {
   const body = $('vd-panel-body');
+  // Con una posición elegida, el botón relleno es el del panel.
+  $('vd-cargar-btn')?.classList.toggle('primary', nulo(seleccion));
   tokenGrafico++; // un gráfico pedido antes de redibujar (u otra rueda) no se pinta sobre el panel nuevo
   if (nulo(seleccion)) {
-    setHtml(body, html`<p class="vd-panel-vacio">Elegir una rueda del diagrama para ver su estado, mediciones y alertas.</p>`);
+    setHtml(body, html`<p class="vd-panel-vacio">${datos.filas.length || !puedeOperar() ? 'Elegir una rueda del diagrama para ver su estado y sus mediciones.' : 'Elegir una posición del diagrama para montar un neumático en ella.'}</p>`);
     return;
   }
   const pos = seleccion;
@@ -482,8 +483,7 @@ function renderPanel() {
           <div class="vd-p-sub">${etiquetasPanel(null, r)}</div></div>
         <button type="button" class="vd-cerrar" data-action="detalleCerrarPanel" aria-label="Cerrar detalle de la posición"><span aria-hidden="true">&times;</span></button>
       </div></section>
-      <div class="vd-p-scroll"><section class="vd-card"><div class="vd-p-estado">${chip('gray', 'Vacía', '–')}</div>
-        <p class="vd-p-texto">Sin neumático montado en esta posición.</p></section></div>
+      <div class="vd-p-scroll"><section class="vd-card"><p class="vd-p-texto">Sin neumático montado en esta posición.</p></section></div>
       ${puedeOperar() ? html`<div class="vd-pie"><div class="vd-p-acciones"><button type="button" class="btn primary" data-action="neumatico-montar" data-vehiculo-id="${vehiculoId}" data-posicion="${pos}">Montar neumático</button></div></div>` : ''}`);
     return;
   }
@@ -539,7 +539,7 @@ async function cargarGrafico(pos) {
   const lugar = nombrePos(pos, tipoLayout(datos.veh));
   const det = document.createElement('div');
   const sinRotulo = d.bandas.filter(b => b.rotulo && !b.rotuloVisible).map(b => b.rotulo);
-  setHtml(det, html`${sinRotulo.length ? html`<p class="vd-p-nota">Franjas sin rótulo en el gráfico: ${sinRotulo.join(' · ')}.</p>` : ''}${tablaDatos(d)}`);
+  setHtml(det, html`${sinRotulo.length ? html`<p class="vd-p-nota">Franjas sin rótulo en el gráfico: ${sinRotulo.join(', ')}.</p>` : ''}${tablaDatos(d)}`);
   wrap.replaceChildren(construirGrafico(d, lugar), det);
 }
 

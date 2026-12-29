@@ -6,10 +6,12 @@ import { showToast, setStatus, userError, relDate } from '../core/ui.js';
 import { isClienteMode, currentClienteId, onLogin, onLogout } from '../core/auth.js';
 import { registerView, switchView, setTitulo } from '../core/nav.js';
 import { ACTIONS } from '../core/actions.js';
-import { CAMPOS_UMBRAL, resumenFlota } from '../domain/umbrales.js';
+import { CAMPOS_UMBRAL, resumenFlota, valorUmbral } from '../domain/umbrales.js';
 import { cargarSeccionalesAdmin } from './seccionales-admin.js';
 import { contarPorEstado, infoEstado, ESTADOS as ESTADOS_SALUD } from '../domain/salud.js';
 import { ESTADOS, BUENO_O_POCO } from '../domain/estado-desgaste.js';
+import { plural } from '../domain/formato.js';
+import { chip } from '../core/componentes.js';
 
 // Ficha de cliente: resumen (v_resumen_flota_cliente), salud de sus dispositivos (v_salud_dispositivos) y umbrales
 // (columnas de clientes). Los umbrales son de solo lectura: los edita el administrador de la empresa (Empresa > Umbrales, docs/17 PR 9).
@@ -55,6 +57,9 @@ async function cargarCliente(){
 
 const kpi=(cls,n,lbl,sub)=>html`<div class="ficha-kpi ${cls}"><div class="ficha-kpi-n">${n}</div><div class="ficha-kpi-l">${lbl}</div>${sub?html`<div class="ficha-kpi-s">${sub}</div>`:''}</div>`;
 
+// Solo las severidades que tienen alertas: «2 graves, 1 media».
+const textoAlertas=r=>[[r.n_alertas_sev3,'para cambiar'],[r.n_alertas_sev2,'para revisar']].filter(([n])=>n>0).map(([n,t])=>`${n} ${t}`).join(', ');
+
 function renderResumen(r){
   const el=document.getElementById('ficha-kpis');
   if(!r){ setHtml(el, html`<div class="empty-state"><div class="empty-title">Sin datos de flota</div><div class="empty-sub">Sin vehículos ni mediciones registrados</div></div>`); return; }
@@ -62,11 +67,11 @@ function renderResumen(r){
   setHtml(el, joinHtml([
     kpi('',r.n_vehiculos_activos??0,'Vehículos activos'),
     kpi('',r.n_neumaticos_con_datos??0,'Neumáticos con datos'),
-    kpi('green',s.nuevo+s.pocoDesgaste,BUENO_O_POCO,s.conDatos?`${s.pctNuevo+s.pctPocoDesgaste}%`:''),
-    kpi('orange',s.mayorDesgaste,ESTADOS.mayor.texto,s.conDatos?`${s.pctMayorDesgaste}%`:''),
-    kpi('red',s.limite,ESTADOS.limite.texto,s.conDatos?`${s.pctLimite}%`:''),
+    kpi(s.nuevo+s.pocoDesgaste?'green':'',s.nuevo+s.pocoDesgaste,BUENO_O_POCO,s.conDatos?`${s.pctNuevo+s.pctPocoDesgaste}%`:''),
+    kpi(s.mayorDesgaste?'orange':'',s.mayorDesgaste,ESTADOS.mayor.texto,s.conDatos?`${s.pctMayorDesgaste}%`:''),
+    kpi(s.limite?'red':'',s.limite,ESTADOS.limite.texto,s.conDatos?`${s.pctLimite}%`:''),
     kpi('gray',s.desconocido,ESTADOS.sinDatos.texto),
-    kpi(s.alertas?'red':'',s.alertas,'Alertas activas',`${r.n_alertas_sev3??0} para cambiar · ${r.n_alertas_sev2??0} para revisar`),
+    kpi(s.alertas?'red':'',s.alertas,'Alertas activas',textoAlertas(r)),
     kpi('', r.ultima_medicion_at?relDate(r.ultima_medicion_at):'—','Última medición')
   ]));
 }
@@ -74,14 +79,14 @@ function renderResumen(r){
 function renderSalud(rows){
   const c=contarPorEstado(rows);
   setHtml(document.getElementById('ficha-salud'), c.total
-    ?joinHtml(ESTADOS_SALUD.map(e=>{ const i=infoEstado(e); return html`<span class="badge ${i.cls}">● ${c[e]} ${i.lbl}</span>`; }))
+    ?joinHtml(ESTADOS_SALUD.filter(e=>c[e]).map(e=>{ const i=infoEstado(e); return chip(i.cls, `${c[e]} ${i.lbl}`, i.simbolo); }))
     :html`<span class="salud-muted">Sin dispositivos registrados</span>`);
 }
 
 function renderUmbrales(c){
   setHtml(document.getElementById('ficha-umbrales-campos'), joinHtml(CAMPOS_UMBRAL.map(f=>html`<div class="field">
     <label for="fu-${f.key}">${f.lbl}</label>
-    <input type="text" inputmode="decimal" id="fu-${f.key}" data-umbral="${f.key}" value="${c[f.key]??''}" disabled/>
+    <input type="text" inputmode="decimal" id="fu-${f.key}" data-umbral="${f.key}" value="${valorUmbral(f.key,c[f.key])}" disabled/>
     <div class="ficha-ayuda">${f.ayuda}</div>
   </div>`)));
 }
@@ -111,8 +116,8 @@ async function cargarCuentasApi(){
   if(error){ setHtml(el, html`<div class="ficha-ayuda">No se pudo cargar la lista de cuentas de API</div>`); return; }
   const rows=data||[];
   setHtml(el, rows.length
-    ?joinHtml(rows.map(r=>html`<div class="ficha-ayuda" data-api-cuenta="${r.user_id}">${r.email} · creada ${relDate(r.created_at)}</div>`))
-    :html`<div class="ficha-ayuda">Este cliente aún no tiene cuentas de API</div>`);
+    ?joinHtml(rows.map(r=>html`<div class="ficha-ayuda" data-api-cuenta="${r.user_id}">${r.email}, creada ${relDate(r.created_at)}</div>`))
+    :html`<div class="ficha-ayuda">Sin cuentas de API</div>`);
   document.getElementById('ficha-api-crear').disabled=rows.length>=MAX_CUENTAS_API;
 }
 
@@ -138,12 +143,12 @@ ACTIONS.crearCuentaApi=async function(){
   // Las credenciales viven solo en memoria y en el DOM hasta que se cambie de cliente/vista.
   credenciales={email:out.cuenta.email,password:out.password||''};
   document.getElementById('ficha-api-cred-email').textContent=credenciales.email;
-  document.getElementById('ficha-api-cred-pass').textContent=credenciales.password||'(la que indicaste)';
+  document.getElementById('ficha-api-cred-pass').textContent=credenciales.password||'(la indicada)';
   document.getElementById('ficha-api-cred').style.display='';
   showToast('Cuenta de API creada. Copiar las credenciales: no se vuelven a mostrar');
   const {data}=await db.rpc('cuentas_api_listar',{p_cliente_id:id});
   if(id===activoId&&Array.isArray(data)){
-    setHtml(document.getElementById('ficha-api-lista'), joinHtml(data.map(r=>html`<div class="ficha-ayuda" data-api-cuenta="${r.user_id}">${r.email} · creada ${relDate(r.created_at)}</div>`)));
+    setHtml(document.getElementById('ficha-api-lista'), joinHtml(data.map(r=>html`<div class="ficha-ayuda" data-api-cuenta="${r.user_id}">${r.email}, creada ${relDate(r.created_at)}</div>`)));
     btn.disabled=data.length>=MAX_CUENTAS_API;
   } else btn.disabled=false;
 };
@@ -151,7 +156,7 @@ ACTIONS.crearCuentaApi=async function(){
 ACTIONS.copiarCredencialesApi=async function(){
   if(!credenciales) return;
   try{
-    await navigator.clipboard.writeText(`Email: ${credenciales.email}\nContraseña: ${credenciales.password}`);
+    await navigator.clipboard.writeText(`Correo: ${credenciales.email}\nContraseña: ${credenciales.password}`);
     showToast('Credenciales copiadas');
   }catch(_e){ showToast('No se pudo copiar. Seleccionar y copiar el texto a mano',true); }
 };

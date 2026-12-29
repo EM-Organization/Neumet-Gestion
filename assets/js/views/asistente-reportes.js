@@ -126,7 +126,8 @@ function pintarListos() {
 function pintarEstado() {
   const mensaje = puedePreguntar() ? estadoTexto : TEXTO_ELEGIR_CLIENTE;
   const boton = reintento ? html` <button type="button" class="btn ghost" data-asis-reintentar>Volver a intentar</button>` : '';
-  setHtml($('asis-estado'), html`<span>${mensaje}</span>${boton}`);
+  // Sin mensaje queda vacío de verdad, para no reservar un renglón (.asis-estado:empty).
+  setHtml($('asis-estado'), mensaje || reintento ? html`<span>${mensaje}</span>${boton}` : html``);
 }
 
 const botonPregunta = texto => html`<button type="button" class="btn" data-asis-preguntar="${texto}">${texto}</button>`;

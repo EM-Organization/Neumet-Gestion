@@ -28,7 +28,8 @@ window.calidadListaFlow = async function(w, d, sleep, fail, log, cliMode){
   var t0 = filas.length ? txt(filas[0]) : '';
   if(!cliMode){
     // F10 PR 10: el equipo Neumet ve las mediciones en revisión sin poder invalidarlas ni validarlas (las RPC son de la empresa).
-    ['En revisión','Camión 01','mm'].forEach(function(t){ if(t0.indexOf(t) === -1) fail('calidad(admin): fila sin «'+t+'»: '+t0); });
+    // El estado lo dice el filtro de la lista («En revisión (2)»), no un distintivo repetido en cada fila.
+    ['Camión 01','mm'].forEach(function(t){ if(t0.indexOf(t) === -1) fail('calidad(admin): fila sin «'+t+'»: '+t0); });
     if(all('#cal-contenido [data-action="calidad-invalidar"], #cal-contenido [data-action="calidad-corregir"], #cal-contenido [data-action="calidad-revalidar"], #cal-contenido .cal-acciones').length) fail('calidad(admin): ofrece Invalidar o Marcar como válida al equipo Neumet');
     if(/Invalidar|Marcar como válida/.test(txt($('#cal-contenido')))) fail('calidad(admin): textos de acciones de escritura en la lista');
     // Guarda propia de cada acción: un botón ajeno con el mismo data-action no abre el modal ni llama a la RPC.
@@ -50,7 +51,7 @@ window.calidadListaFlow = async function(w, d, sleep, fail, log, cliMode){
     $('.nav-item[data-view="inicio"]').click(); await sleep(400);
     return;
   }
-  ['En revisión','Camión 01','Corregir','Invalidar','Marcar como válida','mm'].forEach(function(t){ if(t0.indexOf(t) === -1) fail('calidad('+rol+'): fila sin «'+t+'»: '+t0); });
+  ['Camión 01','Corregir','Invalidar','Marcar como válida','mm'].forEach(function(t){ if(t0.indexOf(t) === -1) fail('calidad('+rol+'): fila sin «'+t+'»: '+t0); });
   if(all('#cal-contenido .cal-valores.tachado').length) fail('calidad('+rol+'): una medición en revisión no debe tacharse');
   log.push('calidad('+rol+'): '+t0.slice(0, 120));
 
@@ -62,7 +63,7 @@ window.calidadListaFlow = async function(w, d, sleep, fail, log, cliMode){
     if(!inv[0].querySelector('.cal-valores.tachado')) fail('calidad('+rol+'): la invalidada debe verse tachada');
     if(txt(inv[0]).indexOf('Motivo: Lectura errónea del medidor') === -1) fail('calidad('+rol+'): falta el motivo: '+txt(inv[0]));
     if(inv[0].querySelector('[data-action="calidad-invalidar"]') || inv[0].querySelector('[data-action="calidad-corregir"]') || !inv[0].querySelector('[data-action="calidad-revalidar"]')) fail('calidad('+rol+'): acciones de una invalidada');
-    if(!/Invalidada/.test(inv[0].querySelector('.badge').textContent)) fail('calidad('+rol+'): el estado debe decirse con texto');
+    if(!/^Invalidadas/.test(sel.options[sel.selectedIndex].textContent)) fail('calidad('+rol+'): el estado debe decirse con texto');
   }
   sel.value = 'sospechosa'; sel.dispatchEvent(new w.Event('change', {bubbles:true})); await sleep(200);
 
@@ -164,6 +165,10 @@ window.calidadDetalleFlow = async function(w, d, sleep, fail, log){
   // Invalidar desde el panel: motivo obligatorio
   var btn = all('#vd-panel .cal-fila:not(.cal-invalidada) [data-action="calidad-invalidar"]')[0];
   if(!btn) { fail('calidad-detalle: falta el botón Invalidar'); return; }
+  // Corregir desde el panel, sin haber abierto antes «Mediciones a revisar»: el botón no hacía nada.
+  $('#vd-panel .cal-fila:not(.cal-invalidada) [data-action="calidad-corregir"]').click(); await sleep(500);
+  if(!$('#modal-corregir').classList.contains('show')) fail('calidad-detalle: Corregir no abrió el modal desde el detalle');
+  $('#modal-corregir [data-action="calidad-corregir-cerrar"]').click(); await sleep(200);
   btn.click(); await sleep(300);
   if(!$('#modal-calidad').classList.contains('show')) { fail('calidad-detalle: Invalidar no abrió el modal'); return; }
   $('#cal-confirmar').click(); await sleep(200);

@@ -4,7 +4,8 @@ import { showToast, userError, confirmDialog } from '../core/ui.js';
 import { isClienteMode, currentClienteId, esAdmin, esAdminEmpresa, esUsuarioSucursal, onLogout } from '../core/auth.js';
 import { ACTIONS } from '../core/actions.js';
 import { menuMas } from '../core/menu-mas.js';
-import { registerView, switchView } from '../core/nav.js';
+import { registerView, switchView, actualizarPantalla } from '../core/nav.js';
+import { estadoCarga, estadoError } from '../core/componentes.js';
 import { sucursalSeleccionada } from '../core/seccional.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { fetchAll, PAGE_SIZE, MAX_ROWS, safeFilename } from '../domain/reportes.js';
@@ -18,7 +19,7 @@ import { traerPrecios, conValor } from '../core/precios.js';
 import { fmtFecha, fmtPesos, fmtNum, plural } from '../domain/formato.js';
 import { pestanasVisibles, PESTANA_RECAUCHUTADO } from '../domain/neumaticos.js';
 import {
-  CONDICIONES, CONDICIONES_MANUALES, etiquetaCondicion, claseCondicion, nombreUbicacion, validarEdicion,
+  CONDICIONES, CONDICIONES_MANUALES, etiquetaCondicion, nombreUbicacion, validarEdicion,
   argsMoverCubierta, filtrarCubiertas, ordenarCubiertas, reordenarCubiertas, resumenCubiertas, traducirErrorStock, ERROR_GENERICO,
   validarLote, paramsLote, errorLote, precioPorMm, filasLote, MAX_LOTE
 } from '../domain/stock-cubiertas.js';
@@ -88,6 +89,17 @@ function opcionesFiltros(){
   cargarSelect('filter-condicion-stock','Todas las condiciones',CONDICIONES.map(c=>({id:c.id,label:c.label})));
 }
 
+// Filtros que se recuerdan en la entrada del historial: vuelven al recargar y con Atrás. El texto buscado no se guarda.
+const FILTROS_RECORDADOS={cliente:'filter-cliente-stock',sucursal:'filter-sucursal-stock',condicion:'filter-condicion-stock',orden:'stk-orden'};
+let porRestaurar=null; // las opciones de los filtros llegan con los datos: lo guardado se aplica después de cargarlas
+const estadoFiltros=()=>Object.fromEntries(Object.entries(FILTROS_RECORDADOS).map(([k,id])=>[k,$(id).value]));
+function restaurarFiltros(){
+  const e=porRestaurar; porRestaurar=null;
+  const poner=k=>{ const f=$(FILTROS_RECORDADOS[k]); if([...f.options].some(o=>o.value===e[k])) f.value=e[k]; };
+  poner('cliente'); opcionesFiltros(); // las sucursales ofrecidas dependen del cliente
+  ['sucursal','condicion','orden'].forEach(poner);
+}
+
 const filtros=()=>({
   texto:$('search-stock').value, cliente:esAdmin()?$('filter-cliente-stock').value:'',
   sucursal:$('filter-sucursal-stock').value, condicion:$('filter-condicion-stock').value
@@ -108,16 +120,16 @@ function renderCubiertas(){
   $('btn-cubierta-nueva').style.display=alta?'':'none';
   // El perfil de sucursal no ve el stock (la base le da cero filas): exportar no le sirve.
   $('btn-stock-csv').style.display=esUsuarioSucursal()?'none':'';
-  $('stk-resumen').textContent=!cubiertas.length?'':`${plural(r.total,'neumático')}${r.porCondicion.length?' · '+r.porCondicion.map(c=>`${c.label} ${c.n}`).join(' · '):''}`;
+  setHtml($('stk-resumen'), !cubiertas.length?html``:html`<strong>${plural(r.total,'neumático')}</strong>${r.porCondicion.map(c=>html` <span>${c.label} ${c.n}</span>`)}`);
   if(!cubiertas.length){
-    setHtml($('stk-lista'), html`<div class="empty-state"><div class="empty-title">Sin neumáticos en stock</div>${alta?html`<div class="empty-sub">Usar «Agregar neumático» para cargar el primero.</div>`:''}</div>`);
+    setHtml($('stk-lista'), html`<div class="empty-state"><div class="empty-title">Sin neumáticos en stock</div>${alta?html`<div class="empty-sub">Usar «Agregar neumáticos» para cargar los primeros.</div>`:''}</div>`);
     return;
   }
   if(!lista.length){
     setHtml($('stk-lista'), html`<div class="empty-state"><div class="empty-title">Ningún neumático coincide</div><div class="empty-sub">Cambiar la búsqueda o el filtro.</div></div>`);
     return;
   }
-  setHtml($('stk-lista'), html`<ul class="stk-lista" aria-label="Neumáticos en stock">
+  setHtml($('stk-lista'), html`<ul class="stk-lista${alta?'':' sin-acciones'}" aria-label="Neumáticos en stock">
     <li class="stk-cab" aria-hidden="true"><span>Quema</span><span>Neumático</span><span>Condición</span><span>Ubicación</span><span>Compra</span><span>Rendimiento</span><span></span></li>
     ${lista.slice(0,visibles).map(c=>{
       const reca=enReca.has(c.id);
@@ -126,13 +138,13 @@ function renderCubiertas(){
       const etq=identificacion(c,'sin quema');
       const rd=rendimientoFila(rendKm.get(c.id),rendCosto.get(c.id),{conCostos:puedeVerCostos()});
       // Medida y DOT bajo el modelo: son lo que el operario busca al recorrer el stock.
-      const det=[c.medida,c.dot?`DOT ${c.dot}`:''].filter(Boolean).join(' · ');
+      const det=[c.medida,c.dot?`DOT ${c.dot}`:''].filter(Boolean);
       // Precio por mm de banda: solo con permiso de costos (el precio solo llega a quien lo ve).
       const pm=puedeVerCostos()&&c.precio_unidad!==null?precioPorMm(c.precio_unidad,c.profundidad_inicial_mm,umbralDe(c.cliente_id)):null;
       return html`<li class="stk-fila" data-cubierta="${c.id}">
         <span class="stk-quema">${identificacion(c,'—')}${cli?html`<span class="stk-sub">${cli}</span>`:''}</span>
-        <span class="stk-desc"><button type="button" class="stk-ver" data-action="verNeumatico" data-args="[${c.id}]" aria-label="Ver el detalle del neumático ${etq}">${c.marca||'Sin marca'}</button>${c.modelo?html` <span class="stk-sub">${c.modelo}</span>`:''}${det?html`<span class="stk-sub">${det}</span>`:''}</span>
-        <span class="stk-cond"><span class="badge ${claseCondicion(c.condicion)}">${etiquetaCondicion(c.condicion)}</span></span>
+        <span class="stk-desc"><button type="button" class="stk-ver" data-action="verNeumatico" data-args="[${c.id}]" aria-label="Ver el detalle del neumático ${etq}">${c.marca||'Sin marca'}</button>${c.modelo?html` <span class="stk-sub">${c.modelo}</span>`:''}${det.length?html`<span class="stk-sub stk-datos">${det.map(x=>html`<span>${x}</span> `)}</span>`:''}</span>
+        <span class="stk-cond">${etiquetaCondicion(c.condicion)}</span>
         <span class="stk-loc${c.sucursal_id===null&&!reca?' stk-sin':''}">${loc}</span>
         <span class="stk-compra">${c.fecha_compra?fmtFecha(new Date(c.fecha_compra+'T00:00:00')):'—'}${c.precio_unidad!==null?html`<span class="stk-sub">${fmtPesos(c.precio_unidad)}</span>`:''}${pm!==null?html`<span class="stk-sub">$ ${fmtNum(pm,2)} por mm</span>`:''}</span>
         <span class="stk-rend" title="${rd.kmNota||''}">${rd.kmTexto}${kmDudoso(rendKm.get(c.id)?.km_totales??rendKm.get(c.id)?.km_previos)?html`<span class="stk-sub">Km a verificar</span>`:''}${rd.cpkTexto!==null&&rd.cpkTexto!==SIN_DATO?html`<span class="stk-sub">${rd.cpkTexto}</span>`:''}</span>
@@ -231,8 +243,8 @@ function descargarCsv(texto,nombre){
 
 export async function loadStock(){
   const mio=++cargaN;
-  const tbody=$('tbody-stock');
-  setHtml(tbody, html`<tr><td colspan="${isClienteMode()?6:7}"><div class="loading-state"><div class="spinner"></div></div></td></tr>`);
+  // Primera carga: la lista dice que está cargando. Al recargar se conserva lo que ya está a la vista.
+  if(!cubiertas.length) setHtml($('stk-lista'), estadoCarga());
   let sq=db.from('stock_neumaticos')
     .select('id,marca,modelo,cliente_id,precio_unidad,fecha_compra,cantidad,notas,clientes(nombre)')
     .order('created_at',{ascending:false});
@@ -245,7 +257,11 @@ export async function loadStock(){
     esAdmin()?db.from('clientes').select('id,nombre,umbral_retiro_mm').is('deleted_at',null).order('nombre'):Promise.resolve({data:[]}),
     db.from('recauchutados').select('neumatico_id').in('estado',['enviado','apto']),umbralQ]);
   if(mio!==cargaN) return; // llegó una carga más nueva
-  if(rl.error||rc.error){ showToast(userError(rl.error||rc.error),true); return; }
+  if(rl.error||rc.error){
+    const m=userError(rl.error||rc.error);
+    if(cubiertas.length) showToast(m,true); else setHtml($('stk-lista'), estadoError('','loadStock'));
+    return;
+  }
   stockItems=rl.data||[];
   cubiertas=rc.rows||[];
   enReca=new Set(rr.error?[]:(rr.data||[]).map(x=>x.neumatico_id));
@@ -256,7 +272,8 @@ export async function loadStock(){
   // Valor inicial del filtro de sucursal: la elegida en la barra (Inicio, Vehículos...). Solo al cambiar esa elección;
   // después manda el filtro propio de Stock, que se puede volver a «Todas».
   const ini=isClienteMode()?sucursalSeleccionada():'';
-  if(ini!==sucIni){ sucIni=ini; const f=$('filter-sucursal-stock'); if(!ini) f.value=''; else if([...f.options].some(o=>o.value===String(ini))) f.value=String(ini); }
+  if(porRestaurar){ sucIni=ini; restaurarFiltros(); }
+  else if(ini!==sucIni){ sucIni=ini; const f=$('filter-sucursal-stock'); if(!ini) f.value=''; else if([...f.options].some(o=>o.value===String(ini))) f.value=String(ini); }
   // En paralelo: la lista no espera una ida y vuelta más por la columna Rendimiento.
   // Sin lecturas de km, la columna muestra «Sin dato»: la lista no se cae por una vista.
   const [,rend]=await Promise.all([loadStockAssignments(), cargarRendimiento(cubiertas.map(c=>c.id))]);
@@ -290,39 +307,22 @@ function renderStock(){
     const assigns=stockAssignMap[s.id]||{};
     const totalAsig=Object.values(assigns).reduce((a,b)=>a+b,0);
     const libre=(s.cantidad||0)-totalAsig;
-    const hasAsig=totalAsig>0;
-    const asigBadge=hasAsig
-      ? html`<button class="stock-asig-btn" data-sid="${s.id}" title="Ver detalle de asignación">
-           <span class="badge green">${totalAsig} asig.</span>
-           <span style="color:var(--text-secondary);font-size:var(--t-nota)">/ ${s.cantidad} ud.</span>
-         </button>`
-      : html`<span class="badge" style="background:var(--surface-secondary);color:var(--text-tertiary);border:1px solid var(--border)">0 / ${s.cantidad} ud.</span>`;
+    const deTotal=`${fmtNum(totalAsig)} de ${fmtNum(s.cantidad)}`;
     return html`<tr data-srow="${s.id}">
       <td><strong>${s.marca}</strong></td>
-      <td>${s.modelo?s.modelo:html`<span style="color:var(--text-tertiary)">—</span>`}</td>
+      <td>${s.modelo||'—'}</td>
       ${verCli?html`<td>${s.clientes?s.clientes.nombre:'—'}</td>`:''}
-      <td>${s.precio_unidad!=null?'$'+parseFloat(s.precio_unidad).toLocaleString('es-AR',{minimumFractionDigits:2}):'—'}</td>
-      <td>${s.fecha_compra?new Date(s.fecha_compra+'T00:00:00').toLocaleDateString('es-AR'):'—'}</td>
-      <td>${asigBadge}</td>
-      <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary);font-size:var(--t-nota)">${s.notas?s.notas:'—'}</td>
+      <td class="num">${s.precio_unidad!=null?`$ ${fmtNum(s.precio_unidad,2)}`:'—'}</td>
+      <td class="num">${s.fecha_compra?fmtFecha(new Date(s.fecha_compra+'T00:00:00')):'—'}</td>
+      <td class="num">${totalAsig>0?html`<button type="button" class="stock-asig-btn" data-sid="${s.id}" aria-expanded="false" aria-label="Ver los vehículos asignados: ${deTotal}">${deTotal}</button>`:deTotal}</td>
+      <td class="stock-notas" title="${s.notas||''}">${s.notas||'—'}</td>
     </tr>
     <tr class="stock-asig-detail" data-detail="${s.id}" style="display:none">
-      <td colspan="${cols}" style="padding:0">
-        <div class="stock-asig-expand">
-          <div class="stock-asig-expand-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-            Asignado a:
-          </div>
-          ${Object.entries(assigns).map(([vnom,cnt])=>html`
-            <div class="stock-asig-row">
-              <span class="stock-asig-veh">${vnom}</span>
-              <span class="badge blue">${cnt} ud.</span>
-            </div>`)}
-          ${libre>0?html`<div class="stock-asig-row" style="opacity:.6">
-            <span style="color:var(--text-tertiary)">Sin asignar</span>
-            <span class="badge" style="background:var(--surface-secondary);color:var(--text-tertiary);border:1px solid var(--border)">${libre} ud.</span>
-          </div>`:''}
-        </div>
+      <td colspan="${cols}">
+        <dl class="stock-asig-expand">
+          ${Object.entries(assigns).map(([vnom,cnt])=>html`<div><dt>${vnom}</dt><dd>${fmtNum(cnt)}</dd></div>`)}
+          ${libre>0?html`<div><dt>Sin asignar</dt><dd>${fmtNum(libre)}</dd></div>`:''}
+        </dl>
       </td>
     </tr>`;
   })));
@@ -335,8 +335,8 @@ function renderStock(){
       const detail=tbody.querySelector(`tr[data-detail="${sid}"]`);
       const isOpen=detail.style.display!=='none';
       tbody.querySelectorAll('.stock-asig-detail').forEach(r=>r.style.display='none');
-      tbody.querySelectorAll('.stock-asig-btn').forEach(b=>b.classList.remove('active'));
-      if(!isOpen){ detail.style.display=''; btn.classList.add('active'); }
+      tbody.querySelectorAll('.stock-asig-btn').forEach(b=>b.setAttribute('aria-expanded','false'));
+      if(!isOpen){ detail.style.display=''; btn.setAttribute('aria-expanded','true'); }
     });
   });
 }
@@ -357,7 +357,7 @@ async function rpcStock(nombre,args,okMsg,campoError){
   if(error){
     const m=traducirErrorStock(error);
     if(m===ERROR_GENERICO) console.error(error); // los rechazos de negocio (quema repetida, sin permiso...) no son fallos
-    err(campoError,m); showToast(m,true);
+    err(campoError,m); // el diálogo sigue abierto y muestra el mensaje: un aviso aparte lo repetiría
     return false;
   }
   showToast(okMsg);
@@ -385,11 +385,11 @@ function leerLote(){
   };
 }
 // Pinta las filas. Los valores que están en pantalla se leen antes de llamar; `fila` marca la fila con error.
-function pintarFilasLote(filas,fila=null){
+function pintarFilasLote(filas,fila=null,campo='quema'){
   setHtml($('lote-filas'), joinHtml(filas.map((f,i)=>html`<div class="lote-fila${i===fila?' lote-fila-error':''}" data-fila="${i}">
     <span class="lote-n">${i+1}</span>
-    <input type="text" class="lote-quema" maxlength="40" autocomplete="off" value="${f.quema}" aria-label="Número de quema, neumático ${i+1}" aria-invalid="${i===fila?'true':'false'}"/>
-    <input type="text" class="lote-dot" maxlength="4" inputmode="numeric" placeholder="0825" autocomplete="off" value="${f.dot}" aria-label="DOT, neumático ${i+1}"/>
+    <input type="text" class="lote-quema" maxlength="40" autocomplete="off" value="${f.quema}" aria-label="Número de quema, neumático ${i+1}" aria-invalid="${i===fila&&campo==='quema'?'true':'false'}"/>
+    <input type="text" class="lote-dot" maxlength="4" inputmode="numeric" placeholder="0825" autocomplete="off" value="${f.dot}" aria-label="DOT, neumático ${i+1}" aria-invalid="${i===fila&&campo==='dot'?'true':'false'}"/>
     <button type="button" class="btn ghost stk-btn" data-action="loteQuitarFila" data-args="[${i}]" aria-label="Quitar el neumático ${i+1}">Quitar</button>
   </div>`)));
 }
@@ -403,7 +403,7 @@ function actualizarContadorLote(){
 // Error de validación o de la base: el mensaje va al pie del diálogo y la fila afectada queda marcada, con el foco.
 function errorLoteUI(msg,fila=null,campo='quema'){
   setLoteError(msg);
-  pintarFilasLote(leerFilasLote(),fila);
+  pintarFilasLote(leerFilasLote(),fila,campo);
   if(fila!==null){
     const el=$('lote-filas').querySelectorAll('.lote-fila')[fila];
     if(el) el.querySelector(campo==='dot'?'.lote-dot':'.lote-quema').focus();
@@ -485,7 +485,6 @@ ACTIONS.loteGuardar=async function(){
       const e=errorLote(error);
       if(e.mensaje===ERROR_GENERICO) console.error(error); // los rechazos de negocio (quema repetida, sin permiso...) no son fallos
       errorLoteUI(e.mensaje,e.quema?indiceQuemaLote(f.filas,e.quema):null);
-      showToast(e.mensaje,true);
       return;
     }
     const n=p.p_cubiertas.length;
@@ -511,7 +510,7 @@ ACTIONS.cubiertaEditar=function(id){
   setHtml($('cb-condicion'), joinHtml([html`<option value="">${etiquetaCondicion(c.condicion)} (actual)</option>`,
     CONDICIONES_MANUALES.filter(x=>x.id!==c.condicion).map(x=>html`<option value="${x.id}">${x.label}</option>`)]));
   err('cb-error','');
-  $('cb-guardar').textContent='Guardar';
+  $('cb-guardar').textContent='Guardar cambios';
   $('modal-cubierta').classList.add('show');
   setTimeout(()=>$(c.numero_quema?'cb-marca':'cb-quema').focus(),60);
 };
@@ -530,13 +529,13 @@ ACTIONS.cubiertaGuardar=async function(){
   if(!r.ok){ err('cb-error',r.error); return; }
   btn.disabled=true; btn.textContent='Guardando…'; guardandoCb=true;
   try{ if(await rpcStock('stock_cubierta_editar',r.args,'Neumático actualizado','cb-error')) ACTIONS.cubiertaCerrar(); }
-  finally{ btn.disabled=false; btn.textContent='Guardar'; guardandoCb=false; }
+  finally{ btn.disabled=false; btn.textContent='Guardar cambios'; guardandoCb=false; }
 };
 
 ACTIONS.cubiertaMover=function(id){
   const c=cubiertas.find(x=>String(x.id)===String(id)); if(!c||!puedeGestionar()) return;
   moverId=c.id;
-  $('cubierta-mover-sub').textContent=`${codigoSinQuema(c)?identificacion(c):`Quema ${identificacion(c,'—')}`} · ahora en ${nombreUbicacion(c.sucursal_id,sucursales)}`;
+  $('cubierta-mover-sub').textContent=`${codigoSinQuema(c)?identificacion(c):`Quema ${identificacion(c,'—')}`}, ahora en ${nombreUbicacion(c.sucursal_id,sucursales)}`;
   setHtml($('cbm-sucursal'), opcionesSucursal(c.cliente_id));
   $('cbm-sucursal').value=c.sucursal_id===null?'':String(c.sucursal_id);
   err('cbm-error','');
@@ -597,7 +596,7 @@ onLogout(()=>{ cubiertas=[]; stockItems=[]; sucursales=[]; clientes=[]; cubierta
 
 ACTIONS.loadStock=loadStock;
 export const load=loadStock;
-registerView('stock','Neumáticos',loadStock); // pestaña Stock; la otra pestaña es `recauchutado` (views/neumaticos.js)
+registerView('stock','Neumáticos',loadStock,{pantalla:{estado:estadoFiltros,restaurar:e=>{ porRestaurar=e; }}}); // pestaña Stock; la otra pestaña es `recauchutado` (views/neumaticos.js)
 
 export function init(){
   // «Enter» en cualquier campo guarda (docs/14 §5, regla 3).
@@ -607,8 +606,8 @@ export function init(){
   $('lote-filas').addEventListener('keydown',teclaFilaLote);
   $('stk-lista').addEventListener('click',abrirFilaStock);
   $('search-stock').addEventListener('input',desdeArriba);
-  $('stk-orden').addEventListener('change',desdeArriba);
+  $('stk-orden').addEventListener('change',()=>{ desdeArriba(); actualizarPantalla(); });
   // Cambiar el cliente reduce las sucursales ofrecidas en el filtro.
-  $('filter-cliente-stock').addEventListener('change',()=>{ opcionesFiltros(); renderStock(); });
-  ['filter-sucursal-stock','filter-condicion-stock'].forEach(id=>$(id).addEventListener('change',desdeArriba));
+  $('filter-cliente-stock').addEventListener('change',()=>{ opcionesFiltros(); renderStock(); actualizarPantalla(); });
+  ['filter-sucursal-stock','filter-condicion-stock'].forEach(id=>$(id).addEventListener('change',()=>{ desdeArriba(); actualizarPantalla(); }));
 }

@@ -31,7 +31,7 @@ test('el CSS del detalle de vehículo no trae rgba de error ni blanco literal', 
 
 test('Flota nombra la ausencia de mediciones con «Sin datos», sin segunda persona', () => {
   const v = leer('assets/js/views/flota.js');
-  assert.match(v, /ESTADOS\.sinDatos\.texto\} de medición/);
+  assert.match(v, /ESTADOS\.sinDatos\.texto/);
   assert.doesNotMatch(v, /'Sin mediciones'/);
 });
 

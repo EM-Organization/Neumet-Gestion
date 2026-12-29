@@ -1,12 +1,14 @@
 // Reglas puras de salud de dispositivos (sin DOM ni supabase). Los estados los calcula la vista SQL v_salud_dispositivos
 // (activo <= 7 días, sin_actividad <= 30, caido > 30, nunca = sin mediciones). Tests: tests/unit/salud.test.mjs
+import { plural } from './formato.js';
+
 export const ESTADOS = ['caido', 'sin_actividad', 'nunca', 'activo']; // de más a menos grave (orden de la tabla)
 
 export const ESTADO_INFO = {
-  activo: { cls: 'green', lbl: 'Activo' },
-  sin_actividad: { cls: 'orange', lbl: 'Sin actividad' },
-  caido: { cls: 'red', lbl: 'Caído' },
-  nunca: { cls: 'gray', lbl: 'Nunca midió' }
+  activo: { cls: 'green', lbl: 'Activo', simbolo: '✓' },
+  sin_actividad: { cls: 'orange', lbl: 'Sin actividad', simbolo: '▲' },
+  caido: { cls: 'red', lbl: 'Caído', simbolo: '✕' },
+  nunca: { cls: 'gray', lbl: 'Nunca midió', simbolo: '–' }
 };
 
 export const infoEstado = e => ESTADO_INFO[e] || { cls: 'gray', lbl: String(e ?? '—') };
@@ -44,4 +46,12 @@ export function textoDias(r) {
   if (!Number.isFinite(d)) return '—';
   if (d <= 0) return 'hoy';
   return d === 1 ? '1 día' : `${d} días`;
+}
+
+// Aviso tras registrar un dispositivo: qué creó y qué vinculó la base (respuesta de asignar_dispositivo_a_cliente).
+export function textoRegistro(mac, res) {
+  const partes = [`Dispositivo ${mac} registrado`];
+  if (res?.vehiculos_creados > 0) partes.push(plural(res.vehiculos_creados, 'vehículo creado', 'vehículos creados'));
+  if (res?.mediciones_vinculadas > 0) partes.push(plural(res.mediciones_vinculadas, 'medición vinculada', 'mediciones vinculadas'));
+  return partes.join(', ');
 }

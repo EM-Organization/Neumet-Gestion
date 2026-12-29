@@ -36,9 +36,10 @@ test('leyenda de Mediciones muestra las cinco categorías sin vocabulario viejo'
 test('Mediciones nombra la suma como «Buen estado o poco desgaste» y la rueda sin lecturas como «Sin datos»', () => {
   assert.match(html, /tire-counter-l">Buen estado o poco desgaste</);
   assert.doesNotMatch(html, /Buen estado \/ poco desgaste/);
-  const js = readFileSync(new URL('../../assets/js/views/mediciones.js', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../../assets/js/views/mediciones-camion.js', import.meta.url), 'utf8');
   assert.doesNotMatch(js, /\/ poco desgaste/);
-  assert.match(js, /neutral:\{cls:'',txt:ESTADOS\.sinDatos\.texto\}/);
+  assert.match(js, /SIN_DATOS=deEstado\('neutral',ESTADOS\.sinDatos\)/);
+  assert.match(html, /▲ Poco desgaste/); // cada estado con su símbolo (docs/14 §3)
 });
 
 test('zona del gráfico de Mediciones: 4,2 mm es mayor desgaste (naranja), 2,8 mm es desgaste límite (rojo)', () => {

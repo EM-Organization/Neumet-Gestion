@@ -32,20 +32,20 @@ const elegidas = () => filtrarSeguimiento(filas || [], { texto: $('seg-texto').v
 
 function tabla(lista) {
   return html`<table class="ciclo-tabla seg-tabla"><thead><tr><th scope="col">Vehículo y posición</th><th scope="col">Neumático</th><th scope="col">Tipo</th>
-    <th scope="col">Huella inicial / actual</th><th scope="col">Km vida actual</th><th scope="col">Km acumulados</th><th scope="col">Proyección</th></tr></thead>
+    <th scope="col" class="num">Huella inicial / actual</th><th scope="col" class="num">Km vida actual</th><th scope="col" class="num">Km acumulados</th><th scope="col">Proyección</th></tr></thead>
     <tbody>${joinHtml(lista.map(f => html`<tr>
-      <td data-label="Vehículo y posición"><div>${etiquetaCoche(f.vehiculo)}${f.patente ? ` (${f.patente})` : ''}<span class="seg-sub">${f.posicionTexto}</span></div></td>
+      <td data-label="Vehículo y posición"><div>${etiquetaCoche(f.vehiculo)}${f.patente ? html` <span class="dash-fleet-pat">${f.patente}</span>` : ''}<span class="seg-sub">${f.posicionTexto}</span></div></td>
       <td data-label="Neumático"><div>${[f.marca, f.modelo, f.medida].filter(Boolean).join(' ') || '—'}<span class="seg-sub">${f.numero_quema ? `Quema ${f.numero_quema}` : 'Sin número de quema'}</span></div></td>
       <td data-label="Tipo">${tipoTexto(f)}</td>
-      <td data-label="Huella inicial / actual">${fmtMm(f.inicial)} / ${fmtMm(f.actual)}</td>
-      <td data-label="Km vida actual">${km(f.kmVida)}</td>
-      <td data-label="Km acumulados">${acumulados(f)}</td>
+      <td class="num" data-label="Huella inicial / actual">${fmtMm(f.inicial)} / ${fmtMm(f.actual)}</td>
+      <td class="num" data-label="Km vida actual">${km(f.kmVida)}</td>
+      <td class="num" data-label="Km acumulados">${acumulados(f)}</td>
       <td data-label="Proyección"><div>${proyeccion(f)}</div></td></tr>`))}</tbody></table>`;
 }
 
 function textoResumen(r) {
-  const faltan = r.faltan.map(([m, n]) => `${m} en ${fmtNum(n)}`).join(' · ');
-  return `${plural(r.total, 'neumático montado', 'neumáticos montados')} · ${fmtNum(r.conProyeccion)} con proyección${faltan ? `. Falta: ${faltan}.` : ''}`;
+  const faltan = r.faltan.map(([m, n]) => `${m} en ${fmtNum(n)}`).join(', ');
+  return `${plural(r.total, 'neumático montado', 'neumáticos montados')}, ${fmtNum(r.conProyeccion)} con proyección${faltan ? `. Falta: ${faltan}.` : ''}`;
 }
 
 function pintar() {
@@ -98,7 +98,7 @@ async function imprimir() {
   pintar();
   const lista = elegidas();
   printDoc(html`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Neumáticos montados</title>
-<style>body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;color:#383424;font-size:13px;margin:24px}h1{font-size:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px;text-align:left;vertical-align:top}.seg-sub{display:block;color:#666}</style></head><body>
+<style>body{font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;color:#383424;font-size:13px;margin:24px}h1{font-size:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px;text-align:left;vertical-align:top}.seg-sub{display:block;color:#666}.num{text-align:right}</style></head><body>
 <h1>Neumáticos montados: km y proyección</h1><p>${textoResumen(resumenSeguimiento(lista))}</p>${tabla(lista)}</body></html>`);
 }
 

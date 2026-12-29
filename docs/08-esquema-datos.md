@@ -1397,7 +1397,7 @@ Es una propuesta que sale de lo que escriben las RPC: desmontar y cambiar con de
 ### AA.11 Interfaz de retirar, montar e historial (C2)
 
 - Retirar (`#ret-motivo`): la lista es el catálogo del tipo del destino: `baja` para el destino baja, `desmontaje` para almacenar y reparación. «Desgaste» viene marcado si está en la lista. «Otro» muestra el campo de texto (máx. 300). Con «otro» sin texto, `domain/montaje.js` responde «Escribir el motivo» antes de llamar a la RPC. Si la base lo recibe igual, `traducirErrorRetiro` lo traduce a ese mismo texto.
-- Odómetro al retirar y al montar: rótulo «(obligatorio)» con el flag `odometro_obligatorio` del cliente, «(opcional)» sin él. La ayuda da la lectura actual del vehículo como referencia: «Obligatorio. No puede ser menor al actual (N km).»
+- Odómetro al retirar y al montar: rótulo sin marca con el flag `odometro_obligatorio` del cliente, «(opcional)» sin él. La ayuda da la lectura actual del vehículo como referencia: «No puede ser menor al actual (N km).»
 - Montar (`neumatico_montar`): sin motivo. El evento `montaje` que genera cambiar lleva el motivo del retiro (AA.4).
 - Historial (detalle del vehículo y ciclo de vida): cada evento con motivo muestra «Motivo: …» con `etiquetaMotivo`: la etiqueta del catálogo, el texto con `otro`, o el código si no está en el catálogo cargado.
 - Sin catálogo o sin flag (`cargarMotivosCliente` devuelve null), el diálogo no se abre y avisa con toast: «No se pudieron cargar los motivos. Reintentar» en retirar, «No se pudo abrir el formulario. Reintentar» en montar. No se adivina el flag.
@@ -1776,7 +1776,7 @@ Dos funciones de solo lectura, `SECURITY INVOKER` (la RLS decide el alcance), co
 Prueba: `tests/sql/t_126_quema_editable.sql`.
 
 
-## AN.1 Profundidad inicial al montar o cambiar (`20261223000000`; pendiente de aplicar)
+## AN.1 Profundidad inicial al montar o cambiar (`20261223000000`; aplicada el 2026-12-23)
 `neumatico_montar` y `neumatico_cambiar` admiten en `p_nuevo` la clave opcional `profundidad_inicial_mm` (número, 0,1 a 30, un decimal; validada con `stock_compra_validar`; fuera de rango o texto, 22023). Se guarda en el neumático ingresado a mano; uno del stock conserva la suya. Firmas y permisos no cambian y el panel anterior sigue funcionando.
 - **Orden:** migración aplicada y verificada, después el front (`neumatico_montar` rechaza claves desconocidas).
 - **Pruebas:** `tests/sql/t_127_mm_iniciales_al_montar.sql`, `tests/e2e/specs/montar-neumaticos.mjs` y `taller.mjs`.

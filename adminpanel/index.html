@@ -10,11 +10,9 @@
 <meta name="theme-color" content="#383424">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
-<!-- PROVISORIO: reemplazar por tipografía de marca (ver docs/06 §4) -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/tokens.css"/>
 <link rel="stylesheet" href="../assets/css/styles.css"/>
-<link rel="stylesheet" href="../assets/css/primitives.css"/>
 </head>
 <body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -38,11 +36,10 @@
       <img class="login-logo" src="../assets/brand/logo/logo-horizontal-claro.svg" alt="NEUMET" width="220" height="24"/>
     </div>
     <div class="login-title">Acceso</div>
-    <div class="login-sub">Iniciar sesión para continuar</div>
     <div class="login-error" id="login-error"></div>
     <form class="login-form" id="login-form">
       <div class="field"><label for="login-email">Correo electrónico</label><input type="email" id="login-email" placeholder="correo@empresa.com" required autocomplete="email"/></div>
-      <div class="field"><label for="login-password">Contraseña</label><input type="password" id="login-password" placeholder="••••••••" required autocomplete="current-password"/>
+      <div class="field"><label for="login-password">Contraseña</label><input type="password" id="login-password" required autocomplete="current-password"/>
         <button type="button" class="login-ver" id="login-ver" aria-pressed="false" aria-controls="login-password">Mostrar contraseña</button></div>
       <button type="submit" class="login-btn" id="login-btn">Iniciar sesión</button>
     </form>
@@ -67,7 +64,6 @@
     <div class="brand">
       <div>
         <img class="brand-logo" src="../assets/brand/logo/logo-horizontal-oscuro.svg" alt="NEUMET" width="160" height="17"/>
-        <div class="brand-sub">Gestión de flota</div>
       </div>
     </div>
     <nav class="sidebar-nav" aria-label="Principal">
@@ -155,6 +151,10 @@
         </button>
         <h1 class="breadcrumb"><button type="button" class="breadcrumb-parent" id="breadcrumb-parent" data-action="irA" hidden></button><span class="breadcrumb-sep" id="breadcrumb-sep" aria-hidden="true" hidden> › </span><span id="breadcrumb-current">Inicio</span></h1>
       </div>
+      <!-- Antes del buscador: así el buscador queda siempre en el borde derecho, con o sin selector. -->
+      <label class="sec-selector" id="sec-selector" style="display:none"><span>Sucursal</span>
+        <select id="sec-select" class="flota-select" data-change="seccionalCambiar" aria-label="Sucursal"></select>
+      </label>
       <form class="busq busq-barra" id="busq-global" role="search" data-buscador autocomplete="off">
         <label class="sr-only" for="busq-global-input">Buscar vehículo por matrícula, número de coche o número de quema</label>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -162,9 +162,6 @@
         <kbd class="busq-atajo" aria-hidden="true">/</kbd>
         <ul class="busq-resultados" id="busq-global-res" hidden></ul>
       </form>
-      <label class="sec-selector" id="sec-selector" style="display:none"><span>Sucursal</span>
-        <select id="sec-select" class="flota-select" data-change="seccionalCambiar" aria-label="Sucursal"></select>
-      </label>
       <div class="status-pill disconnected" id="status-pill" role="status" hidden>
         <div class="status-dot"></div>
         <span id="status-text">Sin conexión</span>
@@ -190,27 +187,27 @@
       <!-- CLIENTES -->
       <div class="view" id="view-clientes">
         <div class="page-header">
-          <div>
-            <div class="page-title">Clientes</div>
+          <h2 class="page-title">Clientes</h2>
+          <div class="page-actions">
+            <button type="button" class="btn" data-action="loadClients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
+            <button type="button" class="btn primary" data-action="openClienteModal" data-args='["create"]'>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Nuevo cliente
+            </button>
           </div>
-          <button class="btn primary" data-action="openClienteModal" data-args='["create"]'>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-            Nuevo cliente
-          </button>
         </div>
         <div class="stats">
           <div class="stat-card"><div class="stat-label">Clientes</div><div class="stat-value" id="stat-clients">—</div></div>
           <div class="stat-card"><div class="stat-label">Vehículos</div><div class="stat-value" id="stat-vehs">—</div></div>
-          <div class="stat-card"><div class="stat-label">Dispositivos</div><div class="stat-value" id="stat-disps">—</div></div>
-          <div class="stat-card"><div class="stat-label">Sin dispositivo</div><div class="stat-value" id="stat-nodev">—</div></div>
+          <div class="stat-card"><div class="stat-label">Dispositivos activos</div><div class="stat-value" id="stat-disps">—</div></div>
+          <div class="stat-card"><div class="stat-label">Clientes sin dispositivo</div><div class="stat-value" id="stat-nodev">—</div></div>
         </div>
         <div class="toolbar">
           <div class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input id="search-clientes" type="text" placeholder="Buscar cliente…" aria-label="Buscar cliente"/>
+            <input id="search-clientes" type="text" placeholder="Buscar cliente" aria-label="Buscar cliente"/>
           </div>
-          <label class="chk-inline"><input type="checkbox" id="chk-clientes-deleted"/> Mostrar eliminados</label>
-          <button class="btn" data-action="loadClients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
+          <label class="sec-check"><input type="checkbox" id="chk-clientes-deleted"/> Mostrar eliminados</label>
         </div>
         <div class="table-wrap">
           <table>
@@ -219,7 +216,7 @@
               <th scope="col">Nombre</th>
               <th scope="col">Dispositivos</th>
               <th scope="col">Estado</th>
-              <th scope="col" class="col-acc"></th>
+              <th scope="col" style="width:90px"><span class="sr-only">Acciones</span></th>
             </tr></thead>
             <tbody id="tbody-clientes">
               <tr><td colspan="5"><div class="loading-state"><div class="spinner"></div>Cargando clientes…</div></td></tr>
@@ -231,9 +228,7 @@
       <!-- BALANCE -->
       <div class="view" id="view-balance">
         <div class="page-header">
-          <div>
-            <div class="page-title">Balance</div>
-          </div>
+          <h2 class="page-title">Balance</h2>
           <button class="btn primary" data-action="openGastoModal" data-args='["create"]'>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
             Nuevo gasto
@@ -242,17 +237,17 @@
 
         <!-- KPIs -->
         <div class="balance-grid">
-          <div class="balance-kpi neutral">
+          <div class="balance-kpi">
             <div class="kpi-label">Ingresos mensuales</div>
-            <div class="kpi-value gold" id="kpi-ingresos">—</div>
-            <div class="kpi-sub" id="kpi-ingresos-sub">— clientes activos</div>
+            <div class="kpi-value" id="kpi-ingresos">—</div>
+            <div class="kpi-sub" id="kpi-ingresos-sub">— clientes con precio</div>
           </div>
           <div class="balance-kpi">
             <div class="kpi-label">Gastos mensuales</div>
             <div class="kpi-value" id="kpi-gastos">—</div>
-            <div class="kpi-sub" id="kpi-gastos-sub">— ítems recurrentes</div>
+            <div class="kpi-sub" id="kpi-gastos-sub">— recurrentes activos</div>
           </div>
-          <div class="balance-kpi" id="kpi-resultado-card">
+          <div class="balance-kpi">
             <div class="kpi-label">Resultado neto</div>
             <div class="kpi-value" id="kpi-resultado">—</div>
             <div class="kpi-sub" id="kpi-resultado-sub">por mes</div>
@@ -268,38 +263,30 @@
         <div class="balance-cols">
           <div class="balance-card">
             <div class="balance-card-header">
-              <div>
-                <div class="balance-card-title">Ingresos por cliente</div>
-                <div class="balance-note">Precio mensual por cliente</div>
-              </div>
-              <div class="balance-card-total ingreso" id="total-ingresos-lbl">$0</div>
+              <h3 class="balance-card-title">Ingresos por cliente</h3>
             </div>
             <table class="balance-table">
               <thead><tr>
                 <th scope="col">Cliente</th>
-                <th scope="col" class="num">$/mes</th>
-                <th scope="col" class="col-acc"></th>
+                <th scope="col" class="num">$ por mes</th>
               </tr></thead>
               <tbody id="tbody-ingresos">
-                <tr><td colspan="3"><div class="loading-state"><div class="spinner"></div></div></td></tr>
+                <tr><td colspan="2"><div class="loading-state"><div class="spinner"></div></div></td></tr>
               </tbody>
             </table>
           </div>
 
           <div class="balance-card">
             <div class="balance-card-header">
-              <div>
-                <div class="balance-card-title">Gastos de la empresa</div>
-                <div class="balance-note">Solo recurrentes activos</div>
-              </div>
-              <div class="balance-card-total gasto" id="total-gastos-lbl">$0</div>
+              <h3 class="balance-card-title">Gastos de la empresa</h3>
+              <div class="kpi-sub">El total suma solo los recurrentes y activos</div>
             </div>
             <table class="balance-table">
               <thead><tr>
                 <th scope="col">Concepto</th>
                 <th scope="col">Categoría</th>
-                <th scope="col" class="num">$/mes</th>
-                <th scope="col" class="col-id"></th>
+                <th scope="col" class="num">$ por mes</th>
+                <th scope="col" style="width:60px"><span class="sr-only">Acciones</span></th>
               </tr></thead>
               <tbody id="tbody-gastos">
                 <tr><td colspan="4"><div class="loading-state"><div class="spinner"></div></div></td></tr>
@@ -309,30 +296,19 @@
         </div>
 
         <!-- Gráfico mensual -->
-        <div id="balance-chart-card">
-          <div class="balance-chart-head">
+        <div id="balance-chart-card" class="balance-card balance-evolucion">
+          <div class="balance-evolucion-cab">
             <div>
-              <div class="balance-chart-title">Evolución mensual</div>
-              <div class="balance-chart-sub">Ingresos, gastos y resultado neto de los últimos 12 meses</div>
+              <h3 class="balance-card-title">Evolución mensual</h3>
+              <div class="kpi-sub">Últimos 12 meses</div>
             </div>
-            <div class="balance-chart-legend">
-              <div class="balance-chart-key">
-                <svg width="24" height="3" aria-hidden="true"><line x1="0" y1="1.5" x2="24" y2="1.5" stroke="var(--accent-dark)" stroke-width="2.5" stroke-linecap="round"/></svg>
-                Ingresos
-              </div>
-              <div class="balance-chart-key">
-                <svg width="24" height="3" aria-hidden="true"><line x1="0" y1="1.5" x2="24" y2="1.5" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round"/></svg>
-                Resultado
-              </div>
-              <div class="balance-chart-key">
-                <svg width="24" height="3" aria-hidden="true"><line x1="0" y1="1.5" x2="24" y2="1.5" stroke="var(--danger)" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/></svg>
-                Gastos
-              </div>
-            </div>
+            <ul class="asis-leyenda">
+              <li><svg width="24" height="3" aria-hidden="true"><line x1="0" y1="1.5" x2="24" y2="1.5" style="stroke:var(--accent-dark)" stroke-width="2.5"/></svg>Ingresos</li>
+              <li><svg width="24" height="3" aria-hidden="true"><line x1="0" y1="1.5" x2="24" y2="1.5" style="stroke:var(--success)" stroke-width="2.5"/></svg>Resultado</li>
+              <li><svg width="24" height="3" aria-hidden="true"><line x1="0" y1="1.5" x2="24" y2="1.5" style="stroke:var(--danger)" stroke-width="2" stroke-dasharray="5 3"/></svg>Gastos</li>
+            </ul>
           </div>
-          <div class="balance-chart-plot">
-            <svg id="balance-chart-svg" width="100%" height="280"></svg>
-          </div>
+          <svg id="balance-chart-svg" width="100%" height="280" style="display:block" role="img" aria-label="Ingresos, gastos y resultado de los últimos 12 meses"></svg>
         </div>
       </div>
 
@@ -346,11 +322,11 @@
               <div class="page-title">Vehículos</div>
             </div>
             <div class="page-actions">
-              <button type="button" class="btn" id="btn-odometros" data-cliente-only style="display:none" data-action="odometrosAbrir">Cargar odómetros</button>
-              <button type="button" class="btn primary" id="btn-veh-agregar" data-empresa-only style="display:none" data-action="vehiculoAgregarAbrir">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                Agregar vehículo
-              </button>
+            <button type="button" class="btn" id="btn-odometros" data-cliente-only style="display:none" data-action="odometrosAbrir">Cargar odómetros</button>
+            <button type="button" class="btn primary" id="btn-veh-agregar" data-empresa-only style="display:none" data-action="vehiculoAgregarAbrir">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Agregar vehículo
+            </button>
             </div>
           </div>
           <div class="toolbar">
@@ -369,7 +345,7 @@
               <option value="">Por urgencia</option>
               <option value="numero">Por número de coche</option>
             </select>
-            <select id="filter-cliente-veh" class="select-filter" aria-label="Filtrar por cliente">
+            <select id="filter-cliente-veh" class="flota-select" aria-label="Filtrar por cliente">
               <option value="">Todos los clientes</option>
             </select>
             <button class="btn" data-action="loadVehiculos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
@@ -381,13 +357,13 @@
           <div class="table-wrap" data-admin-only>
             <table>
               <thead><tr>
-                <th scope="col" style="width:60px">ID</th>
                 <th scope="col">Coche</th>
                 <th scope="col">Matrícula</th>
                 <th scope="col">Cliente</th>
                 <th scope="col">Ruedas</th>
                 <th scope="col">Estado</th>
-                <th scope="col" style="width:110px"></th>
+                <th scope="col">ID</th>
+                <th scope="col"><span class="sr-only">Acciones</span></th>
               </tr></thead>
               <tbody id="tbody-vehiculos">
                 <tr><td colspan="7"><div class="loading-state"><div class="spinner"></div>Cargando vehículos…</div></td></tr>
@@ -465,7 +441,7 @@
           <div class="toolbar">
             <div class="search">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-              <input id="search-stock" type="text" placeholder="Quema, código, marca o modelo" aria-label="Buscar por quema, código, marca o modelo" autocomplete="off"/>
+              <input id="search-stock" type="text" placeholder="Quema, marca o modelo" aria-label="Buscar por quema, código, marca o modelo" autocomplete="off"/>
             </div>
             <select id="filter-cliente-stock" class="select-filter" aria-label="Filtrar por cliente">
               <option value="">Todos los clientes</option>
@@ -481,9 +457,14 @@
               <option value="marca">Por marca</option>
               <option value="km">Más km primero</option>
             </select>
-            <button class="btn" data-action="loadStock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
           </div>
-          <p class="stk-resumen" id="stk-resumen" aria-live="polite"></p>
+          <div class="stk-barra">
+            <p class="stk-resumen" id="stk-resumen" aria-live="polite"></p>
+            <button class="btn" data-action="loadStock">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Actualizar
+            </button>
+          </div>
           <div id="stk-lista"></div>
           <button type="button" class="btn ghost ver-mas" id="stk-mas" data-action="stockMas" hidden></button>
 
@@ -493,18 +474,16 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead class="th-natural"><tr>
+                <thead><tr>
                   <th scope="col">Marca</th>
                   <th scope="col">Modelo</th>
                   <th scope="col" id="th-stock-cliente">Cliente</th>
-                  <th scope="col">Precio por unidad</th>
-                  <th scope="col">Fecha de compra</th>
-                  <th scope="col">Asignados</th>
+                  <th scope="col" class="num">Precio por unidad</th>
+                  <th scope="col" class="num">Fecha de compra</th>
+                  <th scope="col" class="num">Asignados</th>
                   <th scope="col">Notas</th>
                 </tr></thead>
-                <tbody id="tbody-stock">
-                  <tr><td colspan="7"><div class="loading-state"><div class="spinner"></div>Cargando…</div></td></tr>
-                </tbody>
+                <tbody id="tbody-stock"></tbody>
               </table>
             </div>
           </div>
@@ -587,19 +566,12 @@
             </button>
           </div>
         </div>
-        <div class="salud-chips" id="disp-chips"></div>
+        <div class="salud-chips" id="disp-chips" role="group" aria-label="Filtrar por estado"></div>
         <div class="toolbar">
           <div class="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-            <input id="search-dispositivos" type="text" placeholder="Buscar MAC o nombre…" aria-label="Buscar MAC o nombre"/>
+            <input id="search-dispositivos" type="text" placeholder="Nombre o MAC" aria-label="Buscar nombre o MAC"/>
           </div>
-          <select id="disp-estado" class="select-filter" aria-label="Estado" data-change="dispEstadoChange">
-            <option value="">Todos los estados</option>
-            <option value="caido">Caído</option>
-            <option value="sin_actividad">Sin actividad</option>
-            <option value="nunca">Nunca midió</option>
-            <option value="activo">Activo</option>
-          </select>
           <select id="filter-cliente-disp" class="select-filter" aria-label="Filtrar por cliente" data-change="dispClienteChange">
             <option value="">Todos los clientes</option>
           </select>
@@ -608,29 +580,27 @@
         <div class="table-wrap">
           <table>
             <thead><tr>
+              <th scope="col">Dispositivo</th>
               <th scope="col">Estado</th>
-              <th scope="col">MAC</th>
-              <th scope="col">Nombre</th>
               <th scope="col" data-admin-only>Cliente</th>
               <th scope="col">Última actividad</th>
-              <th scope="col">Sin actividad</th>
-              <th scope="col">Mediciones</th>
+              <th scope="col" class="num">Mediciones</th>
               <th scope="col" data-admin-only><span class="sr-only">Acciones</span></th>
             </tr></thead>
             <tbody id="tbody-dispositivos">
-              <tr><td colspan="8"><div class="loading-state"><div class="spinner"></div>Cargando…</div></td></tr>
+              <tr><td colspan="6"><div class="loading-state"><div class="spinner"></div>Cargando…</div></td></tr>
             </tbody>
           </table>
         </div>
 
         <div id="unreg-section" class="unreg-section" style="display:none">
-          <h3 class="seccion-titulo">Sin cliente asignado <span class="badge orange" id="unreg-count">0</span></h3>
+          <h3 class="seccion-titulo"><span>Sin cliente asignado (<span id="unreg-count">0</span>)</span></h3>
           <div class="table-wrap">
             <table>
               <thead><tr>
                 <th scope="col">MAC</th>
                 <th scope="col">Última medición</th>
-                <th scope="col">Mediciones</th>
+                <th scope="col" class="num">Mediciones</th>
                 <th scope="col"><span class="sr-only">Acciones</span></th>
               </tr></thead>
               <tbody id="tbody-unreg"></tbody>
@@ -653,16 +623,13 @@
         <div class="med-layout">
           <div class="med-top">
             <div class="med-card med-top-left" id="med-panel-vehiculo">
-              <div class="med-card-header">
-                <div><div class="med-card-title">Selección</div></div>
-              </div>
               <div class="med-select-block">
                 <div class="med-search">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
                   <input id="med-cliente-search" aria-label="Buscar cliente" type="text" placeholder="Buscar cliente…"/>
                 </div>
-                <select id="med-cliente-select" aria-label="Cliente"><option value="">— Seleccionar cliente —</option></select>
-                <select id="med-vehiculo-select" aria-label="Vehículo" disabled><option value="">— Seleccionar vehículo —</option></select>
+                <select id="med-cliente-select" aria-label="Cliente"><option value="">Elegir cliente</option></select>
+                <select id="med-vehiculo-select" aria-label="Vehículo" disabled><option value="">Elegir vehículo</option></select>
               </div>
             </div>
 
@@ -673,7 +640,7 @@
               <div style="padding:10px 14px 6px">
                 <div class="med-search">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-                  <input id="med-device-search" aria-label="Buscar dispositivo" type="text" placeholder="Buscar MAC o nombre…"/>
+                  <input id="med-device-search" aria-label="Buscar dispositivo" type="text" placeholder="Nombre, MAC o cliente"/>
                 </div>
               </div>
               <div class="device-list" id="med-device-list">
@@ -683,27 +650,27 @@
 
             <div class="med-card med-top-right" id="med-counters-card" style="display:none">
               <div class="tire-counters" style="border-top:none">
-                <div class="tire-counter"><div class="tire-counter-n med-count-ok" id="med-ok">0</div><div class="tire-counter-l">Buen estado o poco desgaste</div></div>
-                <div class="tire-counter"><div class="tire-counter-n med-count-warn" id="med-warn">0</div><div class="tire-counter-l">Mayor desgaste</div></div>
-                <div class="tire-counter"><div class="tire-counter-n med-count-crit" id="med-crit">0</div><div class="tire-counter-l">Desgaste límite</div></div>
+                <div class="tire-counter"><div class="tire-counter-n" id="med-ok">0</div><div class="tire-counter-l">Buen estado o poco desgaste</div></div>
+                <div class="tire-counter"><div class="tire-counter-n" id="med-warn">0</div><div class="tire-counter-l">Mayor desgaste</div></div>
+                <div class="tire-counter"><div class="tire-counter-n" id="med-crit">0</div><div class="tire-counter-l">Desgaste límite</div></div>
               </div>
-              <div class="tire-legend">
-                <div class="tire-leg-item"><div class="tire-leg-dot ok"></div>Buen estado</div>
-                <div class="tire-leg-item"><div class="tire-leg-dot poco"></div>Poco desgaste</div>
-                <div class="tire-leg-item"><div class="tire-leg-dot mayor"></div>Mayor desgaste</div>
-                <div class="tire-leg-item"><div class="tire-leg-dot limite"></div>Desgaste límite</div>
-                <div class="tire-leg-item"><div class="tire-leg-dot sin"></div>Sin datos</div>
-                <div class="med-legend-note">El estado usa la huella mínima. El promedio es informativo.</div>
+              <div class="tire-legend" style="border-top:1px solid var(--border)">
+                <div class="tire-leg-item"><strong>✓ Buen estado</strong> 8 mm o más</div>
+                <div class="tire-leg-item"><strong>▲ Poco desgaste</strong> de 5 a 8 mm</div>
+                <div class="tire-leg-item"><strong>◆ Mayor desgaste</strong> de 3 a 5 mm</div>
+                <div class="tire-leg-item"><strong>× Desgaste límite</strong> menos de 3 mm</div>
+                <div class="tire-leg-item"><strong>Sin datos</strong> borde punteado</div>
+                <div class="tire-leg-item">El estado se decide por la huella mínima de las tres.</div>
               </div>
-              <div class="med-actions">
-                <button id="med-export-btn" data-action="exportMedicionesCSV" class="btn">CSV</button>
-                <button id="med-report-btn" data-action="generarReportePDF" class="btn">Reporte imprimible</button>
+              <div class="med-acciones">
+                <button id="med-export-btn" data-action="exportMedicionesCSV" class="btn">Exportar CSV</button>
+                <button id="med-report-btn" data-action="generarReportePDF" class="btn">Imprimir reporte</button>
               </div>
             </div>
 
             <div class="med-card med-top-right" id="med-sessions-card" style="display:none;flex-direction:column">
               <div class="med-card-header">
-                <div><div class="med-card-title">Sesiones de medición</div><div class="med-card-sub" id="med-sessions-sub">Elegir una sesión para ver el estado del vehículo</div></div>
+                <div><div class="med-card-title">Sesiones de medición</div><div class="med-card-sub" id="med-sessions-sub">Elegir un dispositivo</div></div>
               </div>
               <div class="session-list" id="med-sessions-list">
                 <div class="med-empty" style="padding:32px">
@@ -722,7 +689,6 @@
           <div class="med-bottom">
             <div class="med-card" id="med-detail-card">
               <div class="med-empty" id="med-empty">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8l4 4-4 4"/></svg>
                 <div style="font-weight:400;color:var(--text-secondary);margin-bottom:4px" id="med-empty-title">Elegir un vehículo</div>
                 <div style="font-size:var(--t-texto)" id="med-empty-sub">Después, elegir un neumático para ver sus mediciones</div>
               </div>
@@ -742,15 +708,15 @@
                   <span class="tire-status" id="med-tire-status">—</span>
                 </div>
                 <div class="mm-grid">
-                  <div class="mm-box"><div class="mm-val" id="med-mm1">—</div><div class="mm-lbl">Interno</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar1" style="width:0%"></div></div></div>
+                  <div class="mm-box"><div class="mm-val" id="med-mm1">—</div><div class="mm-lbl">Interna</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar1" style="width:0%"></div></div></div>
                   <div class="mm-box"><div class="mm-val" id="med-mm2">—</div><div class="mm-lbl">Centro</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar2" style="width:0%"></div></div></div>
-                  <div class="mm-box"><div class="mm-val" id="med-mm3">—</div><div class="mm-lbl">Externo</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar3" style="width:0%"></div></div></div>
+                  <div class="mm-box"><div class="mm-val" id="med-mm3">—</div><div class="mm-lbl">Externa</div><div class="mm-bar-wrap"><div class="mm-bar-inner" id="med-bar3" style="width:0%"></div></div></div>
                 </div>
                 <div style="display:flex;gap:0;flex-wrap:wrap">
                   <div class="hist-table-wrap" style="flex:1;min-width:280px">
                     <div class="hist-section-lbl">Historial de mediciones</div>
                     <table class="hist-table">
-                      <thead><tr><th scope="col">Fecha</th><th scope="col">Interno</th><th scope="col">Centro</th><th scope="col">Externo</th><th scope="col">Prom.</th></tr></thead>
+                      <thead><tr><th scope="col">Fecha</th><th scope="col" class="num">Interna</th><th scope="col" class="num">Centro</th><th scope="col" class="num">Externa</th><th scope="col" class="num">Mínima</th></tr></thead>
                       <tbody id="med-hist-body"></tbody>
                     </table>
                   </div>
@@ -759,9 +725,9 @@
                     <svg id="med-chart-svg" width="100%" height="130"></svg>
                   </div>
                 </div>
-                <!-- ANÁLISIS PREDICTIVO -->
+                <!-- PROYECCIÓN -->
                 <div class="analysis-block" id="med-analysis-block" style="display:none">
-                  <div class="analysis-title">Próximos cambios</div>
+                  <div class="analysis-title">Proyección</div>
                   <div class="analysis-cards" id="med-analysis-cards"></div>
                 </div>
               </div>
@@ -835,9 +801,8 @@
         </div>
         <div role="tabpanel" id="panel-trabajos" aria-labelledby="trab-a-trabajos">
           <div class="page-header">
-            <div><div class="page-title">Trabajos de la semana</div><div class="ficha-sub" id="trab-semana"></div></div>
+            <div><div class="page-title">Trabajos de la semana</div><div class="flota-meta" id="trab-semana"></div><div class="flota-meta" id="trab-total" role="status"></div></div>
           </div>
-          <div class="flota-meta" id="trab-total" role="status"></div>
           <div id="trab-lista"></div>
         </div>
       </div>
@@ -851,10 +816,9 @@
         </div>
         <div role="tabpanel" id="panel-inspecciones" aria-labelledby="trab-b-inspecciones">
           <div class="page-header">
-            <div><div class="page-title">Inspecciones</div></div>
+            <div><div class="page-title">Inspecciones</div><div class="flota-meta" id="insp-total" role="status"></div></div>
             <label class="trab-fecha">Fecha <input type="date" lang="es-UY" id="insp-fecha"/></label>
           </div>
-          <div class="flota-meta" id="insp-total" role="status"></div>
           <div id="insp-lista"></div>
         </div>
       </div>
@@ -868,13 +832,12 @@
         </div>
         <div role="tabpanel" id="panel-inspeccionados" aria-labelledby="trab-c-mes">
           <div class="page-header">
-            <div><div class="page-title">Coches inspeccionados</div></div>
-            <label class="trab-fecha">Mes <input type="month" id="mes-mes" lang="es-UY"/></label>
+            <div><div class="page-title">Vehículos inspeccionados</div><div class="flota-meta" id="mes-total" role="status"></div></div>
+            <label class="trab-fecha">Mes <input type="month" lang="es-UY" id="mes-mes"/></label>
           </div>
-          <div class="flota-meta" id="mes-total" role="status"></div>
           <div class="table-wrap">
             <table class="trab-tabla">
-              <thead><tr><th scope="col">Coche</th><th scope="col">Sucursal</th><th scope="col">Última inspección</th><th scope="col">Inspecciones</th><th scope="col">Huella mínima</th></tr></thead>
+              <thead><tr><th scope="col">Vehículo</th><th scope="col">Sucursal</th><th scope="col">Última inspección</th><th scope="col" class="num">Inspecciones</th><th scope="col" class="num">Huella mínima</th></tr></thead>
               <tbody id="mes-tbody"></tbody>
             </table>
           </div>
@@ -892,10 +855,6 @@
             <button class="btn" data-action="loadAlertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
           </div>
         </div>
-        <div class="alert-hints">
-          <div class="ficha-sub" id="alert-umbral-aviso" hidden>Los umbrales de las alertas se ajustan en Empresa &gt; Umbrales.</div>
-          <div class="ficha-sub" id="alert-ayuda">Desgaste límite: huella bajo el umbral de retiro.</div>
-        </div>
         <div class="alert-chips" id="alert-chips"></div>
         <div class="toolbar">
           <select id="alert-cliente" class="flota-select" data-admin-only aria-label="Cliente"><option value="">Todos los clientes</option></select>
@@ -906,20 +865,20 @@
         <div class="rep-progress" id="alert-msg" role="status" aria-live="polite"></div>
         <div class="table-wrap">
           <table class="alert-tabla">
-            <thead><tr><th scope="col">Vehículo y posición</th><th scope="col">Problema</th><th scope="col">Abierta hace</th><th scope="col">Reconocer</th><th scope="col">Más</th></tr></thead>
+            <thead><tr><th scope="col">Vehículo y posición</th><th scope="col">Problema</th><th scope="col">Abierta</th><th scope="col"><span class="sr-only">Acciones</span></th></tr></thead>
             <tbody id="alert-tbody"></tbody>
           </table>
         </div>
         <button type="button" class="btn ghost ver-mas" id="alert-mas" data-action="alertasMas" hidden></button>
+        <div class="ficha-sub" id="alert-umbral-aviso" hidden>Los umbrales de las alertas se ajustan en Empresa &gt; Umbrales.</div>
+        <div class="ficha-sub" id="alert-ayuda">Una alerta de desgaste límite se cierra sola cuando la huella mínima vuelve a superar el umbral de retiro con margen.</div>
       </div>
 
       <!-- FICHA DE CLIENTE -->
       <div class="view" id="view-ficha">
         <button type="button" class="btn ghost vd-volver" id="ficha-volver" data-action="volverAClientes">&larr; Volver a Clientes</button>
         <div class="page-header">
-          <div>
-            <div class="page-title" id="ficha-nombre">Cliente</div>
-          </div>
+          <h2 class="page-title" id="ficha-nombre">Cliente</h2>
           <div class="ficha-actions">
             <button type="button" class="btn" data-action="loadFicha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Actualizar</button>
           </div>
@@ -931,19 +890,19 @@
         </div>
         <div class="ficha-card">
           <div class="ficha-card-title">Umbrales de desgaste</div>
-          <div class="ficha-sub">Solo lectura. Edición en Empresa › Umbrales.</div>
+          <div class="ficha-sub">Solo lectura: los edita el administrador de la empresa en Empresa &gt; Umbrales.</div>
           <div class="ficha-umbrales" id="ficha-umbrales-campos"></div>
         </div>
         <div class="ficha-card" id="ficha-seccionales" data-admin-only>
           <div class="ficha-card-title">Sucursales y usuarios</div>
-          <div class="ficha-sub">Solo lectura. Aquí se asigna un dispositivo a una sucursal.</div>
+          <div class="ficha-sub">Los administra la empresa. Aquí solo se asigna un dispositivo a una sucursal.</div>
           <div class="login-error" id="sec-error" role="alert"></div>
           <div id="sec-lista"></div>
           <div class="sec-sub">Vehículos</div>
           <div id="sec-vehiculos"></div>
           <div class="sec-sub">Dispositivos</div>
           <div id="sec-dispositivos"></div>
-          <div class="sec-sub">Usuarios del cliente</div>
+          <div class="sec-sub">Usuarios</div>
           <div id="sec-usuarios"></div>
         </div>
         <div class="ficha-card" id="ficha-api-card" data-admin-only>
@@ -970,18 +929,16 @@
       <!-- REPORTES -->
       <div class="view" id="view-reportes">
         <div class="page-header">
-          <div>
-            <div class="page-title">Reportes</div>
-          </div>
+          <h2 class="page-title">Reportes</h2>
         </div>
         <div class="rep-asistente" id="rep-asistente">
           <div class="asis-cabecera">
             <label class="asis-etiqueta" for="asis-pregunta">Preguntar sobre la flota</label>
-            <label class="rep-field asis-cliente" data-admin-only>Cliente
-              <select id="rep-cliente" data-change="repClienteChange"></select>
-            </label>
             <button type="button" class="btn" id="asis-memoria">Memoria del asistente</button>
           </div>
+          <label class="rep-field asis-cliente" data-admin-only>Cliente
+            <select id="rep-cliente" data-change="repClienteChange"></select>
+          </label>
           <form id="asis-form" class="asis-form">
             <div class="asis-entrada">
               <textarea id="asis-pregunta" rows="2" maxlength="500" placeholder="Por ejemplo: costo por km por marca"></textarea>
@@ -1013,14 +970,11 @@
         <h3 class="rep-export-titulo">Exportar datos</h3>
         <div class="rep-card">
           <div class="rep-cpk-titulo">Mediciones</div>
-          <div class="rep-filters rep-med-filters">
-            <div class="rep-field rep-field-vehiculo">
-              <label for="rep-vehiculo">Vehículo</label>
-              <div class="rep-vehiculo-controles">
-                <input type="search" id="rep-vehiculo-buscar" placeholder="Buscar matrícula o coche" aria-label="Buscar vehículo" autocomplete="off"/>
-                <select id="rep-vehiculo" data-change="repVehiculoChange" aria-label="Vehículo"></select>
-              </div>
-            </div>
+          <div class="rep-filters">
+            <label class="rep-field">Vehículo
+              <input type="search" id="rep-vehiculo-buscar" placeholder="Matrícula o coche" aria-label="Buscar vehículo" autocomplete="off"/>
+              <select id="rep-vehiculo" data-change="repVehiculoChange" aria-label="Vehículo"></select>
+            </label>
             <label class="rep-field">Desde
               <input type="date" lang="es-UY" id="rep-desde"/>
             </label>
@@ -1029,7 +983,7 @@
             </label>
             <div class="rep-actions">
               <button class="btn" id="rep-csv-btn" data-action="repExportCsv">Exportar CSV</button>
-              <button class="btn" id="rep-print-btn" data-action="repPrint">Reporte imprimible</button>
+              <button class="btn" id="rep-print-btn" data-action="repPrint">Imprimir reporte</button>
               <button class="btn ghost" id="rep-ver-vehiculo" data-action="repVerVehiculo" hidden>Ver vehículo</button>
             </div>
           </div>
@@ -1049,9 +1003,9 @@
               <select id="seg-tipo"><option value="">Todos</option><option value="recap">Recauchutados</option><option value="sinRecap">No recauchutados</option></select>
             </label>
             <div class="rep-actions">
-              <button type="button" class="btn primary" data-action="segVer">Ver informe</button>
+              <button type="button" class="btn" data-action="segVer">Ver neumáticos</button>
               <button type="button" class="btn" data-action="segCsv">Exportar CSV</button>
-              <button type="button" class="btn" data-action="segImprimir">Reporte imprimible</button>
+              <button type="button" class="btn" data-action="segImprimir">Imprimir reporte</button>
             </div>
           </div>
           <div class="rep-progress" id="seg-resumen" role="status" aria-live="polite"></div>
@@ -1093,7 +1047,7 @@
   <div class="modal modal-wide">
     <div class="modal-header">
       <div class="modal-title" id="asis-mem-titulo">Memoria del asistente</div>
-      <div class="modal-sub">Preferencias, vocabulario y criterios que el asistente recuerda. Es común a toda la empresa.</div>
+      <div class="modal-sub">Preferencias, vocabulario y criterios, comunes a toda la empresa.</div>
     </div>
     <div class="modal-body">
       <div id="asis-mem-aviso" class="asis-estado" role="status" aria-live="polite"></div>
@@ -1101,7 +1055,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" id="asis-mem-vaciar">Vaciar memoria</button>
-      <button class="btn primary" data-action="cerrarMemoria">Cerrar</button>
+      <button class="btn" data-action="cerrarMemoria">Cerrar</button>
     </div>
   </div>
 </div>
@@ -1111,17 +1065,17 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="cli-modal-title">Nuevo cliente</div>
-      <div class="modal-sub" id="cli-modal-sub">Datos del cliente y credenciales de acceso</div>
     </div>
     <div class="modal-body">
       <div class="field" id="field-name"><label for="f-name">Nombre de la empresa</label><input type="text" id="f-name" placeholder="Transportes S.A."/></div>
       <div class="field" id="field-email"><label for="f-email">Correo de acceso</label><input type="email" id="f-email" placeholder="cliente@empresa.com" autocomplete="off"/></div>
       <div class="field" id="field-password">
         <label for="f-password">Contraseña inicial (opcional)</label>
-        <div style="position:relative">
-          <input type="password" id="f-password" placeholder="Vacía: se envía una invitación por correo. Mínimo 12 caracteres" autocomplete="new-password"/>
-          <button type="button" data-action="togglePassword" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-tertiary);font-size:var(--t-nota);font-family:var(--font)">VER</button>
+        <div class="campo-clave">
+          <input type="password" id="f-password" autocomplete="new-password" aria-describedby="f-password-ayuda"/>
+          <button type="button" class="btn" id="f-password-ver" data-action="togglePassword" aria-label="Mostrar contraseña">Mostrar</button>
         </div>
+        <div class="field-hint" id="f-password-ayuda">Mínimo 12 caracteres. Sin contraseña se envía una invitación por correo.</div>
       </div>
     </div>
     <div class="modal-footer">
@@ -1139,8 +1093,11 @@
   <div class="modal modal-wide ciclo-modal">
     <div class="modal-header">
       <div class="modal-title" id="ciclo-title">Odómetro y ciclo de vida</div>
+      <div class="modal-sub" id="ciclo-sub"></div>
     </div>
     <div class="modal-body">
+      <div id="ciclo-carga"></div>
+      <div id="ciclo-cuerpo">
       <div id="ciclo-cambio" class="ciclo-cambio"></div>
       <div class="modal-section-title">Odómetro</div>
       <div id="ciclo-odo" class="ciclo-odo"></div>
@@ -1153,9 +1110,10 @@
       <div class="modal-section-title">Línea de tiempo</div>
       <div class="field"><select id="ciclo-filtro" data-change="cicloFiltro" aria-label="Filtrar por neumático"></select></div>
       <div id="ciclo-timeline" class="ciclo-timeline"></div>
+      </div>
     </div>
     <div class="modal-footer">
-      <button class="btn ghost" data-action="closeCicloVida">Cerrar</button>
+      <button class="btn" data-action="closeCicloVida">Cerrar</button>
     </div>
   </div>
 </div>
@@ -1171,11 +1129,10 @@
       <div id="cambio-actual" class="cambio-actual"></div>
       <fieldset class="cambio-grupo"><legend>Destino del neumático retirado</legend>
         <div id="cambio-destinos" class="cambio-opciones"></div></fieldset>
-      <div class="field"><label for="cambio-motivo">Motivo <span class="label-opt">(obligatorio)</span></label>
+      <div class="field"><label for="cambio-motivo">Motivo</label>
         <select id="cambio-motivo" data-change="neumatico-cambiar-resumen"></select></div>
       <div class="field" id="cambio-motivo-texto-wrap"><label for="cambio-motivo-texto">Texto del motivo</label>
-        <input id="cambio-motivo-texto" type="text" maxlength="300" data-change="neumatico-cambiar-resumen" autocomplete="off"/>
-        <div class="field-hint">Con «otro», describir el motivo (máx. 300 caracteres).</div></div>
+        <input id="cambio-motivo-texto" type="text" maxlength="300" data-change="neumatico-cambiar-resumen" autocomplete="off"/></div>
       <div id="cambio-retorno-wrap" class="cambio-retorno">
         <div class="field"><label for="cambio-retorno-suc">Sucursal donde queda en stock</label>
           <select id="cambio-retorno-suc" data-change="neumatico-cambiar-resumen"></select></div>
@@ -1201,7 +1158,7 @@
           </div>
           <div class="field"><label for="cambio-mm">Profundidad inicial en mm <span class="label-opt">(opcional)</span></label>
             <input id="cambio-mm" type="text" inputmode="decimal" maxlength="5" data-change="neumatico-cambiar-resumen" autocomplete="off"/>
-            <div class="field-hint">La de fábrica. Se completa sola si ya se cargó para esa marca y modelo.</div></div>
+            <div class="field-hint">De fábrica. Se completa sola si ya se cargó ese modelo.</div></div>
         </div>
         <div class="field-row" id="cambio-quema-km-wrap">
           <div class="field"><label for="cambio-quema">Número de quema <span class="label-opt">(opcional)</span></label>
@@ -1213,13 +1170,13 @@
       </fieldset>
       <div class="field"><label for="cambio-odo">Odómetro del vehículo <span class="label-opt" id="cambio-odo-opt">(opcional)</span></label>
         <input id="cambio-odo" type="number" inputmode="numeric" min="0" step="1" data-change="neumatico-cambiar-resumen"/>
-        <div class="field-hint" id="cambio-odo-hint">Lectura actual del vehículo, aparte de los km del neumático.</div></div>
+        <div class="field-hint" id="cambio-odo-hint"></div></div>
       <div id="cambio-resumen" class="cambio-resumen" aria-live="polite"></div>
       <div id="cambio-error" class="cambio-error" role="alert"></div>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" data-action="neumatico-cambiar-cerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="cambio-confirmar">Confirmar cambio</button>
+      <button type="submit" class="btn primary" id="cambio-confirmar">Cambiar neumático</button>
     </div>
   </form>
 </div>
@@ -1232,11 +1189,10 @@
       <div class="modal-sub" id="rotar-sub"></div>
     </div>
     <div class="modal-body">
-      <div class="field"><label for="rotar-motivo">Motivo <span class="label-opt">(obligatorio)</span></label>
+      <div class="field"><label for="rotar-motivo">Motivo</label>
         <select id="rotar-motivo" data-change="neumatico-rotar-resumen"></select></div>
       <div class="field" id="rotar-motivo-texto-wrap"><label for="rotar-motivo-texto">Texto del motivo</label>
-        <input id="rotar-motivo-texto" type="text" maxlength="300" data-change="neumatico-rotar-resumen" autocomplete="off"/>
-        <div class="field-hint">Con «otro», describir el motivo (máx. 300 caracteres).</div></div>
+        <input id="rotar-motivo-texto" type="text" maxlength="300" data-change="neumatico-rotar-resumen" autocomplete="off"/></div>
       <div class="field"><label for="rotar-odo">Odómetro del vehículo <span class="label-opt" id="rotar-odo-opt">(opcional)</span></label>
         <input id="rotar-odo" type="number" inputmode="numeric" min="0" step="1" data-change="neumatico-rotar-resumen"/>
         <div class="field-hint" id="rotar-odo-hint"></div></div>
@@ -1245,7 +1201,7 @@
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" data-action="neumatico-rotar-cerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="rotar-confirmar">Rotar</button>
+      <button type="submit" class="btn primary" id="rotar-confirmar">Rotar neumáticos</button>
     </div>
   </form>
 </div>
@@ -1258,18 +1214,19 @@
       <div class="modal-sub" id="corr-sub"></div>
     </div>
     <div class="modal-body">
-      <div class="field"><label for="corr-mm1">Interno (mm)</label>
+      <div class="lote-grid">
+      <div class="field"><label for="corr-mm1">Interna (mm)</label>
         <input id="corr-mm1" type="text" inputmode="decimal" autocomplete="off"/></div>
       <div class="field"><label for="corr-mm2">Centro (mm)</label>
         <input id="corr-mm2" type="text" inputmode="decimal" autocomplete="off"/></div>
-      <div class="field"><label for="corr-mm3">Externo (mm)</label>
-        <input id="corr-mm3" type="text" inputmode="decimal" autocomplete="off"/>
-        <div class="field-hint">Entre 0 y 30 mm, con un decimal como máximo.</div></div>
-      <div class="field"><label for="corr-motivo">Motivo <span class="label-opt">(obligatorio)</span></label>
+      <div class="field"><label for="corr-mm3">Externa (mm)</label>
+        <input id="corr-mm3" type="text" inputmode="decimal" autocomplete="off"/></div>
+      </div>
+      <div class="field-hint corr-ayuda">Entre 0 y 30 mm, con un decimal como máximo.</div>
+      <div class="field"><label for="corr-motivo">Motivo</label>
         <select id="corr-motivo" data-change="calidad-corregir-motivo"></select></div>
-      <div class="field" id="corr-motivo-texto-wrap"><label for="corr-motivo-texto">Texto del motivo</label>
-        <input id="corr-motivo-texto" type="text" maxlength="300" autocomplete="off"/>
-        <div class="field-hint">Con «otro», describir el motivo (máx. 300 caracteres).</div></div>
+      <div class="field" id="corr-motivo-texto-wrap"><label for="corr-motivo-texto">Descripción del motivo</label>
+        <input id="corr-motivo-texto" type="text" maxlength="300" autocomplete="off"/></div>
       <div id="corr-error" class="cambio-error" role="alert"></div>
     </div>
     <div class="modal-footer">
@@ -1302,14 +1259,13 @@
       <div id="mont-panel-nuevo" role="tabpanel" aria-labelledby="mont-tab-nuevo">
         <div class="field-row">
           <div class="field"><label for="mont-marca">Marca</label>
-            <input id="mont-marca" type="text" maxlength="60" placeholder="Michelin" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
+            <input id="mont-marca" type="text" maxlength="60" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
           <div class="field"><label for="mont-modelo">Modelo <span class="label-opt">(opcional)</span></label>
-            <input id="mont-modelo" type="text" maxlength="60" placeholder="X Multi Z" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
+            <input id="mont-modelo" type="text" maxlength="60" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
         </div>
         <div class="field-row">
           <div class="field"><label for="mont-quema">Número de quema <span class="label-opt">(opcional)</span></label>
-            <input id="mont-quema" type="text" maxlength="40" data-change="neumatico-montar-resumen" autocomplete="off"/>
-            <div class="field-hint">Único por cliente.</div></div>
+            <input id="mont-quema" type="text" maxlength="40" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
           <div class="field"><label for="mont-km-previos">Km que ya traía el neumático</label>
             <input id="mont-km-previos" type="number" inputmode="numeric" min="0" max="1000000" step="1" data-change="neumatico-montar-resumen"/>
             <div class="field-hint">Dejar vacío si es nuevo o no se sabe.</div></div>
@@ -1318,7 +1274,7 @@
           <div class="field"><label for="mont-fecha">Fecha de compra <span class="label-opt">(opcional)</span></label>
             <input id="mont-fecha" type="date" lang="es-UY" data-change="neumatico-montar-resumen"/></div>
           <div class="field"><label for="mont-precio">Precio <span class="label-opt">(opcional)</span></label>
-            <input id="mont-precio" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" data-change="neumatico-montar-resumen"/></div>
+            <input id="mont-precio" type="number" min="0" step="0.01" inputmode="decimal" data-change="neumatico-montar-resumen"/></div>
         </div>
         <div class="field-row">
           <div class="field"><label for="mont-vida">Recauchutados previos</label>
@@ -1326,7 +1282,7 @@
             <div class="field-hint">0 si la banda es original.</div></div>
           <div class="field"><label for="mont-mm">Profundidad inicial en mm <span class="label-opt">(opcional)</span></label>
             <input id="mont-mm" type="text" inputmode="decimal" maxlength="5" data-change="neumatico-montar-resumen" autocomplete="off"/>
-            <div class="field-hint">De fábrica o de la banda. Se completa sola si ya se cargó para esa marca y modelo.</div></div>
+            <div class="field-hint">De fábrica o de la banda. Se completa sola si ya se cargó ese modelo.</div></div>
         </div>
       </div>
       <div class="field"><label for="mont-odo">Odómetro del vehículo <span class="label-opt" id="mont-odo-opt">(opcional)</span></label>
@@ -1337,7 +1293,7 @@
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" id="mont-cerrar" data-action="neumatico-montar-cerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="mont-confirmar">Montar</button>
+      <button type="submit" class="btn primary" id="mont-confirmar">Montar neumático</button>
     </div>
   </form>
 </div>
@@ -1357,7 +1313,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="alertasCerrarResolver">Cancelar</button>
-      <button class="btn primary" id="alerta-confirmar" data-action="alertasConfirmarResolver">Resolver</button>
+      <button class="btn primary" id="alerta-confirmar" data-action="alertasConfirmarResolver">Resolver alerta</button>
     </div>
   </div>
 </div>
@@ -1372,12 +1328,12 @@
     <div class="modal-body">
       <div class="field"><label for="cal-motivo">Motivo</label>
         <input id="cal-motivo" type="text" maxlength="300" autocomplete="off"/>
-        <div class="field-hint">Obligatorio. Queda registrado. La medición se conserva y deja de contar en estados, tasas y alertas.</div></div>
+        <div class="field-hint">La medición se conserva y deja de contar en estados, tasas y alertas.</div></div>
       <div id="cal-error" class="cambio-error" role="alert"></div>
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="calidad-cerrar">Cancelar</button>
-      <button class="btn primary" id="cal-confirmar" data-action="calidad-confirmar">Invalidar</button>
+      <button class="btn primary" id="cal-confirmar" data-action="calidad-confirmar">Invalidar medición</button>
     </div>
   </div>
 </div>
@@ -1393,7 +1349,7 @@
       <div id="ret-actual" class="cambio-actual"></div>
       <fieldset class="cambio-grupo"><legend>Destino del neumático</legend>
         <div id="ret-destinos" class="cambio-opciones"></div></fieldset>
-      <div class="field"><label for="ret-motivo">Motivo <span class="label-opt" id="ret-motivo-opt">(obligatorio)</span></label>
+      <div class="field"><label for="ret-motivo">Motivo</label>
         <select id="ret-motivo" data-change="neumatico-retirar-resumen"></select></div>
       <div class="field" id="ret-motivo-texto-wrap"><label for="ret-motivo-texto">Texto del motivo</label>
         <input id="ret-motivo-texto" type="text" maxlength="300" data-change="neumatico-retirar-resumen" autocomplete="off"/></div>
@@ -1412,7 +1368,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="neumatico-retirar-cerrar">Cancelar</button>
-      <button class="btn primary" id="ret-confirmar" data-action="neumatico-retirar-confirmar">Retirar</button>
+      <button class="btn primary" id="ret-confirmar" data-action="neumatico-retirar-confirmar">Retirar neumático</button>
     </div>
   </div>
 </div>
@@ -1436,14 +1392,14 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="costoCerrar">Cancelar</button>
-      <button class="btn primary" id="costo-guardar" data-action="costoGuardar">Guardar</button>
+      <button class="btn primary" id="costo-guardar" data-action="costoGuardar">Registrar costo</button>
     </div>
   </div>
 </div>
 
 <!-- Modal Agregar vehículo (administrador de empresa; RPC vehiculo_crear) -->
 <div class="modal-backdrop" id="modal-veh-nuevo" data-backdrop-close="vehiculoAgregarCerrar">
-  <div class="modal">
+  <div class="modal cambio-modal">
     <div class="modal-header">
       <div class="modal-title" id="veh-nuevo-title">Agregar vehículo</div>
     </div>
@@ -1469,7 +1425,7 @@
 
 <!-- Modal Distribución y servicio (quien opera neumáticos; RPC vehiculo_cambiar_distribucion y vehiculo_fijar_servicio) -->
 <div class="modal-backdrop" id="modal-veh-dist" data-backdrop-close="vehiculo-cambiar-distribucion-cerrar">
-  <form class="modal" id="veh-dist-form" novalidate>
+  <form class="modal cambio-modal" id="veh-dist-form" novalidate>
     <div class="modal-header">
       <div class="modal-title" id="veh-dist-title">Distribución y servicio</div>
       <div class="modal-sub" id="veh-dist-sub"></div>
@@ -1488,7 +1444,7 @@
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" data-action="vehiculo-cambiar-distribucion-cerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="veh-dist-guardar">Guardar</button>
+      <button type="submit" class="btn primary" id="veh-dist-guardar">Guardar cambios</button>
     </div>
   </form>
 </div>
@@ -1532,7 +1488,7 @@
         <select id="reca-dictamen" data-change="recaDictamenCambio"><option value="apto">Apto</option><option value="no">No apto</option></select></div>
       <div class="field" id="reca-g-motivo"><label for="reca-motivo">Motivo</label><input type="text" id="reca-motivo" maxlength="300" autocomplete="off"/></div>
       <div id="reca-g-banda">
-        <div class="field-row">
+        <div class="lote-grid">
           <div class="field"><label for="reca-profundidad">Profundidad inicial (mm)</label><input type="number" id="reca-profundidad" min="0" max="30" step="0.1" inputmode="decimal"/></div>
           <div class="field"><label for="reca-banda-marca">Marca de la banda <span class="label-opt">(opcional)</span></label><input type="text" id="reca-banda-marca" maxlength="60" autocomplete="off"/></div>
           <div class="field"><label for="reca-banda-modelo">Modelo de la banda <span class="label-opt">(opcional)</span></label><input type="text" id="reca-banda-modelo" maxlength="60" autocomplete="off"/></div>
@@ -1560,35 +1516,28 @@
       <div class="modal-title" id="cubierta-title">Editar neumático</div>
     </div>
     <div class="modal-body">
-      <div class="field-row">
+      <div class="lote-grid">
         <div class="field"><label for="cb-quema">Número de quema</label>
           <input type="text" id="cb-quema" maxlength="40" autocomplete="off" disabled/>
           <div class="field-hint" id="cb-quema-hint">La quema identifica al neumático y no se edita.</div></div>
         <div class="field"><label for="cb-marca">Marca</label><input type="text" id="cb-marca" maxlength="60" placeholder="Michelin" autocomplete="off"/></div>
-      </div>
-      <div class="field-row">
         <div class="field"><label for="cb-modelo">Modelo <span class="label-opt">(opcional)</span></label><input type="text" id="cb-modelo" maxlength="60" placeholder="X Multi Z" autocomplete="off"/></div>
         <div class="field"><label for="cb-medida">Medida <span class="label-opt">(opcional)</span></label><input type="text" id="cb-medida" maxlength="30" placeholder="295/80 R22.5" autocomplete="off"/></div>
         <div class="field"><label for="cb-dot">DOT <span class="label-opt">(opcional)</span></label><input type="text" id="cb-dot" maxlength="4" inputmode="numeric" placeholder="0825" autocomplete="off"/>
           <div class="field-hint">Semana y año, 4 dígitos.</div></div>
-      </div>
-      <div class="field-row">
         <div class="field"><label for="cb-mm">Profundidad inicial (mm) <span class="label-opt">(opcional)</span></label><input type="number" id="cb-mm" min="0.1" max="30" step="0.1" inputmode="decimal" placeholder="16"/></div>
         <div class="field"><label for="cb-fecha">Fecha de compra <span class="label-opt">(opcional)</span></label><input type="date" lang="es-UY" id="cb-fecha"/></div>
-        <div class="field" id="cb-precio-wrap"><label for="cb-precio">Precio <span class="label-opt">(opcional)</span></label><input type="number" id="cb-precio" min="0" step="0.01" inputmode="decimal" placeholder="0.00"/></div>
-      </div>
-      <div class="field-row">
+        <div class="field" id="cb-precio-wrap"><label for="cb-precio">Precio <span class="label-opt">(opcional)</span></label><input type="number" id="cb-precio" min="0" step="0.01" inputmode="decimal" placeholder="0,00"/></div>
+        <div class="field" id="cb-condicion-wrap"><label for="cb-condicion">Condición</label><select id="cb-condicion"></select></div>
         <div class="field"><label for="cb-proveedor">Proveedor <span class="label-opt">(opcional)</span></label><input type="text" id="cb-proveedor" maxlength="80" autocomplete="off"/></div>
         <div class="field"><label for="cb-factura">Factura <span class="label-opt">(opcional)</span></label><input type="text" id="cb-factura" maxlength="60" autocomplete="off"/></div>
         <div class="field"><label for="cb-soporte">Soporte <span class="label-opt">(opcional)</span></label><input type="text" id="cb-soporte" maxlength="200" autocomplete="off"/></div>
       </div>
-      <div class="field" id="cb-condicion-wrap"><label for="cb-condicion">Condición</label><select id="cb-condicion"></select>
-        <div class="field-hint">Solo se cambia a Reparado o Recauchutado.</div></div>
       <div id="cb-error" class="cambio-error" role="alert"></div>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" data-action="cubiertaCerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="cb-guardar">Guardar</button>
+      <button type="submit" class="btn primary" id="cb-guardar">Guardar cambios</button>
     </div>
   </form>
 </div>
@@ -1603,27 +1552,26 @@
       <div class="lote-grid">
         <div class="field" id="lt-cliente-wrap"><label for="lt-cliente">Cliente</label>
           <select id="lt-cliente" data-change="loteCliente"></select></div>
-        <div class="field"><label for="lt-marca">Marca *</label><input type="text" id="lt-marca" maxlength="60" placeholder="Michelin" autocomplete="off"/></div>
+        <div class="field"><label for="lt-marca">Marca</label><input type="text" id="lt-marca" maxlength="60" placeholder="Michelin" autocomplete="off"/></div>
         <div class="field"><label for="lt-modelo">Modelo <span class="label-opt">(opcional)</span></label><input type="text" id="lt-modelo" maxlength="60" placeholder="X Multi Z" autocomplete="off"/></div>
         <div class="field"><label for="lt-medida">Medida <span class="label-opt">(opcional)</span></label><input type="text" id="lt-medida" maxlength="30" placeholder="295/80 R22.5" autocomplete="off"/></div>
-        <div class="field"><label for="lt-mm">Profundidad inicial (mm) *</label><input type="number" id="lt-mm" min="0.1" max="30" step="0.1" inputmode="decimal" placeholder="16"/></div>
+        <div class="field"><label for="lt-mm">Profundidad inicial (mm)</label><input type="number" id="lt-mm" min="0.1" max="30" step="0.1" inputmode="decimal" placeholder="16"/></div>
         <div class="field"><label for="lt-fecha">Fecha de compra <span class="label-opt">(opcional)</span></label><input type="date" lang="es-UY" id="lt-fecha"/></div>
-        <div class="field" id="lt-precio-wrap"><label for="lt-precio">Precio por neumático <span class="label-opt">(opcional)</span></label><input type="number" id="lt-precio" min="0" step="0.01" inputmode="decimal" placeholder="0.00"/></div>
+        <div class="field" id="lt-precio-wrap"><label for="lt-precio">Precio por neumático <span class="label-opt">(opcional)</span></label><input type="number" id="lt-precio" min="0" step="0.01" inputmode="decimal" placeholder="0,00"/></div>
         <div class="field"><label for="lt-proveedor">Proveedor <span class="label-opt">(opcional)</span></label><input type="text" id="lt-proveedor" maxlength="80" autocomplete="off"/></div>
         <div class="field"><label for="lt-factura">Factura <span class="label-opt">(opcional)</span></label><input type="text" id="lt-factura" maxlength="60" autocomplete="off"/></div>
         <div class="field"><label for="lt-soporte">Soporte <span class="label-opt">(opcional)</span></label><input type="text" id="lt-soporte" maxlength="200" autocomplete="off"/></div>
-        <div class="field"><label for="lt-sucursal">Sucursal</label><select id="lt-sucursal"></select></div>
+        <div class="field"><label for="lt-sucursal">Sucursal <span class="label-opt">(opcional)</span></label><select id="lt-sucursal"></select></div>
       </div>
-      <div class="lote-cab" aria-hidden="true"><span></span><span>Número de quema *</span><span>DOT</span><span></span></div>
+      <div class="lote-cab" aria-hidden="true"><span></span><span>Número de quema</span><span>DOT <span class="label-opt">(opcional)</span></span><span></span></div>
       <div id="lote-filas" class="lote-filas"></div>
       <div class="lote-acciones">
-        <button type="button" class="btn ghost" data-action="loteAgregarFila">Agregar fila</button>
-        <span class="field-hint">DOT: semana y año, 4 dígitos (0825). Enter pasa de la quema al DOT y del DOT a un neumático nuevo.</span>
+        <button type="button" class="btn ghost" data-action="loteAgregarFila">Agregar otro neumático</button>
+        <span class="field-hint">DOT: semana y año, 4 dígitos. Enter pasa al campo siguiente y agrega neumáticos.</span>
       </div>
-      <div id="lote-error" class="cambio-error" role="alert"></div>
     </div>
+    <div id="lote-error" class="cambio-error" role="alert"></div>
     <div class="modal-footer">
-      <span class="field-hint lote-ayuda">* Obligatorio</span>
       <button type="button" class="btn ghost" data-action="loteCerrar">Cancelar</button>
       <button type="submit" class="btn primary" id="lt-guardar" disabled>Guardar</button>
     </div>
@@ -1668,7 +1616,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="cubiertaMoverCerrar">Cancelar</button>
-      <button class="btn primary" id="cbm-guardar" data-action="cubiertaMoverGuardar">Guardar</button>
+      <button class="btn primary" id="cbm-guardar" data-action="cubiertaMoverGuardar">Cambiar sucursal</button>
     </div>
   </div>
 </div>
@@ -1678,7 +1626,6 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="gasto-modal-title">Nuevo gasto</div>
-      <div class="modal-sub" id="gasto-modal-sub">Gasto mensual de la empresa</div>
     </div>
     <div class="modal-body">
       <div class="field"><label for="gf-nombre">Concepto</label><input type="text" id="gf-nombre" placeholder="Alquiler oficina"/></div>
@@ -1693,10 +1640,10 @@
           <option value="Otro">Otro</option>
         </select>
       </div>
-      <div class="field"><label for="gf-monto">Monto mensual ($)</label><input type="number" id="gf-monto" placeholder="0.00" min="0" step="0.01"/></div>
+      <div class="field"><label for="gf-monto">Monto mensual ($)</label><input type="number" id="gf-monto" min="0" step="0.01"/></div>
       <div class="field">
         <label for="gf-notas">Notas <span style="color:var(--text-tertiary);font-weight:400">(opcional)</span></label>
-        <input type="text" id="gf-notas" placeholder="Descripción adicional"/>
+        <input type="text" id="gf-notas"/>
       </div>
       <div class="toggle-row">
         <span class="toggle-label">Gasto recurrente (mensual)</span>
@@ -1727,16 +1674,15 @@
   <div class="modal">
     <div class="modal-header">
       <div class="modal-title" id="disp-modal-title">Nuevo dispositivo</div>
-      <div class="modal-sub" id="disp-modal-sub">Datos del medidor y cliente asignado</div>
     </div>
     <div class="modal-body">
       <div class="field"><label for="df-cliente">Cliente</label><select id="df-cliente"></select></div>
-      <div class="field"><label for="df-mac">MAC Address</label><input type="text" id="df-mac" placeholder="AA:BB:CC:DD:EE:FF" style="font-family:var(--font);text-transform:uppercase"/></div>
+      <div class="field"><label for="df-mac">MAC</label><input type="text" id="df-mac" placeholder="AA:BB:CC:DD:EE:FF" style="font-family:var(--font);text-transform:uppercase"/></div>
       <div class="field">
         <label for="df-nombre">Nombre <span style="color:var(--text-tertiary);font-weight:400">(opcional)</span></label>
         <input type="text" id="df-nombre" placeholder="Medidor 01"/>
       </div>
-      <div class="toggle-row">
+      <div class="toggle-row" id="df-activo-fila">
         <span class="toggle-label">Dispositivo activo</span>
         <label class="toggle-switch">
           <input type="checkbox" id="df-activo" checked/>

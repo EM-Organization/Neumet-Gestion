@@ -4,7 +4,8 @@ import { html, joinHtml } from '../core/html.js';
 import { ANCHO, COLORES, FORMAS, trazoBarra, disposicionBarras, disposicionLineas, disposicionDispersion } from '../domain/asistente-grafico.js';
 import { ESTADO_SEMAFORO, datosDeGrafico, textoFuente, fmtValor } from '../domain/asistente.js';
 
-const TINTA = '#1d1d1f', TENUE = '#6e6e73', GRILLA = '#e5e5ea';
+// = --n-oscuro, --n-oliva y --n-gris: el informe descargado no puede leer las variables del panel.
+const TINTA = '#383424', TENUE = '#615A3F', GRILLA = '#EBEBEB';
 const recortar = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
 
 function marca(forma, x, y, color, r = 4) {

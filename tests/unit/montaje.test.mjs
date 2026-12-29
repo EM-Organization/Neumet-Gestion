@@ -251,9 +251,9 @@ test('traducirErrorRetiro: mensajes de negocio y genérico', () => {
 test('resumenLibres: cuenta solo ruedas y el auxilio aparte, como el diagrama', () => {
   const rueda = n => ({ posicion: n, auxilio: false });
   const aux = { posicion: 99, auxilio: true };
-  assert.equal(resumenLibres([rueda(1), rueda(2), aux]), '2 posiciones libres · auxilio libre');
+  assert.equal(resumenLibres([rueda(1), rueda(2), aux]), '2 posiciones libres y el auxilio');
   assert.equal(resumenLibres([rueda(1)]), '1 posición libre');
-  assert.equal(resumenLibres([aux]), 'Auxilio libre');
+  assert.equal(resumenLibres([aux]), 'auxilio libre');
   assert.equal(resumenLibres([]), '0 posiciones libres');
 });
 

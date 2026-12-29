@@ -72,7 +72,7 @@
 
   /* Tipografía (docs/14, sección 6): una familia, tres tamaños y dos grosores (400 y 700).
      tests/unit/tipografia.test.mjs falla con cualquier otro valor. */
-  --font:     'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font:     'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --t-titulo: 20px;  /* títulos y cifras destacadas */
   --t-texto:  16px;  /* texto, tablas, botones y formularios */
   --t-nota:   13px;  /* etiquetas, chips y notas */
@@ -82,7 +82,7 @@
   --shadow:    0 1px 4px rgba(56,52,36,0.06), 0 4px 16px rgba(56,52,36,0.06);
   --shadow-lg: 0 4px 20px rgba(56,52,36,0.08), 0 20px 60px rgba(56,52,36,0.10);
 
-  /* Escala de 4 px, radios, controles y superficies. primitives.css es la capa que los aplica. */
+  /* Escala de 4 px, radios y altura de los controles. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -96,19 +96,10 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
   --control-h: 40px;
-  --icon-btn: 36px;
-  --focus-ring: 0 0 0 3px var(--accent-light);
-  --surface-muted: var(--surface-2);
-  --surface-header: var(--surface-2);
-  --surface-elevated: var(--surface);
-  --backdrop: rgba(56, 52, 36, 0.40);
-  --content-pad-y: 24px;
-  --content-pad-x: 24px;
 }
 
 /* ── Salud de dispositivos y ficha de cliente ── */
-.badge.gray { background: rgba(56,52,36,0.07); color: var(--text-secondary); }
-.select-filter { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 7px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; cursor: pointer; }
+.select-filter { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; cursor: pointer; }
 .salud-muted { color: var(--text-tertiary); font-size: var(--t-nota); }
 .salud-mac { font-size: var(--t-texto); font-weight: 400; color: var(--text-primary); }
 .salud-fecha { font-size: var(--t-nota); }
@@ -152,20 +143,30 @@
 .sec-alta input { flex: 1; min-width: 200px; }
 .sec-user-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; align-items: end; }
 .sec-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-texto); margin-bottom: 12px; }
-.sec-tabla th { text-align: left; font-size: var(--t-nota); text-transform: uppercase; color: var(--text-tertiary); padding: 6px 8px; }
+.sec-tabla th { text-align: left; font-size: var(--t-nota); color: var(--text-tertiary); padding: 6px 8px; }
 .sec-tabla td { padding: 6px 8px; border-top: 1px solid var(--border); vertical-align: middle; }
 .sec-tabla input[type="text"] { width: 100%; max-width: 260px; }
 .sec-acciones { display: flex; gap: 6px; flex-wrap: wrap; }
-.sec-sub { font-size: var(--t-nota); font-weight: 700; color: var(--text-secondary); margin: 14px 0 6px; text-transform: uppercase; }
+.sec-sub { font-size: var(--t-nota); font-weight: 700; color: var(--text-secondary); margin: 16px 0 8px; }
 /* Campos de texto del ABM de sucursales: mismo aspecto que los selects del panel */
-.sec-alta input, .sec-tabla input[type="text"], .sec-user-form input { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 9px; padding: 8px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; }
-.sec-alta input:focus, .sec-tabla input[type="text"]:focus, .sec-user-form input:focus { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); }
+.sec-alta input, .sec-tabla input[type="text"], .sec-user-form input, .lote-fila input { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 8px 12px; font-size: var(--t-texto); font-family: var(--font); color: var(--text-primary); outline: none; }
+.sec-alta input:focus, .sec-tabla input[type="text"]:focus, .sec-user-form input:focus, .lote-fila input:focus { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); }
 
 /* ── Stock de cubiertas individuales ── */
 .stk-resumen { color: var(--text-secondary); font-size: var(--t-texto); margin: 0 0 12px; min-height: 1em; }
+/* Una fila con los filtros y otra con el resumen y las acciones de toda la lista: así el buscador conserva su ancho. */
+.stk-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.stk-barra .stk-resumen { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 auto 0 0; }
+.stk-resumen strong { color: var(--text-primary); }
+#view-stock .toolbar { margin-bottom: 8px; }
+#view-stock .toolbar .search { flex: 1 1 200px; min-width: 200px; max-width: 320px; }
+#view-stock .toolbar .select-filter { flex: 0 1 auto; min-width: 0; max-width: 206px; padding: 7px 8px; }
+#view-stock #filter-sucursal-stock { max-width: 200px; }
+#stk-mas[hidden] { display: none; }
 .stk-lista { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
 .stk-cab, .stk-fila { display: grid; grid-template-columns: minmax(72px, .7fr) minmax(120px, 1.4fr) 124px minmax(110px, 1fr) minmax(90px, .8fr) minmax(124px, 1fr) 272px; gap: 12px; align-items: center; padding: 11px 16px; }
-.stk-rend { font-variant-numeric: tabular-nums; }
+.stk-rend, .stk-compra { font-variant-numeric: tabular-nums; }
+.stk-sub.stk-datos { display: flex; flex-wrap: wrap; gap: 0 8px; }
 /* Recauchutado: la cubierta (quema, marca y modelo en líneas propias) y acciones con texto más largo. */
 .reca-fila { grid-template-columns: minmax(140px, 1.2fr) minmax(110px, 1fr) 100px minmax(90px, .8fr) minmax(110px, .9fr) 310px; }
 .stk-cab { font-size: var(--t-nota); font-weight: 700; color: var(--text-tertiary); border-bottom: 1px solid var(--border); }
@@ -175,15 +176,10 @@
 .reca-fila .stk-quema { overflow-wrap: break-word; }
 .stk-sub { display: block; color: var(--text-secondary); font-size: var(--t-nota); font-weight: 400; font-family: var(--font); }
 .stk-sin { color: var(--text-tertiary); }
-.stk-acc { display: flex; gap: 6px; justify-content: flex-end; }
+.stk-acc { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .stk-btn { padding: 4px 10px; font-size: var(--t-texto); }
 .stk-subtitulo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 10px; }
 .stk-subtitulo h3 { margin: 0; font-size: var(--t-texto); font-weight: 700; color: var(--text-secondary); }
-/* Condición: color apagado y siempre con texto */
-.badge.cond-nuevo { background: var(--success-bg); color: var(--success); }
-.badge.cond-usado { background: rgba(56,52,36,0.07); color: var(--text-secondary); }
-.badge.cond-reparado { background: var(--accent-light); color: var(--accent-dark); border: 1px solid var(--accent-border); }
-.badge.cond-recauchutado { background: var(--surface-secondary); color: var(--accent-dark); border: 1px solid var(--border-strong); }
 .cambio-retorno { display: none; }
 /* Neumáticos: el título de cada pestaña ya está en la ruta de la barra y en la propia pestaña (docs/14 §1 regla 3);
    queda solo para lectores de pantalla y el botón primario conserva su lugar. */
@@ -193,15 +189,30 @@
 @media (min-width: 761px) {
   .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header { position: relative; height: 0; min-height: 0; margin: 0; }
   .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header > .btn,
-  .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header > .page-actions { position: absolute; right: 0; top: -53px; }
+  .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header > .page-actions { position: absolute; right: 0; top: -58px; }
   .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .toolbar, .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > #reca-lista { margin-top: 0; }
 }
 @media (max-width: 760px) {
   .view:not(.neu-sin-pestanas) .tabs + [role="tabpanel"] > .page-header { min-height: 0; margin-bottom: 12px; }
 }
-/* Entre el móvil y ~1360 px (con el menú lateral, el contenido mide menos de 1080 px) las seis columnas no caben: las cinco de datos quedan
-   en una fila y las acciones pasan a una segunda, alineadas a la derecha, en lugar de apilarse dentro de una columna angosta. */
-@media (min-width: 761px) and (max-width: 1360px) {
+/* Cifras a la derecha, con su encabezado (en móvil la fila se apila y vuelven a su lugar). */
+@media (min-width: 761px) {
+  .stk-cab:not(.reca-fila) span:nth-child(n+5):nth-child(-n+6), .stk-fila:not(.reca-fila) > :is(.stk-compra, .stk-rend) { text-align: right; }
+}
+/* Sin acciones que mostrar (equipo Neumet, usuario de sucursal) no se reserva su columna. */
+@media (min-width: 1240px) {
+  .stk-lista.sin-acciones > .stk-cab, .stk-lista.sin-acciones > .stk-fila { grid-template-columns: minmax(110px, 1fr) minmax(160px, 1.4fr) 112px minmax(110px, 1fr) 110px 138px; gap: 16px; }
+  .reca-lista.sin-acciones > .reca-fila { grid-template-columns: minmax(200px, 1.4fr) minmax(200px, 1.3fr) 110px 110px minmax(140px, 1fr); }
+  .sin-acciones .stk-cab span:last-child, .sin-acciones .stk-acc { display: none; }
+}
+/* De 1240 a 1360 px (el ancho de uso real) todo entra en una línea; por debajo, las acciones pasan a una segunda. */
+@media (min-width: 1240px) and (max-width: 1360px) {
+  .stk-cab, .stk-fila { grid-template-columns: minmax(64px, .7fr) minmax(148px, 1.3fr) 108px minmax(90px, .9fr) 100px 138px 244px; gap: 10px; }
+  .stk-acc { flex-wrap: nowrap; }
+  .stk-acc .stk-btn { padding: 6px 10px; white-space: nowrap; }
+  .reca-fila { grid-template-columns: minmax(104px, 1fr) minmax(124px, 1.1fr) 72px 94px 122px 390px; }
+}
+@media (min-width: 761px) and (max-width: 1239px) {
   .stk-cab, .stk-fila { grid-template-columns: minmax(70px, .8fr) minmax(100px, 1.3fr) 112px minmax(90px, 1fr) minmax(76px, .8fr) minmax(124px, 1fr); }
   .reca-fila { grid-template-columns: minmax(120px, 1.3fr) minmax(100px, 1fr) 100px minmax(84px, .8fr) minmax(100px, .9fr); }
   .stk-cab span:last-child { display: none; }
@@ -219,21 +230,24 @@
   .stk-acc { grid-area: acc; justify-content: flex-start; flex-wrap: wrap; margin-top: 4px; }
 }
 
-/* Alta por lote (modal-lote): datos comunes en tres columnas y una fila por cubierta (Quema | DOT | Quitar). La fila con
-   error se marca con el borde rojo y el texto del pie: el color no es lo único que lo dice (docs/14). */
-.lote-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.lote-cab, .lote-fila { display: grid; grid-template-columns: 24px minmax(0, 1fr) 120px auto; gap: 8px; align-items: center; }
-.lote-cab { margin-top: 18px; font-size: var(--t-nota); font-weight: 700; color: var(--text-tertiary); }
-.lote-filas { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; padding: 2px; }
+/* Formularios de neumáticos en tres columnas (alta por lote, edición, recauchutado y corrección de huellas) y, en el alta, una
+   fila por neumático (Quema | DOT | Quitar). El campo con error se marca con el borde y el mensaje del pie lo nombra. */
+.lote-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+.lote-grid > .field { margin: 0; }
+.lote-grid .field input, .lote-grid .field select { height: 42px; }
+.lote-cab, .lote-fila { display: grid; grid-template-columns: 24px minmax(0, 1fr) 140px 76px; gap: 8px; align-items: center; }
+.lote-cab { margin-top: 24px; padding: 0 2px 4px; font-size: var(--t-nota); color: var(--text-secondary); }
+.lote-filas { display: flex; flex-direction: column; gap: 8px; padding: 2px; }
+#lote-error { margin: 0; padding: 4px 22px 12px 58px; }
+#lote-error:empty { display: none; }
 .lote-n { color: var(--text-tertiary); font-size: var(--t-nota); text-align: center; }
-.lote-fila input { min-width: 0; }
-.lote-fila-error input { border-color: var(--danger); }
-.lote-acciones { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.lote-fila input { min-width: 0; width: 100%; height: 42px; box-sizing: border-box; }
+.lote-fila input[aria-invalid="true"] { border-color: var(--danger); }
+.lote-acciones { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 .lote-acciones .field-hint { margin: 0; }
-.lote-ayuda { margin-right: auto; }
 @media (max-width: 760px) {
   .lote-grid { grid-template-columns: 1fr; }
-  .lote-cab, .lote-fila { grid-template-columns: 24px minmax(0, 1fr) 96px auto; }
+  .lote-cab, .lote-fila { grid-template-columns: 24px minmax(0, 1fr) 96px 76px; }
 }
 
 /* Empresa > Usuarios: «Quitar» con el estilo de baja del panel (rojo solo al pasar el mouse, docs/14) y, en móvil, el alcance y el estado

@@ -2,7 +2,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  CONDICIONES, CONDICIONES_MANUALES, etiquetaCondicion, claseCondicion, nombreUbicacion, parsePrecio, parseFecha,
+  CONDICIONES, CONDICIONES_MANUALES, etiquetaCondicion, nombreUbicacion, parsePrecio, parseFecha,
   validarCubierta, validarEdicion, argsMoverCubierta, filtrarCubiertas, ordenarCubiertas, resumenCubiertas,
   etiquetaCubierta, cubiertasMontables, traducirErrorStock, buscarCubiertas, resolverBusquedaConStock,
   validarLote, paramsLote, precioPorMm, parseDot, parseMmInicial, errorLote, filasLote, MAX_LOTE, mmSugerido,
@@ -26,8 +26,6 @@ describe('condiciones', () => {
     assert.equal(etiquetaCondicion('recauchutado'), 'Recauchutado');
     assert.equal(etiquetaCondicion('roto'), 'roto');
     assert.equal(etiquetaCondicion(null), '—');
-    assert.equal(claseCondicion('nuevo'), 'cond-nuevo');
-    assert.equal(claseCondicion('roto'), 'cond-usado');
   });
 });
 

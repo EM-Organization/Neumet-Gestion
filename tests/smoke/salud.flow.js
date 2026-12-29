@@ -32,12 +32,14 @@ window.saludFlow = async function(w, d, sleep, fail, log, cliMode){
     if(edit !== 8) fail('dispositivos(admin): faltan acciones por fila ('+edit+')');
     if(!alta) fail('dispositivos(admin): falta el alta');
   }
-  // filtro por estado (chip con data-action y select)
+  // filtro por estado (chips con data-action)
   $('.salud-chip[data-args=\'["caido"]\']').click(); await sleep(100);
   if(rows() !== 1) fail('dispositivos: filtro caido devolvió '+rows());
-  change($('#disp-estado'), 'nunca'); await sleep(100);
+  $('.salud-chip[data-args=\'["nunca"]\']').click(); await sleep(100);
   if(rows() !== 1 || $('#tbody-dispositivos tr[data-estado]').dataset.estado !== 'nunca') fail('dispositivos: filtro nunca');
-  change($('#disp-estado'), ''); await sleep(100);
+  if(d.activeElement !== $('.salud-chip[aria-pressed="true"]')) fail('dispositivos: filtrar por estado pierde el foco');
+  $('.salud-chip[data-args=\'[""]\']').click(); await sleep(100);
+  if(/mediciónes/.test($('#view-dispositivos').textContent)) fail('dispositivos: plural mal escrito («mediciónes»)');
   // filtro por cliente (solo admin)
   if(!cliMode){
     change($('#filter-cliente-disp'), '2'); await sleep(100);

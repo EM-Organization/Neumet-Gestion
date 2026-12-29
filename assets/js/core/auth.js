@@ -45,7 +45,7 @@ function applyClienteMode(){
   document.querySelectorAll('[data-empresa-only]').forEach(el=>{ el.style.display=esAdminEmpresa()?'':'none'; });
   // Badge dispositivos no aplica a clientes
   document.getElementById('nav-unreg-badge').style.display='none';
-  document.getElementById('user-email').textContent=currentClienteNombre||'Cliente';
+  const nombre=document.getElementById('user-email'); nombre.textContent=nombre.title=currentClienteNombre||'Cliente';
   document.getElementById('user-role').textContent=rotuloRol(currentRol,currentSucursalId);
 }
 
@@ -167,7 +167,8 @@ function showApp(user){
   // Cuenta A «Sin acceso» y luego B con panel (sin SIGNED_OUT): el aviso de A no debe quedar tapando el panel de B.
   document.getElementById('sin-acceso-screen').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
-  document.getElementById('user-email').textContent=user.email;
+  const nombre=document.getElementById('user-email');
+  nombre.textContent=user.email; nombre.title=user.email; // el correo largo se corta en el menú
   document.getElementById('user-avatar').textContent=user.email[0].toUpperCase();
   if(isClienteMode()) applyClienteMode();
   else document.getElementById('user-role').textContent=rotuloRol(currentRol);

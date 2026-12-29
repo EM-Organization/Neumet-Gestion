@@ -28,16 +28,16 @@ export const fmtPesos = v => (noNum(v) ? '—' : `$ ${fmtNum(v, 0)}`);
 
 const fechaOk = d => { if (vacio(d)) return null; const t = new Date(d); return Number.isNaN(t.getTime()) ? null : t; };
 
-// "15/6/2026"
+// "15/06/2026": el formato de fecha de todo el panel (docs/14 §1).
 export function fmtFecha(d) {
   const t = fechaOk(d);
-  return t ? t.toLocaleDateString(LOCALE) : '—';
+  return t ? t.toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
 }
 
-// "15/06/26 09:30"
+// "15/06/2026, 09:30"
 export function fmtFechaHora(d) {
   const t = fechaOk(d);
-  return t ? t.toLocaleString(LOCALE, { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
+  return t ? t.toLocaleString(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
 }
 
 // "15 de junio de 2026"

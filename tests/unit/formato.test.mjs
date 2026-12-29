@@ -27,8 +27,8 @@ test('fmtMm y fmtPesos', () => {
 
 test('fechas es-AR: día/mes/año y sin dato', () => {
   const d = new Date(2026, 5, 15, 9, 30);
-  assert.equal(fmtFecha(d), '15/6/2026');
-  assert.match(fmtFechaHora(d), /^15\/06\/26,? 09:30$/);
+  assert.equal(fmtFecha(d), '15/06/2026');
+  assert.match(fmtFechaHora(d), /^15\/06\/2026, 09:30$/);
   assert.equal(fmtFechaLarga(d), '15 de junio de 2026');
   assert.equal(fmtFecha(null), '—');
   assert.equal(fmtFechaHora('no es fecha'), '—');

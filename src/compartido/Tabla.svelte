@@ -40,13 +40,13 @@
     {/each}
   </ul>
 {:else}
-  <div class="tw:overflow-x-auto">
+  <div class="tw:overflow-x-auto tw:rounded-xl tw:border tw:border-[var(--border)] tw:bg-[var(--surface)]">
     <table class="tw:w-full tw:border-collapse tw:text-[length:var(--t-texto)]">
       {#if leyenda}<caption class="tw:sr-only">{leyenda}</caption>{/if}
       <thead>
         <tr>
           {#each columnas as col (col.clave)}
-            <th scope="col" class="tw:px-3 tw:py-2 tw:text-left tw:text-[length:var(--t-nota)] tw:font-bold tw:uppercase tw:tracking-wide tw:text-[var(--text-tertiary)] {col.alinear === 'der' ? 'tw:text-right' : ''}">{col.etiqueta}</th>
+            <th scope="col" class="tw:px-4 tw:py-2 tw:text-left tw:text-[length:var(--t-nota)] tw:font-bold tw:text-[var(--text-tertiary)] {col.alinear === 'der' ? 'tw:text-right' : ''}">{col.etiqueta}</th>
           {/each}
         </tr>
       </thead>
@@ -54,7 +54,7 @@
         {#each filas as fila, i (clave(fila, i))}
           <tr class="tw:border-t tw:border-[var(--border)]">
             {#each columnas as col (col.clave)}
-              <td class="tw:px-3 tw:py-2 tw:text-[var(--text-primary)] {col.alinear === 'der' ? 'tw:text-right' : ''}">{#if celda}{@render celda(fila, col)}{:else}{valor(fila, col)}{/if}</td>
+              <td class="tw:px-4 tw:py-3 tw:text-[var(--text-primary)] {col.alinear === 'der' ? 'tw:text-right' : ''}">{#if celda}{@render celda(fila, col)}{:else}{valor(fila, col)}{/if}</td>
             {/each}
           </tr>
         {/each}

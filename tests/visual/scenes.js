@@ -90,11 +90,40 @@ window.visualScene = async function(name, w, d, sleep, fail, log){
     'empresa-moneda': async function(){ nav('empresa-umbrales'); await sleep(800); var f = d.getElementById('emp-moneda-form'); if(f) f.scrollIntoView(); await sleep(200); },
     'reportes': async function(){ nav('reportes'); await sleep(800); },
     'reportes-cpk': async function(){ nav('reportes'); await sleep(900); var c = $('#rep-cpk-card'); if(!c || c.hidden) fail('escena '+name+': sin Costo por km'); else c.scrollIntoView(); await sleep(300); },
-    'reportes-montados': async function(){ nav('reportes'); await sleep(800); click('[data-action="segVer"]'); await sleep(700); var l = $('#seg-lista'); if(!l || !l.querySelector('tbody tr')) fail('escena '+name+': informe sin filas'); else $('.rep-seg').scrollIntoView(); await sleep(300); },
+    'reportes-montados': async function(){ nav('reportes'); await sleep(800); var c = $('#rep-cliente'); if(c.getClientRects().length){ c.value = '1'; c.dispatchEvent(new w.Event('change',{bubbles:true})); await sleep(600); } /* el equipo Neumet elige cliente antes */ click('[data-action="segVer"]'); await sleep(700); var l = $('#seg-lista'); if(!l || !l.querySelector('tbody tr')) fail('escena '+name+': informe sin filas'); else $('.rep-seg').scrollIntoView(); await sleep(300); },
     'odometros': async function(){ nav('vehiculos'); await sleep(900); click('#btn-odometros'); await sleep(700); if(!$('#odo-lista input')) fail('escena '+name+': sin vehículos'); },
     'stock-detalle': async function(){ nav('stock'); await sleep(900); click('#stk-lista .stk-ver'); await sleep(700); if(!$('#modal-neumatico').classList.contains('show')) fail('escena '+name+': sin detalle'); },
     'mediciones': async function(){ nav('mediciones'); await sleep(800); },
+    'mediciones-rueda': async function(){
+      nav('mediciones'); await sleep(800);
+      var elegir = function(id){ var s = $(id); s.value = s.options[1].value; s.dispatchEvent(new w.Event('change',{bubbles:true})); };
+      if($('#med-cliente-select').getClientRects().length){ elegir('#med-cliente-select'); await sleep(700); }
+      elegir('#med-vehiculo-select'); await sleep(900);
+      var g = $('#med-truck-svg g[cursor="pointer"]'); if(!g){ fail('escena '+name+': sin ruedas'); return; }
+      g.dispatchEvent(new w.MouseEvent('click',{bubbles:true})); await sleep(700); $('#med-detail-card').scrollIntoView(); await sleep(200);
+    },
+    'mediciones-dispositivo': async function(){ nav('mediciones'); await sleep(800); click('[data-mode="dispositivo"]'); await sleep(700); click('#med-device-list .device-item'); await sleep(700); click('#med-sessions-list .session-item'); await sleep(700); },
+    'stock-editar': async function(){ nav('stock'); await sleep(800); click('[data-cubierta="31"] [data-action="cubiertaEditar"]'); await sleep(500); },
+    'stock-sin-resultados': async function(){ nav('stock'); await sleep(800); var i = $('#search-stock'); i.value = 'zzz'; i.dispatchEvent(new w.Event('input',{bubbles:true})); await sleep(300); },
     'clientes': async function(){ nav('clientes'); await sleep(800); },
+    'cliente-nuevo': async function(){ nav('clientes'); await sleep(800); click('[data-action="openClienteModal"]'); await sleep(400); },
+    'balance': async function(){ nav('balance'); await sleep(1200); },
+    'balance-grafico': async function(){ nav('balance'); await sleep(1200); $('#balance-chart-card').scrollIntoView(); await sleep(300); },
+    'gasto-nuevo': async function(){ nav('balance'); await sleep(900); click('[data-action="openGastoModal"]'); await sleep(400); },
+    'dispositivo-nuevo': async function(){ nav('dispositivos'); await sleep(800); click('[data-action="openDispositivoModal"]'); await sleep(500); },
+    'ficha-accesos': async function(){ nav('clientes'); await sleep(800); click('#tbody-clientes [data-action="abrirFichaCliente"]'); await sleep(900); $('#ficha-seccionales').scrollIntoView(); await sleep(300); },
+    'asistente': async function(){
+      w.__asisFx.cola.push({ status: 200, body: { ok: true, titulo: 'Reporte mensual', bloques: [
+        { tipo: 'titulo', texto: 'Resumen de junio' },
+        { tipo: 'cifra', etiqueta: 'Alertas activas', valor: '4', fuente: { tool: 'alertas_activas', desde: null, hasta: null, filas: 4, recortado: false } },
+        { tipo: 'grafico', clase: 'barras', titulo: 'Alertas por tipo', etiquetas: ['Cambiar', 'Revisar'], series: [{ nombre: 'Alertas', valores: [3, 1] }] },
+        { tipo: 'semaforo', titulo: 'Estado', elementos: [{ etiqueta: 'Coche 106', estado: 'critico', valor: '2 mm' }, { etiqueta: 'Coche 107', estado: 'bien' }] },
+        { tipo: 'acciones', titulo: 'Qué hacer', elementos: [{ texto: 'Cambiar el neumático delantero izquierdo', vehiculoId: 10 }] }
+      ], fuentes: [], modelo: 'x', cuota: { usadas: 1, limite: 60 } } });
+      nav('reportes'); await sleep(900); click('#asis-listos [data-reporte]'); await sleep(900);
+      $('#asis-historial').scrollIntoView(); await sleep(300);
+    },
+    'asistente-memoria': async function(){ nav('reportes'); await sleep(900); click('#asis-memoria'); await sleep(600); },
     'ficha': async function(){ nav('clientes'); await sleep(800); click('#tbody-clientes [data-action="abrirFichaCliente"]'); await sleep(900); },
     'stock': async function(){ nav('stock'); await sleep(800); },
     'recauchutado': async function(){ nav('recauchutado'); await sleep(800); },

@@ -3,13 +3,13 @@ import { fmtNum, fmtMm } from './formato.js';
 
 export const PESTANAS_TRABAJOS = Object.freeze(['trabajos', 'inspecciones', 'inspeccionados']);
 
-// Acción de plan_de_trabajo: texto, color de chip y símbolo (nunca solo color; rojo solo para retirar).
+// Acción de plan_de_trabajo: texto, color de chip y símbolo (nunca solo color; rojo solo para retirar; ◆ es de «Mayor desgaste», docs/14 §3).
 const ACCIONES = {
   retirar: { texto: 'Retirar', color: 'red', simbolo: '×' },
-  pasar_atras_ya: { texto: 'Pasar atrás ya', color: 'orange', simbolo: '◆' },
+  pasar_atras_ya: { texto: 'Pasar atrás ya', color: 'orange', simbolo: '◎' },
   alinear: { texto: 'Alinear', color: 'orange', simbolo: '◎' },
   revisar_desgaste_irregular: { texto: 'Revisar desgaste irregular', color: 'orange', simbolo: '◎' },
-  pasar_atras: { texto: 'Pasar atrás', color: 'orange', simbolo: '◆' },
+  pasar_atras: { texto: 'Pasar atrás', color: 'orange', simbolo: '◎' },
   primera_rotacion: { texto: 'Primera rotación', color: 'blue', simbolo: '↻' },
   medir: { texto: 'Medir', color: 'gray', simbolo: '–' },
 };
@@ -40,13 +40,13 @@ export function textoBajada(b) {
   return b > 0 ? `Bajó ${fmtMm(b)}` : `Subió ${fmtMm(-b)}`;
 }
 
-// Línea de resumen de un vehículo inspeccionado.
-export function resumenInspeccion(v) {
+// Datos del resumen de un vehículo inspeccionado, uno por elemento.
+export function datosInspeccion(v) {
   const bajadas = v.posiciones.map(bajada).filter(b => b !== null);
   const partes = [`${v.posiciones.length} ${v.posiciones.length === 1 ? 'posición' : 'posiciones'}`];
   partes.push(bajadas.length ? `mayor bajada ${fmtMm(Math.max(0, ...bajadas))}` : 'sin medición anterior');
   if (v.km !== null && v.km !== undefined) partes.push(`${fmtNum(v.km)} km desde la anterior`);
-  return partes.join(' · ');
+  return partes;
 }
 
 // Pestaña a la que lleva la flecha izquierda o derecha, con vuelta en los extremos; null si la tecla no es una flecha.

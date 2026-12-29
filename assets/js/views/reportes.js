@@ -11,7 +11,7 @@ import { ACTIONS } from '../core/actions.js';
 import { PAGE_SIZE, MAX_ROWS, medicionesCsv, resumenFlota, filasDeEstado, rangoFechas, safeFilename, fetchAll } from '../domain/reportes.js';
 import { printDoc } from './report.js';
 import { contextoListo, hayFiltroSeccional, sucursalSeleccionada, filtrarConsulta, filtrarFilas } from '../core/seccional.js';
-import { fmtMm } from '../domain/formato.js';
+import { fmtMm, fmtFecha } from '../domain/formato.js';
 import { etiquetaCoche } from '../domain/coche.js';
 import { ESTADOS } from '../domain/estado-desgaste.js';
 import * as asistente from './asistente-reportes.js';
@@ -23,9 +23,8 @@ const $ = id => document.getElementById(id);
 const COLOR = {
   nuevo: '#1a7f37', pocoDesgaste: '#1a7f37', mayorDesgaste: '#b25000', limite: '#c0392b', desconocido: '#8e8e93', null: '#8e8e93'
 };
-const MAYUS = id => ESTADOS[id].texto.toUpperCase();
 const LABEL = {
-  nuevo: MAYUS('bueno'), pocoDesgaste: MAYUS('poco'), mayorDesgaste: MAYUS('mayor'), limite: MAYUS('limite'), desconocido: MAYUS('sinDatos'), null: ESTADOS.sinDatos.texto
+  nuevo: ESTADOS.bueno.texto, pocoDesgaste: ESTADOS.poco.texto, mayorDesgaste: ESTADOS.mayor.texto, limite: ESTADOS.limite.texto, desconocido: ESTADOS.sinDatos.texto, null: ESTADOS.sinDatos.texto
 };
 let busy = false;
 let cpkRows = [];            // última respuesta de cpk_por_grupo (para el CSV)
@@ -132,15 +131,15 @@ function renderCpk() {
     return;
   }
   const etiqueta = (f, raw) => (cpkGrupo === 'sucursal' && !isClienteMode() && raw.cliente_id !== null && raw.cliente_id !== undefined
-    ? `${f.clave} · ${nombresClientes.get(String(raw.cliente_id)) || ''}` : f.clave);
+    ? `${f.clave} (${nombresClientes.get(String(raw.cliente_id)) || 'cliente sin nombre'})` : f.clave);
   const cuerpo = joinHtml(filas.map((f, i) => html`<tr>
     <td data-label="${CPK_GRUPO_LABEL[cpkGrupo]}">${etiqueta(f, cpkRows[i])}</td>
     <td data-label="Neumáticos"><span class="rep-cpk-celda"><span class="mono-cell">${fmtNum(f.n)}</span>${f.muestraBaja ? html` <span class="rep-cpk-muestra" title="Menos de ${MUESTRA_MINIMA} neumáticos">◌ Muestra baja</span>` : ''}${f.sinKm ? html`<span class="rep-cpk-sub">${fmtNum(f.sinKm)} sin km confiables</span>` : ''}</span></td>
-    <td class="mono-cell" data-label="Km">${fmtNum(f.km)} km</td>
-    <td class="mono-cell" data-label="Costo">${fmtMonto(f.costo, f.moneda)}</td>
-    <td class="mono-cell" data-label="Costo por km">${f.textoCpk}</td></tr>`));
+    <td class="num" data-label="Km">${fmtNum(f.km)} km</td>
+    <td class="num" data-label="Costo">${fmtMonto(f.costo, f.moneda)}</td>
+    <td class="num" data-label="Costo por km">${f.textoCpk}</td></tr>`));
   const abierta = !!cont.querySelector('details')?.open; // reagrupar no cierra lo que ya se abrió
-  setHtml(cont, html`<details class="rep-cpk-detalle"><summary>Ver tabla</summary><div class="rep-cpk-scroll"><table class="ciclo-tabla rep-cpk-tabla"><thead><tr><th scope="col">${CPK_GRUPO_LABEL[cpkGrupo]}</th><th scope="col">Neumáticos</th><th scope="col">Km</th><th scope="col">Costo</th><th scope="col">Costo por km</th></tr></thead><tbody>${cuerpo}</tbody></table></div>
+  setHtml(cont, html`<details class="rep-cpk-detalle"><summary>Ver tabla</summary><div class="rep-cpk-scroll"><table class="ciclo-tabla rep-cpk-tabla"><thead><tr><th scope="col">${CPK_GRUPO_LABEL[cpkGrupo]}</th><th scope="col">Neumáticos</th><th scope="col" class="num">Km</th><th scope="col" class="num">Costo</th><th scope="col" class="num">Costo por km</th></tr></thead><tbody>${cuerpo}</tbody></table></div>
     <p class="rep-cpk-nota">${NOTA_CPK_BASE}</p>${hayFiltroSeccional() && cpkGrupo !== 'sucursal' ? html`<p class="rep-cpk-nota">${NOTA_SUCURSAL_SELECTOR}</p>` : ''}</details>`);
   cont.querySelector('details').open = abierta;
 }
@@ -233,8 +232,6 @@ function exportCsv() {
   });
 }
 
-const fmtDate = s => s ? new Date(s).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
-
 function buildDoc(rows, truncated, actual) {
   const r = resumenFlota(rows);
   const n = scopeNames();
@@ -243,12 +240,12 @@ function buildDoc(rows, truncated, actual) {
   const porVeh = joinHtml(r.vehiculos.map(v => html`<tr><td>${etiquetaCoche(v.nombre)}</td><td>${v.patente || '—'}</td><td>${v.neumaticos}</td><td>${v.nuevo}</td><td>${v.pocoDesgaste}</td><td>${v.mayorDesgaste}</td><td>${v.limite}</td><td>${v.desconocido}</td></tr>`));
   const detalle = joinHtml(r.neumaticos.map(t => html`<tr>
     <td>${etiquetaCoche(t.nombre)}</td><td>${t.patente || '—'}</td><td>Pos. ${t.posicion ?? '—'}</td><td>${t.idneumatico ?? '—'}</td>
-    <td style="font-weight:700;color:${COLOR[t.estado]}">${LABEL[t.estado]}</td><td>${fmtMm(t.minimo)}</td><td>${fmtMm(t.promedio)}</td><td>${fmtDate(t.created_at)}</td></tr>`));
+    <td style="font-weight:700;color:${COLOR[t.estado]}">${LABEL[t.estado]}</td><td>${fmtMm(t.minimo)}</td><td>${fmtMm(t.promedio)}</td><td>${fmtFecha(t.created_at)}</td></tr>`));
   return html`<!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet"><title>Reporte NEUMET · ${titulo}</title>
+<html lang="es"><head><meta charset="UTF-8"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&display=swap" rel="stylesheet"><title>Reporte NEUMET · ${titulo}</title>
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;color:#383424;padding:40px;font-size:16px}
+  body{font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,sans-serif;color:#383424;padding:40px;font-size:16px}
   @media print{body{padding:20px}}
   .header{padding-bottom:20px;border-bottom:2px solid #383424;margin-bottom:24px}
   .brand{font-size:20px;font-weight:700}.brand span{color:#615A3F}
@@ -258,20 +255,20 @@ function buildDoc(rows, truncated, actual) {
   .kpi{flex:1;border:1px solid #e5e5ea;border-radius:10px;padding:12px;text-align:center}
   .kpi-n{font-size:20px;font-weight:700}.kpi-l{font-size:13px;color:#615A3F}
   .kpi.nuevo .kpi-n,.kpi.poco .kpi-n{color:#1a7f37}.kpi.mayor .kpi-n{color:#b25000}.kpi.limite .kpi-n{color:#c0392b}
-  h3{font-size:13px;text-transform:uppercase;color:#615A3F;margin:22px 0 10px}
+  h3{font-size:16px;color:#615A3F;margin:22px 0 10px}
   table{width:100%;border-collapse:collapse;font-size:16px}
-  th{background:#EBEBEB;padding:8px 10px;text-align:left;font-size:13px;text-transform:uppercase;color:#615A3F}
+  th{background:#EBEBEB;padding:8px 10px;text-align:left;font-size:13px;color:#615A3F}
   td{padding:8px 10px;border-bottom:1px solid #f2f2f2}
   .footer{margin-top:28px;padding-top:12px;border-top:1px solid #e5e5ea;font-size:13px;color:#615A3F}
 </style></head><body>
 <div class="header"><div class="brand">NEU<span>MET</span></div>
-<div class="meta"><strong>${titulo}</strong><br>${actual ? 'Neumáticos montados hoy' : 'Última medición de cada posición en el rango'} · Generado el ${fmtDate(new Date().toISOString())}</div></div>
+<div class="meta"><strong>${titulo}</strong><br>${actual ? 'Neumáticos montados hoy' : 'Última medición de cada posición en el rango'}. Generado el ${fmtFecha(new Date().toISOString())}</div></div>
 ${truncated ? html`<div class="warn">Datos incompletos: se alcanzó el tope de ${MAX_ROWS} mediciones.</div>` : ''}
-<div class="kpis">${kpi('total', r.neumaticos.length, 'Neumáticos')}${kpi('nuevo', r.nuevo, `${ESTADOS.bueno.texto} (≥8mm)`)}${kpi('poco', r.pocoDesgaste, `${ESTADOS.poco.texto} (5–7.9mm)`)}${kpi('mayor', r.mayorDesgaste, `${ESTADOS.mayor.texto} (3–4.9mm)`)}${kpi('limite', r.limite, `${ESTADOS.limite.texto} (<3mm)`)}</div>
+<div class="kpis">${kpi('total', r.neumaticos.length, 'Neumáticos')}${kpi('nuevo', r.nuevo, `${ESTADOS.bueno.texto} (≥8 mm)`)}${kpi('poco', r.pocoDesgaste, `${ESTADOS.poco.texto} (5–7,9 mm)`)}${kpi('mayor', r.mayorDesgaste, `${ESTADOS.mayor.texto} (3–4,9 mm)`)}${kpi('limite', r.limite, `${ESTADOS.limite.texto} (<3 mm)`)}</div>
 ${n.vehiculo ? '' : html`<h3>Resumen por vehículo</h3><table><thead><tr><th>Vehículo</th><th>Matrícula</th><th>Neumáticos</th><th>${ESTADOS.bueno.texto}</th><th>${ESTADOS.poco.texto}</th><th>${ESTADOS.mayor.texto}</th><th>${ESTADOS.limite.texto}</th><th>${ESTADOS.sinDatos.texto}</th></tr></thead><tbody>${porVeh}</tbody></table>`}
 <h3>Estado por neumático</h3>
 <table><thead><tr><th>Vehículo</th><th>Matrícula</th><th>Posición</th><th>ID neumático</th><th>Estado</th><th>Mínimo (decide el estado)</th><th>Promedio (informativo)</th><th>Última medición</th></tr></thead><tbody>${detalle}</tbody></table>
-<div class="footer">NEUMET · Sistema de gestión de neumáticos</div>
+<div class="footer">NEUMET</div>
 </body></html>`;
 }
 

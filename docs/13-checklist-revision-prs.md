@@ -38,6 +38,7 @@ Autor y revisor comprueban, con una prueba que falla sin el arreglo, cada caso a
 - Se rechaza si hay texto cortado, elementos superpuestos, tablas desbordadas, contraste insuficiente o dependencia exclusiva del color.
 - Estilo: minimalista, colores apagados, un solo énfasis por pantalla. El rojo solo para lo realmente crítico.
 - ¿El PR declara los clics de las tareas frecuentes que toca y no los aumenta sin justificación? (ver `docs/14-guia-de-textos.md`, sección 5)
+- ¿El cambio se hizo y se repasó con la skill `unslop-ui`, y el PR indica qué puntos se aplicaron, qué se dejó a propósito y qué no se revisó? Sin eso no se fusiona (regla de `CLAUDE.md`; ante contradicción manda la skill sobre `docs/12`, `docs/14` y las demás decisiones de diseño, y el PR actualiza el documento o la prueba que quede desfasado).
 - **Pregunta fija sobre el menú:** ¿el PR agrega, mueve, renombra o duplica algo del menú o de una pestaña? ¿Dónde lo buscaría un operario? Si la respuesta es «en dos lugares» o «no es evidente», se rechaza o se justifica por escrito. La fuente de verdad es [docs/12](12-mapa-navegacion.md) (sección 4): el PR la actualiza en el mismo cambio y el revisor la compara con el menú que ve.
 
 ## 4. Copy (textos de la interfaz)

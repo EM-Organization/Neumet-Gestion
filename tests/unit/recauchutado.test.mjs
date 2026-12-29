@@ -104,10 +104,10 @@ describe('traducirErrorRecauchutado', () => {
 });
 
 test('etiquetaBanda: sin jerga de «vida»', () => {
-  assert.equal(etiquetaBanda(0), 'Banda original');
-  assert.equal(etiquetaBanda(1), 'Recauchutado nº 1');
-  assert.equal(etiquetaBanda('2'), 'Recauchutado nº 2');
-  assert.equal(etiquetaBanda(null), 'Banda original');
+  assert.equal(etiquetaBanda(0), 'Sin recauchutar');
+  assert.equal(etiquetaBanda(1), 'Recauchutado 1');
+  assert.equal(etiquetaBanda('2'), 'Recauchutado 2');
+  assert.equal(etiquetaBanda(null), 'Sin recauchutar');
 });
 
 // H18: sugerencias de proveedor y aviso del envío.

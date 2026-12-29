@@ -1,10 +1,12 @@
 import { db } from '../core/supabase.js';
 import { SUPABASE_URL, SUPABASE_KEY } from '../core/config.js';
 import { html, setHtml, joinHtml } from '../core/html.js';
-import { showToast, setStatus, userError, confirmDialog, avatarFor } from '../core/ui.js';
+import { showToast, setStatus, userError, confirmDialog } from '../core/ui.js';
+import { estadoVacio, filaEstado } from '../core/componentes.js';
 import { onLogin, onLogout } from '../core/auth.js';
 import { registerView } from '../core/nav.js';
 import { ACTIONS } from '../core/actions.js';
+import { plural } from '../domain/formato.js';
 import { validarAlta, cuerpoCrearCliente, mensajeErrorCrearCliente, clientesVisibles, clientStatus, estaEliminado } from '../domain/clientes.js';
 
 const SEL='id,nombre,created_at,auth_user_id,deleted_at, dispositivos(id,mac_address,activo), vehiculos(id)';
@@ -59,38 +61,32 @@ function renderClientes(){
   document.getElementById('stat-nodev').textContent=noDevs;
 
   if(!clients.length||(!filtered.length&&!q)){
-    setHtml(tbody, html`<tr><td colspan="5"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><div class="empty-title">Sin clientes registrados</div><div class="empty-sub">Usar «Nuevo cliente» para crear el primero</div></div></td></tr>`);
+    setHtml(tbody, filaEstado(5, estadoVacio('Sin clientes registrados','Usar «Nuevo cliente» para crear el primero')));
     return;
   }
   if(!filtered.length){
-    setHtml(tbody, html`<tr><td colspan="5"><div class="empty-state"><div class="empty-title">Sin resultados</div><div class="empty-sub">Cambiar la búsqueda</div></div></td></tr>`);
+    setHtml(tbody, filaEstado(5, estadoVacio('Ningún cliente coincide','Cambiar la búsqueda')));
     return;
   }
 
   setHtml(tbody, joinHtml(filtered.map(c=>{
-    const st=clientStatus(c), av=avatarFor(c.id), del=estaEliminado(c);
+    const st=clientStatus(c), del=estaEliminado(c);
     const disps=c.dispositivos||[];
-    const dispCount=disps.length;
-    const dispActivos=disps.filter(d=>d.activo).length;
-    const dispHtml=dispCount===0
-      ?html`<span style="color:var(--text-tertiary);font-size:var(--t-texto)">—</span>`
-      :html`<div style="display:flex;flex-direction:column;gap:3px">
-          <span class="badge ${dispActivos>0?'blue':''}">● ${dispCount} dispositivo${dispCount!==1?'s':''}</span>
-          ${disps.map(d=>html`<span class="mono-cell" style="font-size:var(--t-nota);color:var(--text-secondary)">${d.mac_address}</span>`)}
-        </div>`;
-    return html`<tr style="${del?'opacity:.55':''}" data-deleted="${del?'1':'0'}">
+    const dispHtml=disps.length
+      ?html`${plural(disps.length,'dispositivo')}${disps.map(d=>html`<span class="seg-sub">${d.mac_address}</span>`)}`
+      :'—';
+    // Solo lo que se aparta de lo normal lleva etiqueta de color.
+    const estadoHtml=st.cls==='green'?st.lbl:html`<span class="badge ${st.cls}">${st.lbl}</span>`;
+    return html`<tr data-deleted="${del?'1':'0'}" data-cliente="${c.id}">
       <td class="id-cell">#${c.id}</td>
-      <td><div class="name-cell"><div class="name-av ${av}">${c.nombre[0].toUpperCase()}</div>${del?c.nombre:html`<button type="button" class="link-fila" data-action="abrirFichaCliente" data-args="[${c.id}]">${c.nombre}</button>`}</div></td>
+      <td>${del?c.nombre:html`<button type="button" class="link-fila" data-action="abrirFichaCliente" data-args="[${c.id}]">${c.nombre}</button>`}</td>
       <td>${dispHtml}</td>
-      <td><span class="badge ${st.cls}">● ${st.lbl}</span></td>
+      <td>${estadoHtml}</td>
       <td><div class="actions">
-        ${del?html`<span style="font-size:var(--t-nota);color:var(--text-tertiary)">Eliminado</span>`:html`<button class="icon-btn" data-action="abrirFichaCliente" data-args="[${c.id}]" title="Abrir ficha" aria-label="Abrir ficha de ${c.nombre}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        </button>
-        <button class="icon-btn" data-a="edit" data-id="${c.id}" title="Editar">
+        ${del?'':html`<button type="button" class="icon-btn" data-a="edit" data-id="${c.id}" title="Editar" aria-label="Editar ${c.nombre}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
-        <button class="icon-btn danger" data-a="del" data-id="${c.id}" title="Eliminar">
+        <button type="button" class="icon-btn danger" data-a="del" data-id="${c.id}" title="Eliminar" aria-label="Eliminar ${c.nombre}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>`}
       </div></td>
@@ -114,9 +110,9 @@ ACTIONS.openClienteModal=function(mode,id){
   document.getElementById('f-name').value='';
   document.getElementById('f-email').value='';
   document.getElementById('f-password').value='';
+  mostrarClave(false);
   if(mode==='create'){
     document.getElementById('cli-modal-title').textContent='Nuevo cliente';
-    document.getElementById('cli-modal-sub').textContent='Sin contraseña, el cliente recibe una invitación por correo';
     save.textContent='Crear cliente';
     fn.style.display='block'; fe.style.display='block'; fp.style.display='block';
   } else {
@@ -124,14 +120,18 @@ ACTIONS.openClienteModal=function(mode,id){
     document.getElementById('f-name').value=c.nombre;
     fn.style.display='block'; fe.style.display='none'; fp.style.display='none';
     document.getElementById('cli-modal-title').textContent='Editar cliente';
-    document.getElementById('cli-modal-sub').textContent=c.nombre;
-    save.textContent='Guardar';
+    save.textContent='Guardar cliente';
   }
   document.getElementById('modal-cliente').classList.add('show');
   setTimeout(()=>document.getElementById('f-name').focus(),60);
 };
 ACTIONS.closeClienteModal=()=>document.getElementById('modal-cliente').classList.remove('show');
-ACTIONS.togglePassword=()=>{ const i=document.getElementById('f-password'); i.type=i.type==='password'?'text':'password'; };
+function mostrarClave(visible){
+  const boton=document.getElementById('f-password-ver'), accion=visible?'Ocultar':'Mostrar';
+  document.getElementById('f-password').type=visible?'text':'password';
+  boton.textContent=accion; boton.setAttribute('aria-label',`${accion} contraseña`);
+}
+ACTIONS.togglePassword=()=>mostrarClave(document.getElementById('f-password').type==='password');
 
 ACTIONS.saveCliente=async function(){
   const name=document.getElementById('f-name').value.trim();
@@ -145,25 +145,24 @@ ACTIONS.saveCliente=async function(){
       if(!v.ok){ showToast(v.error,true); return; }
       const created=await createClient_(cuerpoCrearCliente(v));
       clients.unshift(created);
-      showToast(v.password?`${name} creado correctamente`:`${name} creado: se envió una invitación a ${email}`);
+      showToast(v.password?`${name} creado`:`${name} creado: se envió una invitación a ${email}`);
     } else {
       if(!name){ showToast('Falta el nombre',true); return; }
       const {data,error}=await db.from('clientes').update({nombre:name}).eq('id',activeId).select(SEL).single();
       if(error) throw error;
       const idx=clients.findIndex(c=>c.id===activeId);
       if(idx>=0) clients[idx]=data;
-      showToast('Cliente actualizado');
     }
     ACTIONS.closeClienteModal(); renderClientes();
   } catch(e){ showToast(e.userMessage||userError(e),true); }
-  finally{ btn.disabled=false; btn.textContent=modalMode==='create'?'Crear cliente':'Guardar'; }
+  finally{ btn.disabled=false; btn.textContent=modalMode==='create'?'Crear cliente':'Guardar cliente'; }
 };
 
 ACTIONS.removeClient=async function(id){
   const c=clients.find(c=>c.id===id);
-  const ok=await confirmDialog(`Eliminar cliente`,`¿Eliminar a "${c.nombre}"? Se desactivarán sus vehículos y dispositivos; los datos históricos se conservan.`,'Eliminar',true);
+  const ok=await confirmDialog(`Eliminar cliente`,`¿Eliminar a «${c.nombre}»? Deja de aparecer en la lista y sus vehículos y dispositivos quedan inactivos. Los datos históricos se conservan.`,'Eliminar',true);
   if(!ok) return;
-  try{ await deleteClient(id); clients=showDeleted?clients.map(x=>x.id===id?{...x,deleted_at:new Date().toISOString()}:x):clients.filter(c=>c.id!==id); showToast(`${c.nombre} eliminado`); renderClientes(); }
+  try{ await deleteClient(id); clients=showDeleted?clients.map(x=>x.id===id?{...x,deleted_at:new Date().toISOString()}:x):clients.filter(c=>c.id!==id); renderClientes(); }
   catch(e){ showToast(userError(e),true); }
 };
 
@@ -175,6 +174,11 @@ onLogout(()=>{ clients=[]; showDeleted=false; });
 
 export function init(){
   document.getElementById('search-clientes').addEventListener('input',renderClientes);
+  // La fila entera abre la ficha; el nombre sigue siendo el botón para el teclado.
+  document.getElementById('tbody-clientes').addEventListener('click',e=>{
+    const tr=e.target.closest('tr[data-cliente]');
+    if(tr&&tr.dataset.deleted==='0'&&!e.target.closest('button')&&!String(getSelection())) ACTIONS.abrirFichaCliente(Number(tr.dataset.cliente));
+  });
   document.getElementById('chk-clientes-deleted').addEventListener('change',e=>{ showDeleted=e.target.checked; loadClients(); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape') ACTIONS.closeClienteModal(); });
 }

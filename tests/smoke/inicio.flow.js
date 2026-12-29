@@ -33,7 +33,7 @@ window.inicioFlow = async function(w, d, sleep, fail, log, cliMode){
   if(um.length !== 4) fail('inicio('+rol+'): últimas mediciones: se esperaban 4 vehículos, hay '+um.length);
   else {
     var t0 = um[0].textContent.replace(/\s+/g, ' ');
-    if(!/Coche 101/.test(t0) || /Camión/.test(t0) || /Coche 101 · Coche/.test(t0) || !/AB123CD/.test(t0) || !/14\/6\/2026/.test(t0)) fail('inicio('+rol+'): últimas mediciones: falta nombre, matrícula, coche o fecha: '+t0);
+    if(!/Coche 101/.test(t0) || /Camión/.test(t0) || /Coche 101 · Coche/.test(t0) || !/AB123CD/.test(t0) || !/14\/06\/2026/.test(t0)) fail('inicio('+rol+'): últimas mediciones: falta nombre, matrícula, coche o fecha: '+t0);
     // Una fila por vehículo: el peor cambio (estado primero, luego la mayor caída) y su diferencia en mm.
     if(!/Buen estado/.test(t0) ||!/\u22120,4/.test(t0)) fail('inicio('+rol+'): últimas mediciones: falta la comparativa: '+t0);
     // Sin repetir «(informativo)» por fila: va una vez en el pie del bloque.
@@ -96,13 +96,14 @@ window.inicioFlow = async function(w, d, sleep, fail, log, cliMode){
   var coloreadas = all('#inicio-contenido .mini-veh .mv-rueda[fill]').length;
   if(!coloreadas) fail('inicio('+rol+'): ruedas sin color por desgaste');
   var btnPx = cardPx.querySelector('button.inicio-ver');
-  if(!btnPx || !/^Ver /.test(btnPx.textContent)) fail('inicio('+rol+'): falta el botón "Ver coche"');
+  if(!btnPx || !btnPx.textContent.trim()) fail('inicio('+rol+'): el nombre del vehículo no es un enlace');
   else {
     var argsPx = JSON.parse(btnPx.dataset.args);
-    btnPx.click(); await sleep(900);
-    if(!$('#view-vehiculo-detalle').classList.contains('active')) fail('inicio('+rol+'): "Ver coche" no abre el detalle');
+    // Clic en la fila, fuera del nombre: hace lo mismo que el nombre.
+    cardPx.querySelector('.inicio-fila-causa').click(); await sleep(900);
+    if(!$('#view-vehiculo-detalle').classList.contains('active')) fail('inicio('+rol+'): la fila no abre el detalle');
     var sel = $('#vd-diagrama .vd-rueda.sel');
-    if(argsPx.length !== 2 || !sel || Number(sel.dataset.pos) !== Number(argsPx[1])) fail('inicio('+rol+'): "Ver coche" no selecciona la rueda '+argsPx[1]);
+    if(argsPx.length !== 2 || !sel || Number(sel.dataset.pos) !== Number(argsPx[1])) fail('inicio('+rol+'): la fila no selecciona la rueda '+argsPx[1]);
     $('.nav-item[data-view="inicio"]').click(); await sleep(600);
   }
   // Sin buscador propio en Inicio: el de la barra superior es el único y se ve en esta pantalla.
