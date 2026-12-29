@@ -61,3 +61,4 @@ CI corre Postgres 16; producción es 17. Ambos deben pasar. Un PR no se fusiona 
 | `neumet-aplicar-migracion` | `db push` con dry-run y verificación, antes de fusionar |
 | `neumet-operar` | Desplegar funciones, regenerar demo, limpiar worktrees y ramas (`demo` solo a pedido) |
 | `neumet-docs-sync` | Detectar y corregir desfases entre docs y código |
+| `unslop-ui` | Revisar pantallas contra 50 hábitos de interfaz genérica. Copia fija de terceros (ver su `ORIGEN.md`); si contradice `docs/14`, manda `docs/14` |
