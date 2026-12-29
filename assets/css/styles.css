@@ -122,7 +122,7 @@
   .search input::placeholder { color: var(--text-secondary); }
   .search input:focus { border-color: var(--accent-dark); }
   .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 13px; height: 13px; color: var(--text-tertiary); pointer-events: none; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; font-size: var(--t-texto); font-family: var(--font); font-weight: 400; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); cursor: pointer; transition: all .12s; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; font-size: var(--t-texto); font-family: var(--font); font-weight: 400; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
   .btn:hover:not(:disabled) { background: var(--surface-secondary); }
   .btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn svg { width: 13px; height: 13px; }
@@ -872,10 +872,11 @@
   .table-wrap .alert-tabla { min-width: 0; }
   .alert-tabla thead { display: none; }
   .alert-tabla, .alert-tabla tbody { display: block; }
-  .alert-tabla tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .alert-tabla tr { display: block; padding: 10px 12px; border-bottom: 1px solid var(--border); }
   .alert-tabla td { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 0; padding: 4px 0; text-align: right; }
   .alert-tabla td::before { content: attr(data-label); font-size: var(--t-nota); color: var(--text-secondary); text-align: left; flex: none; }
-  .alert-tabla td:last-child { flex-direction: column; align-items: stretch; text-align: left; }
+  .alert-tabla td:last-child { flex-flow: row wrap; justify-content: flex-start; gap: 8px; }
+  .alert-acc > * + * { margin-left: 0; }
   .alert-tabla td:last-child::before { display: none; }
   .alert-acciones { justify-content: flex-end; }
 }
@@ -1225,9 +1226,12 @@ th.num, td.num, .ciclo-tabla th.num, .ciclo-tabla td.num, .sec-tabla th.num { te
 #sec-lista, #sec-vehiculos, #sec-dispositivos, #sec-usuarios { overflow-x: auto; }
 
 /* ── Alturas y encuadre comunes ── */
-/* Botones, buscadores y selectores de una misma fila miden lo mismo; los botones de fila de tabla (.stk-btn, td) siguen compactos. */
-.page-header .btn, .toolbar .btn, .stk-barra .btn, .modal-footer .btn, .rep-actions .btn,
-.toolbar .search input, .toolbar select, .flota-select, .select-filter { min-height: var(--control-h); }
+/* Botones, buscadores y selectores de una misma fila miden lo mismo; los botones de fila de tabla (.stk-btn, td) siguen compactos.
+   En móvil rigen los 44 px táctiles. */
+@media (min-width: 641px) {
+  .page-header .btn, .toolbar .btn, .stk-barra .btn, .modal-footer .btn, .rep-actions .btn,
+  .toolbar .search input, .toolbar select, .flota-select, .select-filter { min-height: var(--control-h); }
+}
 .page-header .btn svg, .toolbar .btn svg, .stk-barra .btn svg { width: 16px; height: 16px; flex: none; }
 .page-actions .btn { white-space: nowrap; }
 .inicio-cols { align-items: stretch; }
