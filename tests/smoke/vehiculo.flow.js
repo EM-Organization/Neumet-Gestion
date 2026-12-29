@@ -107,6 +107,12 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
   escribir('zzzz'); await sleep(100);
   if(filas().length !== 0 || !$('#veh-lista .empty-state')) fail('detalle: sin resultados deberia explicar que hacer');
 
+  // Filtro, orden y búsqueda quedan en la entrada del historial: sobreviven a la recarga y a «atrás».
+  var fe0 = $('#filter-estado-veh'); fe0.value = 'mayor_desgaste'; fe0.dispatchEvent(new w.Event('change', {bubbles: true})); await sleep(50);
+  var guardado = w.history.state && w.history.state.estado;
+  if(!guardado || guardado.estado !== 'mayor_desgaste' || guardado.q !== 'zzzz') fail('detalle: los filtros no quedaron en el historial: ' + JSON.stringify(w.history.state));
+  fe0.value = ''; fe0.dispatchEvent(new w.Event('change', {bubbles: true}));
+
   // Enter con una sola coincidencia exacta abre directo (patente)
   var inp = escribir('AB123CD'); await sleep(100);
   enter(inp); await sleep(900);
@@ -254,7 +260,7 @@ window.detalleFlow = async function(w, d, sleep, fail, log){
     if(!destinoRet || destinoRet.value !== 'baja') fail('detalle RN-08: en desgaste límite Retirar debe venir con Baja marcada: '+(destinoRet && destinoRet.value));
     if($('#ret-motivo').dataset.tipo !== 'baja') fail('detalle RN-08: el motivo debe ser del catálogo de baja: '+$('#ret-motivo').dataset.tipo);
     if($('#ret-stock-wrap').style.display !== 'none') fail('detalle RN-08: con Baja no debe mostrarse el retorno a stock');
-    if(!/obligatorio/.test($('#ret-motivo-opt').textContent)) fail('detalle RN-08: el motivo de baja debe figurar como obligatorio');
+    if(/opcional/.test($('label[for="ret-motivo"]').textContent)) fail('detalle RN-08: el motivo de baja no es opcional');
     $('#modal-retirar [data-action="neumatico-retirar-cerrar"]').click(); await sleep(300);
   }
   // Móvil (390 px): el encabezado visible de la última columna es «Prom.»; «Promedio» queda como nombre accesible.

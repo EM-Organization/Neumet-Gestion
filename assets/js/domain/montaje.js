@@ -57,7 +57,7 @@ export function resumenLibres(libres) {
   const aux = (libres || []).some(p => p.auxilio);
   const r = ruedas === 1 ? '1 posición libre' : `${ruedas} posiciones libres`;
   if (!aux) return r;
-  return ruedas ? `${r} · auxilio libre` : 'Auxilio libre';
+  return ruedas ? `${r} y el auxilio` : 'auxilio libre';
 }
 
 // Lista del modal «Del stock»: solo cubiertas montables que coinciden con el texto (quema, marca o modelo).

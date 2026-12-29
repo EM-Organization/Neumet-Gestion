@@ -21,7 +21,7 @@ window.cambioFlow = async function(w, d, sleep, fail, log){
   // H3: nada viene elegido. El placeholder cuenta como opción, así que hace falta al menos un lote después de él
   if($('#cambio-stock').options.length < 2) fail('cambio: no lista el stock del cliente');
   if($('#cambio-stock').value !== '' || $('#cambio-stock').options[0].textContent.trim() !== 'Elegir lote') fail('cambio: el lote no debe venir elegido');
-  if(!$('#cambio-resumen').textContent) fail('cambio: sin resumen');
+  if($('#cambio-resumen').textContent) fail('cambio: sin neumático elegido no hay resumen: ' + $('#cambio-resumen').textContent);
 
   // Campos separados: km que ya traía el neumático (0 por defecto), número de quema y odómetro del vehículo (opcional)
   if($('#cambio-km-previos').value !== '0') fail('cambio: los km previos deben empezar en 0: ' + $('#cambio-km-previos').value);

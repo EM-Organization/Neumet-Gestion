@@ -12,7 +12,7 @@ window.cicloFlow = async function(w, d, sleep, fail, log){
   if($('#modal-ciclo [data-action="neumatico-cambiar"]') || $('#ciclo-cambio-pos') || $('#ciclo-cambio-btn') || $('#ciclo-cambio').children.length) fail('ciclo: el equipo Neumet ve «Cambiar neumático»: ' + $('#ciclo-cambio').textContent);
 
   // El costo del evento llega de eventos_costos (la base no entrega la columna por select): se muestra al admin
-  if($('#ciclo-timeline').textContent.indexOf('costo 230.5') === -1) fail('ciclo: la línea de tiempo no muestra el costo del montaje: ' + $('#ciclo-timeline').textContent.slice(0, 200));
+  if($('#ciclo-timeline').textContent.indexOf('costo 230,50') === -1) fail('ciclo: la línea de tiempo no muestra el costo del montaje: ' + $('#ciclo-timeline').textContent.slice(0, 200));
   if(!w.__preciosFx.rpcs.some(function(r){ return r.name === 'eventos_costos' && r.args.p_vehiculo === 10; })) fail('ciclo: no pidió los costos del vehículo');
 
   // Sin etiquetas «P<n>»: las posiciones salen con nombre y, en la tabla de km, con mini vehículo
@@ -82,7 +82,7 @@ window.cicloEmpresaFlow = async function(w, d, sleep, fail, log){
   if(!$('#modal-ciclo').classList.contains('show')) { fail('ciclo-empresa: la entrada del detalle no abre el modal'); return; }
   // Mismo modal que la lista: el kilometraje es editable para el cliente y el título nombra el vehículo abierto
   if(!$('#ciclo-odo-input')) fail('ciclo-empresa: falta el formulario de kilometraje para el administrador de empresa');
-  if(!/Odómetro y ciclo de vida · /.test($('#ciclo-title').textContent)) fail('ciclo-empresa: título del modal: ' + $('#ciclo-title').textContent);
+  if($('#ciclo-title').textContent !== 'Odómetro y ciclo de vida' || !$('#ciclo-sub').textContent) fail('ciclo-empresa: título del modal: ' + $('#ciclo-title').textContent + ' / ' + $('#ciclo-sub').textContent);
   // La acción de la rueda ya cubre el cambio: el bloque «Cambiar neumático (taller)» no se duplica con un segundo botón primario
   if($('#ciclo-cambio-btn') || /Cambiar neumático \(taller\)/.test($('#ciclo-cambio').textContent)) fail('ciclo-empresa: el modal abierto desde el detalle repite «Cambiar neumático (taller)»');
   log.push('ciclo-empresa-flow: entrada desde el detalle abre el modal');

@@ -98,7 +98,7 @@ ACTIONS['vehiculo-eliminar-cerrar'] = function () { $('modal-veh-eliminar').clas
 ACTIONS['vehiculo-eliminar-confirmar'] = async function () {
   if (!ctx || ocupado || !esAdminEmpresa()) return;
   const r = validarEliminar({ vehiculoId: ctx.vehiculoId, total: ctx.total, sinQuema: ctx.sinQuema, destino: destinoElegido() });
-  if (!r.ok) { $('veh-elim-error').textContent = r.error; showToast(r.error, true); return; }
+  if (!r.ok) { $('veh-elim-error').textContent = r.error; return; }
   ocupado = true; enCurso(true);
   const mio = ctx; // la respuesta solo toca el diálogo del vehículo que la originó
   const coche = mio.nombre ? etiquetaCoche(mio.nombre) : '';

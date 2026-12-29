@@ -76,7 +76,7 @@ Una visita es el conjunto de mediciones de un vehículo en el mismo día (hora d
 |---|---|---|---|
 | Barra superior (todas menos Vehículos, también Inicio) | Buscador: Enter con una coincidencia, o elegir un resultado | Detalle de vehículo | Vehículos |
 | Barra superior (también Inicio) | Buscador con la quema de una cubierta que está en stock (resultado «Quema S-001 · En stock · …») | Stock filtrado por esa quema | Neumáticos (pestaña Stock) |
-| Cambio de neumático | «Cubierta del stock» (opción por defecto si hay) o «Lote del stock»; destino «Almacenar» con la sucursal donde queda | Detalle del vehículo (se refresca) | Vehículos |
+| Cambio de neumático | «Cubierta del stock» (opción por defecto si hay) o «Lote del stock»; destino «Stock» con la sucursal donde queda | Detalle del vehículo (se refresca) | Vehículos |
 | Inicio | Clic en la fila o en el nombre del vehículo, en «Requieren atención» | Detalle de vehículo (rueda señalada seleccionada) | Vehículos |
 | Inicio | Clic en la fila o en el nombre del vehículo, en «Próximos cambios» | Detalle de vehículo (rueda seleccionada) | Vehículos |
 | Inicio | «Ver alertas abiertas (N)» | Alertas, con el filtro «Abiertas» | Alertas |

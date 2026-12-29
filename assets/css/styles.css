@@ -425,6 +425,9 @@
   .alert-grupo { color:var(--text-secondary); font-size:var(--t-nota); }
   .ver-mas { display:block; margin:12px auto 0; }
   .odo-lista { list-style:none; padding:0; margin:0; max-height:50vh; overflow-y:auto; }
+  .odo-fila label { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .odo-fila .seg-sub { grid-column:1 / -1; }
+  .odo-matricula { color:var(--text-secondary); }
   .odo-fila { display:grid; grid-template-columns:1fr 130px; gap:4px 12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); }
   .odo-fila input { min-height:40px; text-align:right; font:inherit; padding:6px 10px; border:1px solid var(--border-strong); border-radius:9px; background:var(--surface); width:100%; }
   .odo-estado { grid-column:1 / -1; font-size:var(--t-nota); color:var(--text-secondary); }
@@ -454,7 +457,7 @@
   .alert-chip { display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border-strong); border-radius:999px; padding:5px 12px; font:inherit; font-size:var(--t-texto); font-weight:700; color:var(--text-primary); cursor:pointer; }
   .alert-chip.active { border-color:var(--accent-dark); background:var(--accent-light); }
   /* Odómetro y ciclo de vida */
-  .ciclo-modal { max-height: 90vh; }
+  .modal.ciclo-modal { width: 1040px; max-height: 90vh; }
   .ciclo-odo { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 18px; }
   .ciclo-odo-val { font-size: var(--t-titulo); font-weight: 700; color: var(--text-primary); }
   .ciclo-odo-form { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
@@ -462,17 +465,22 @@
   .ciclo-sub { font-size: var(--t-nota); color: var(--text-tertiary); }
   /* Cambio de neumático (taller) */
   .cambio-modal { width: 560px; max-height: 90vh; }
-  .cambio-actual { background: var(--bg, #f6f5f1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: var(--t-texto); }
+  .cambio-actual { margin-bottom: 16px; font-size: var(--t-texto); }
+  .cambio-actual-datos { display: flex; flex-wrap: wrap; gap: 0 16px; color: var(--text-secondary); }
+  .cambio-actual-datos span::first-letter { text-transform: uppercase; }
+  .cambio-modal .field-hint:empty { display: none; }
   .cambio-actual strong { font-weight: 700; }
-  .cambio-grupo { border: 0; padding: 0; margin: 0 0 14px; min-width: 0; }
+  .cambio-grupo { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
   .cambio-grupo legend { font-size: var(--t-texto); font-weight: 700; color: var(--text-secondary); padding: 0; margin-bottom: 6px; }
   .cambio-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
   .cambio-op { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 9px 10px; font-size: var(--t-texto); cursor: pointer; background: var(--surface); }
-  .cambio-op:has(input:checked) { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); }
+  .cambio-op:has(input:checked) { border-color: var(--accent-dark); background: var(--surface-2); }
+  @media (hover: hover) { .cambio-op:not(:has(input:disabled)):hover, .mont-fila:hover, .dist-op:hover { background: var(--surface-2); } }
   .cambio-op:has(input:disabled) { opacity: .6; cursor: not-allowed; }
   .veh-elim-motivo { display: block; font-size: var(--t-nota); }
   .cambio-op:focus-within { outline: 2px solid var(--accent-dark); outline-offset: 1px; }
   .cambio-resumen { font-size: var(--t-texto); color: var(--text-secondary); background: var(--accent-light); border-radius: 10px; padding: 9px 12px; min-height: 20px; }
+  .cambio-resumen:empty { visibility: hidden; } /* conserva el alto: el botón no se mueve al completar el último dato */
   .cambio-error { font-size: var(--t-texto); color: var(--danger); margin-top: 8px; min-height: 0; }
   .field-hint { font-size: var(--t-nota); color: var(--text-secondary); margin-top: 4px; }
   .ciclo-cambio { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 18px; }
@@ -480,6 +488,8 @@
   @media (max-width: 640px) { .cambio-opciones { grid-template-columns: 1fr; } }
   .ciclo-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-texto); margin-bottom: 16px; }
   .ciclo-tabla th, .ciclo-tabla td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .ciclo-tabla .mono-cell { white-space: nowrap; }
+  .ciclo-tabla .num { text-align: right; font-variant-numeric: tabular-nums; }
   #ciclo-km { overflow-x: auto; }
   .ciclo-tabla tr.ciclo-km-nota td { font-size: var(--t-nota); color: var(--text-secondary); padding-top: 0; }
   .ciclo-tabla tr:has(+ tr.ciclo-km-nota), .ciclo-tabla tr:has(+ tr.ciclo-km-nota) td { border-bottom: 0; }
@@ -492,10 +502,11 @@
     .ciclo-tabla tr.ciclo-km-nota { border-bottom: 1px solid var(--border); padding-top: 0; }
     .ciclo-tabla tr.ciclo-km-nota td { padding-bottom: 8px; }
   }
-  .ciclo-timeline { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
-  .ciclo-ev { border-left: 3px solid var(--accent-dark); background: var(--surface-secondary); border-radius: 6px; padding: 8px 12px; font-size: var(--t-texto); }
-  .ciclo-ev-baja { border-left-color: var(--danger); }
-  .ciclo-ev-reencauche, .ciclo-ev-reparacion { border-left-color: var(--warning); }
+  .ciclo-timeline { display: flex; flex-direction: column; }
+  .ciclo-ev { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: var(--t-texto); }
+  .ciclo-ev:last-child { border-bottom: 0; }
+  .ciclo-ev-head, .ciclo-ev-datos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+  .ciclo-ev-datos span:empty { display: none; }
   .ciclo-ev-notas { margin-top: 2px; color: var(--text-secondary); }
 
 /* ── Accesibilidad y coherencia (panel) ── */
@@ -538,7 +549,7 @@
 /* ── Vehículos: buscador y lista (cliente), pestañas con aire ── */
 .sub-tabs-bar { margin-bottom: 22px; }
 .search.search-grande { max-width: none; }
-.search.search-grande input { font-size: var(--t-texto); padding: 10px 12px 10px 36px; }
+.search.search-grande input { font-size: var(--t-texto); padding: 8px 12px 8px 36px; }
 .search.search-grande svg { left: 12px; width: 15px; height: 15px; }
 .veh-contador { font-size: var(--t-nota); color: var(--text-secondary); margin: 0 0 8px; }
 .veh-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -548,6 +559,9 @@
 .veh-fila-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .veh-fila-nombre { font-weight: 700; font-size: var(--t-texto); overflow-wrap: anywhere; }
 .veh-fila-meta { font-size: var(--t-texto); color: var(--text-secondary); font-family: var(--font); }
+.veh-fila-sucursal { flex: 1 1 160px; color: var(--text-secondary); }
+.veh-fila-tabla { cursor: pointer; }
+.veh-fila-tabla .actions .btn { white-space: nowrap; }
 .veh-fila-estado { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-size: var(--t-nota); color: var(--text-secondary); text-align: right; }
 /* La fila envuelve a cualquier ancho: si el estado (flex-shrink:0) no cabe junto a un nombre de al menos 160 px, baja a una línea propia.
    Un corte por media query dejaba una franja (481 px y más con panel angosto) donde el nombre se partía letra por letra. */
@@ -556,28 +570,27 @@
 .veh-fila-estado { margin-left: auto; min-width: 0; max-width: 100%; flex-shrink: 1; flex-wrap: wrap; justify-content: flex-end; }
 
 /* ── Detalle de vehículo: cabecera, diagrama y panel de neumático ── */
-.vd-cab { margin-bottom: 18px; }
+.vd-cab { margin-bottom: 16px; }
 .vd-cab-titulo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 /* Acciones de la cabecera: todas a la vista, a la derecha de la fila del título (sin menú «Más»). La principal va llena; «Eliminar vehículo»,
    lo único destructivo, queda al final y separada, con borde y texto en rojo suave (el rojo pleno se reserva al hover). */
-.vd-cab-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.vd-cab-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .vd-cab-acciones .btn { min-height: 40px; }
-.vd-cab-acciones .btn:not(.primary) { border: 1.5px solid var(--n-oliva); background: transparent; color: var(--n-oscuro); }
-.vd-cab-acciones .vd-cab-peligro { margin-left: 12px; border-color: var(--est-limite-stroke); color: var(--est-limite-sym); }
-.vd-cab-acciones .vd-cab-peligro:hover:not(:disabled) { background: var(--danger-bg); color: var(--danger); }
+.vd-cab-acciones .vd-cab-peligro { margin-left: auto; }
 .sec-acciones .suc-peligro { margin-left: 16px; }
 .sec-acciones .suc-peligro:hover { background: var(--danger-bg); color: var(--danger); }
 .vd-cab-titulo .btn:focus-visible { outline: 3px solid var(--n-oscuro); outline-offset: 2px; }
 .vd-cab h2 { font-size: var(--t-titulo); font-weight: 700; margin: 0; font-family: var(--font); overflow-wrap: anywhere; }
-.vd-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 20px; margin: 12px 0 0; }
+.vd-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 16px 0 0; }
 .vd-datos dt { font-size: var(--t-nota); color: var(--text-secondary); }
 .vd-datos dd { margin: 2px 0 0; font-size: var(--t-texto); font-weight: 700; overflow-wrap: anywhere; }
-.vd-layout { display: grid; grid-template-columns: minmax(300px, 432px) minmax(300px, 1fr); gap: 20px; align-items: start; }
+.vd-datos dd small { display: block; font-size: var(--t-nota); font-weight: 400; color: var(--text-secondary); }
+.vd-layout { display: grid; grid-template-columns: minmax(300px, 432px) minmax(300px, 1fr); gap: 16px; align-items: start; }
 .vd-layout > * { min-width: 0; }
 /* Tarjeta fija bajo la barra superior (docs/21 §6); solo si no cabe, su propio contenido se desplaza. */
 .vd-diagrama-card { position: sticky; top: calc(var(--vd-topbar) + 16px); max-height: calc(100vh - var(--vd-topbar) - 32px); overflow-y: auto; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
 .vd-panel { scroll-margin-top: calc(var(--vd-topbar) + 16px); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; min-height: 420px; }
-.vd-resumen { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.vd-resumen { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 /* Chips de estado: leyenda y filtro a la vez (docs/21 §5.1). Alto 32, radio 16, borde 1,5; el estado lo dicen símbolo y texto, no el color. */
 .vd-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 14px; border: 1.5px solid var(--n-oliva); background: var(--surface); color: var(--n-oscuro); font: inherit; font-size: var(--t-nota); font-weight: 700; cursor: pointer; }
 .vd-chip .vd-chip-sim { font-weight: 700; }
@@ -596,19 +609,18 @@
 .vd-chip-rayas { display: inline-block; width: 14px; height: 14px; border-radius: 3px; background: repeating-linear-gradient(45deg, var(--est-sinDatos-fill) 0 5px, var(--est-hatch) 5px 6px); border: 1px dashed var(--est-sinDatos-stroke); }
 .vd-flag-dot { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--est-bandera); color: var(--n-blanco); font-size: var(--t-nota); font-weight: 700; line-height: 1; flex: none; }
 /* Etiqueta de estado (panel y título): mismo estilo que el chip, alto 28, sin conteo ni rango. */
-.vd-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: 14px; border: 1.5px solid var(--n-oliva); font-size: var(--t-nota); font-weight: 700; color: var(--n-oscuro); background: var(--surface); }
+.vd-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; border: 0 solid var(--n-oliva); font-size: var(--t-nota); font-weight: 400; color: var(--n-oscuro); background: var(--surface); }
 .vd-tag.est-bueno { background: var(--est-bueno-fill); border-color: var(--est-bueno-stroke); }
 .vd-tag.est-poco { background: var(--est-poco-fill); border-color: var(--est-poco-stroke); }
 .vd-tag.est-mayor { background: var(--est-mayor-fill); border-color: var(--est-mayor-stroke); } .vd-tag.est-limite { background: var(--est-limite-fill); border-color: var(--est-limite-stroke); }
 .vd-tag.est-sinDatos { background: var(--est-sinDatos-fill); border-color: var(--est-sinDatos-stroke); border-style: dashed; }
 .vd-tag .vd-chip-sim { font-weight: 700; }
-.vd-p-estado { align-items: center; }
 .vd-diagrama { display: flex; justify-content: center; }
 .vd-svg { width: 100%; max-width: 320px; height: auto; display: block; }
 .vd-chasis { fill: rgba(56,52,36,0.04); stroke: rgba(56,52,36,0.35); stroke-width: 1; }
 .vd-cabina { fill: rgba(56,52,36,0.08); stroke: rgba(56,52,36,0.35); stroke-width: 1; }
 .vd-eje { stroke: rgba(56,52,36,0.18); stroke-width: 2; stroke-linecap: round; }
-.vd-txt-suave { fill: var(--text-secondary); font-family: var(--font); font-size: var(--t-nota); letter-spacing: 0.06em; }
+.vd-txt-suave { fill: var(--text-secondary); font-family: var(--font); font-size: var(--t-nota); }
 .vd-rueda { cursor: pointer; outline: none; }
 /* Neumático: un estado, un color (docs/21 §5.2). Trazo 2; seleccionado 3 en --n-oscuro; foco 3 con separación 2; atenuado por el filtro 0,35. */
 .vd-rueda rect.vd-goma { stroke-width: 2; }
@@ -637,11 +649,11 @@
 .vd-bandera text { fill: var(--n-blanco); font-family: var(--font); font-size: var(--t-nota); font-weight: 700; text-anchor: middle; }
 .vd-cerrar { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-secondary); font-size: var(--t-titulo); line-height: 1; display: grid; place-items: center; cursor: pointer; transition: all .12s; flex-shrink: 0; }
 .vd-cerrar:hover { background: var(--surface-secondary); color: var(--text-primary); }
-.vd-etiqueta { display: inline-flex; align-items: center; gap: 4px; font-size: var(--t-nota); color: var(--text-secondary); background: var(--surface-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; }
+.vd-etiqueta { font-size: var(--t-nota); color: var(--text-secondary); }
 .vd-etiqueta-pos { font-family: var(--font); }
 #vd-panel-body { display: block; }
 .vd-p-scroll { display: block; }
-.vd-p-sub { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.vd-p-sub { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
 .vd-panel { min-height: 420px; }
 .vd-pie { background: var(--surface); margin: 12px -20px -20px; padding: 12px 20px 16px; border-top: 1px solid var(--border); }
 #vd-chart-wrap { min-height: 190px; }
@@ -674,10 +686,11 @@
 .vd-p-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
 .vd-p-head h3 { font-size: var(--t-titulo); margin: 0; font-weight: 700; outline: none; }
 .vd-p-sub { font-size: var(--t-nota); color: var(--text-secondary); margin-top: 2px; }
-.vd-p-estado { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 6px; }
-.vd-p-razon { font-size: var(--t-texto); background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--text-primary); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
+.vd-p-razon { font-size: var(--t-texto); background: var(--warning-bg); color: var(--text-primary); border-radius: 8px; padding: 8px 12px; margin: 12px 0 0; }
 .vd-p-linea { display: block; margin-top: 2px; }
-.vd-panel h4 { font-size: var(--t-nota); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-secondary); margin: 16px 0 6px; }
+.vd-panel h4 { font-size: var(--t-texto); font-weight: 700; color: var(--text-primary); margin: 16px 0 8px; }
+.vd-panel .vd-datos-neum { margin: 0; }
+.vd-panel .vd-datos-neum dd { font-weight: 400; }
 .vd-mm-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-texto); table-layout: fixed; }
 .vd-mm-tabla th, .vd-mm-tabla td { padding: 4px 2px; overflow-wrap: anywhere; text-align: center; font-variant-numeric: tabular-nums; }
 .vd-mm-tabla th { font-weight: 400; font-size: var(--t-nota); color: var(--text-secondary); }
@@ -685,6 +698,10 @@
 .vd-p-nota { font-size: var(--t-nota); color: var(--text-secondary); margin: 4px 0 0; }
 .vd-p-texto { font-size: var(--t-texto); margin: 4px 0; }
 .vd-alertas, .vd-eventos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--t-texto); }
+.vd-eventos li { display: grid; grid-template-columns: 96px 1fr auto; gap: 0 16px; }
+.vd-ev-fecha { color: var(--text-secondary); }
+.vd-ev-fecha, .vd-ev-km { font-variant-numeric: tabular-nums; }
+.vd-ev-nota { grid-column: 2 / -1; font-size: var(--t-nota); color: var(--text-secondary); }
 .vd-chart { width: 100%; height: auto; display: block; }
 /* Gráfico de evolución (docs/21 §5.4): bandas por estado, línea 2, puntos coloreados por estado con aro blanco. */
 .vd-g-grid { stroke: rgba(56,52,36,0.10); stroke-width: 1; }
@@ -711,12 +728,12 @@
      diagrama queda fijo a la izquierda (.vd-diagrama-card, sticky). Las acciones del neumático quedan fijas al pie de la ventana. */
   .vd-panel { background: none; border: 0; padding: 0; min-height: 0; display: flex; flex-direction: column; }
   #vd-panel-body, .vd-p-scroll { display: flex; flex-direction: column; gap: 16px; }
+  .vd-p-head { padding-bottom: 0; border-bottom: 0; } /* aquí la cabecera es una tarjeta: no hay contenido que pase por debajo */
   .vd-panel-vacio { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
   .vd-panel .vd-pie { position: sticky; bottom: 16px; z-index: 5; margin: 16px 0 0; padding: 12px 16px 14px; border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: 0 6px 20px rgba(56,52,36,0.14); }
 }
-.vd-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+.vd-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; min-width: 0; }
 .vd-card > h4:first-child { margin-top: 0; }
-.vd-card-cab { padding-bottom: 14px; }
 .vd-cards-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .vd-cards-par > .vd-card { display: flex; flex-direction: column; align-items: flex-start; }
 .vd-cards-par .vd-datos-neum { align-self: stretch; }
@@ -732,7 +749,6 @@
   .vd-svg { max-width: 320px; }
   .vd-card { border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 12px 0; }
   .vd-card-cab { padding-top: 0; }
-  .vd-cab-acciones { margin-left: 0; width: 100%; }
 }
 .vd-rotar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .vd-rotar label { font-size: var(--t-nota); color: var(--text-secondary); flex: 1 1 100%; }
@@ -763,7 +779,7 @@
   /* El vehículo entero sin desplazar: con tres ejes, a 720 px de alto el último quedaba cortado. */
   .vd-svg { width: auto; max-width: 100%; max-height: max(310px, calc(100vh - 405px)); }
   .vd-pie { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 10px 20px 12px; position: relative; }
-  .vd-pie .vd-rotar { margin-top: 0; flex: 1 1 220px; flex-wrap: nowrap; }
+  .vd-pie .vd-rotar { margin-top: 0; flex: 1 1 220px; min-width: 0; flex-wrap: nowrap; } /* sin min-width: 0, las opciones largas del select parten el pie en dos filas y tapa las huellas */
   .vd-pie-largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .vd-pie .vd-rotar label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
@@ -910,9 +926,8 @@
 .pos-mini .mini-veh { height: 52px; }
 
 /* Montar y retirar neumáticos (detalle del vehículo) */
-.vd-vacio { border: 1px dashed var(--border-strong); border-radius: 12px; padding: 16px; margin-bottom: 4px; }
-.vd-vacio-titulo { font-size: var(--t-texto); font-weight: 700; }
-.vd-vacio-texto { font-size: var(--t-nota); color: var(--text-secondary); margin: 4px 0 12px; }
+.vd-vacio { width: 100%; }
+.vd-vacio-titulo { font-size: var(--t-texto); font-weight: 700; margin-bottom: 12px; }
 .vd-montar-mas { margin-left: auto; padding: 2px 8px; min-height: 0; font-size: var(--t-nota); }
 .vd-goma-vacia { fill: var(--surface); stroke: rgba(56,52,36,0.45); stroke-width: 1.4; stroke-dasharray: 4 3; }
 .vd-vacia:hover rect.vd-goma-vacia { stroke-width: 1.8; }
@@ -926,7 +941,7 @@
 .mont-tabs[hidden] { display: none; }
 .mont-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin: 0 0 12px; }
 .mont-tabs button { flex: 1; padding: 9px 12px; font: inherit; font-size: var(--t-texto); font-weight: 400; color: var(--text-secondary); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; min-height: 40px; }
-.mont-tabs button[aria-selected="true"] { color: var(--accent-dark); border-bottom-color: var(--accent-dark); font-weight: 700; }
+.mont-tabs button[aria-selected="true"] { color: var(--accent-dark); border-bottom-color: var(--accent-dark); }
 .mont-tabs button:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: -2px; }
 /* La activa se marca con la línea y el color, sin negrita: el cambio de grosor corría a las demás.
    Pestañas de Neumáticos (Stock | Recauchutado): mismo trazo que las de montaje, alineadas a la izquierda. */
@@ -935,13 +950,13 @@
 .tabs .tab[aria-selected="true"] { color: var(--accent-dark); border-bottom-color: var(--accent-dark); }
 .tabs .tab:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: -2px; }
 .mont-lista { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; margin-bottom: 14px; }
-.mont-fila { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 10px; cursor: pointer; background: var(--surface); font-size: var(--t-texto); }
+.mont-fila { display: grid; grid-template-columns: auto 1fr auto; gap: 0 12px; align-items: center; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 10px; cursor: pointer; background: var(--surface); font-size: var(--t-texto); }
 .mont-fila input { grid-row: 1 / span 2; }
-.mont-fila:has(input:checked) { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); }
+.mont-fila:has(input:checked) { border-color: var(--accent-dark); background: var(--surface-2); }
 .mont-fila:focus-within { outline: 2px solid var(--accent-dark); outline-offset: 1px; }
-.mont-quema { font-weight: 700; overflow-wrap: anywhere; }
-.mont-desc { color: var(--text-primary); overflow-wrap: anywhere; }
-.mont-meta { grid-column: 2; font-size: var(--t-nota); color: var(--text-secondary); }
+.mont-quema { grid-column: 2; font-weight: 700; overflow-wrap: anywhere; }
+.mont-desc { grid-column: 2; color: var(--text-primary); overflow-wrap: anywhere; }
+.mont-meta { grid-area: 1 / 3 / span 2; display: flex; flex-direction: column; gap: 4px; text-align: right; font-size: var(--t-nota); color: var(--text-secondary); }
 .mont-vacio { font-size: var(--t-texto); color: var(--text-secondary); padding: 8px 2px; }
 @media (max-width: 640px) { .mont-lista { max-height: 200px; } }
 .reca-lista-cubiertas { max-height: 200px; overflow-y: auto; margin: 8px 0; border: 1px solid var(--border-strong); border-radius: 9px; }
@@ -1042,14 +1057,16 @@
 /* ── Selector de distribución con pictogramas (alta de vehículo y cambio de distribución) ──
    Tarjetas de radio dentro de un fieldset. La tarjeta marcada se ve por el borde, el fondo y el radio, no solo por el color. */
 .dist-opciones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
-.dist-op { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px 8px; font-size: var(--t-texto); line-height: 1.3; text-align: center; cursor: pointer; background: var(--surface); }
-.dist-op input { margin: 0; }
-.dist-op:has(input:checked) { border-color: var(--accent-dark); box-shadow: 0 0 0 3px var(--accent-light); background: var(--surface-2); }
+.dist-op { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px; font-size: var(--t-texto); line-height: 1.3; cursor: pointer; background: var(--surface); }
+.dist-op input { margin: 0; flex: none; }
+.dist-texto { display: flex; flex-direction: column; min-width: 0; }
+.dist-texto small { font-size: var(--t-nota); color: var(--text-secondary); }
+.dist-op:has(input:checked) { border-color: var(--accent-dark); background: var(--surface-2); }
 .dist-op:focus-within { outline: 2px solid var(--accent-dark); outline-offset: 1px; }
-.dist-dibujo { width: 48px; height: 80px; color: var(--text-secondary); fill: currentColor; }
+.dist-dibujo { flex: none; width: 40px; height: 80px; color: var(--text-secondary); fill: currentColor; }
 .dist-dibujo line { stroke: currentColor; stroke-width: 2; }
 .dist-op:has(input:checked) .dist-dibujo { color: var(--text-primary); }
-.dist-sin-dibujo { width: 48px; height: 80px; }
+.dist-sin-dibujo { display: none; }
 @media (max-width: 640px) { .dist-opciones { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Asistente de reportes (docs/24 §2): el campo, la respuesta con su fuente y los reportes listos. Solo escritorio (docs/14 §5). */

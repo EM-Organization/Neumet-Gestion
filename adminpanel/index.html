@@ -321,11 +321,13 @@
             <div>
               <div class="page-title">Vehículos</div>
             </div>
+            <div class="page-actions">
             <button type="button" class="btn" id="btn-odometros" data-cliente-only style="display:none" data-action="odometrosAbrir">Cargar odómetros</button>
             <button type="button" class="btn primary" id="btn-veh-agregar" data-empresa-only style="display:none" data-action="vehiculoAgregarAbrir">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               Agregar vehículo
             </button>
+            </div>
           </div>
           <div class="toolbar">
             <div class="search search-grande">
@@ -343,7 +345,7 @@
               <option value="">Por urgencia</option>
               <option value="numero">Por número de coche</option>
             </select>
-            <select id="filter-cliente-veh" aria-label="Filtrar por cliente" style="background:var(--surface);border:1px solid var(--border-strong);border-radius:9px;padding:7px 12px;font-size:var(--t-texto);font-family:var(--font);color:var(--text-primary);outline:none;cursor:pointer;">
+            <select id="filter-cliente-veh" class="flota-select" aria-label="Filtrar por cliente">
               <option value="">Todos los clientes</option>
             </select>
             <button class="btn ghost" data-action="loadVehiculos">
@@ -358,13 +360,13 @@
           <div class="table-wrap" data-admin-only>
             <table>
               <thead><tr>
-                <th scope="col" style="width:60px">ID</th>
                 <th scope="col">Coche</th>
                 <th scope="col">Matrícula</th>
                 <th scope="col">Cliente</th>
                 <th scope="col">Ruedas</th>
                 <th scope="col">Estado</th>
-                <th scope="col" style="width:110px"></th>
+                <th scope="col">ID</th>
+                <th scope="col"><span class="sr-only">Acciones</span></th>
               </tr></thead>
               <tbody id="tbody-vehiculos">
                 <tr><td colspan="7"><div class="loading-state"><div class="spinner"></div>Cargando vehículos…</div></td></tr>
@@ -1093,8 +1095,11 @@
   <div class="modal modal-wide ciclo-modal">
     <div class="modal-header">
       <div class="modal-title" id="ciclo-title">Odómetro y ciclo de vida</div>
+      <div class="modal-sub" id="ciclo-sub"></div>
     </div>
     <div class="modal-body">
+      <div id="ciclo-carga"></div>
+      <div id="ciclo-cuerpo">
       <div id="ciclo-cambio" class="ciclo-cambio"></div>
       <div class="modal-section-title">Odómetro</div>
       <div id="ciclo-odo" class="ciclo-odo"></div>
@@ -1107,9 +1112,10 @@
       <div class="modal-section-title">Línea de tiempo</div>
       <div class="field"><select id="ciclo-filtro" data-change="cicloFiltro" aria-label="Filtrar por neumático"></select></div>
       <div id="ciclo-timeline" class="ciclo-timeline"></div>
+      </div>
     </div>
     <div class="modal-footer">
-      <button class="btn ghost" data-action="closeCicloVida">Cerrar</button>
+      <button class="btn" data-action="closeCicloVida">Cerrar</button>
     </div>
   </div>
 </div>
@@ -1125,11 +1131,10 @@
       <div id="cambio-actual" class="cambio-actual"></div>
       <fieldset class="cambio-grupo"><legend>Destino del neumático retirado</legend>
         <div id="cambio-destinos" class="cambio-opciones"></div></fieldset>
-      <div class="field"><label for="cambio-motivo">Motivo <span class="label-opt">(obligatorio)</span></label>
+      <div class="field"><label for="cambio-motivo">Motivo</label>
         <select id="cambio-motivo" data-change="neumatico-cambiar-resumen"></select></div>
       <div class="field" id="cambio-motivo-texto-wrap"><label for="cambio-motivo-texto">Texto del motivo</label>
-        <input id="cambio-motivo-texto" type="text" maxlength="300" data-change="neumatico-cambiar-resumen" autocomplete="off"/>
-        <div class="field-hint">Con «otro», describir el motivo (máx. 300 caracteres).</div></div>
+        <input id="cambio-motivo-texto" type="text" maxlength="300" data-change="neumatico-cambiar-resumen" autocomplete="off"/></div>
       <div id="cambio-retorno-wrap" class="cambio-retorno">
         <div class="field"><label for="cambio-retorno-suc">Sucursal donde queda en stock</label>
           <select id="cambio-retorno-suc" data-change="neumatico-cambiar-resumen"></select></div>
@@ -1155,7 +1160,7 @@
           </div>
           <div class="field"><label for="cambio-mm">Profundidad inicial en mm <span class="label-opt">(opcional)</span></label>
             <input id="cambio-mm" type="text" inputmode="decimal" maxlength="5" data-change="neumatico-cambiar-resumen" autocomplete="off"/>
-            <div class="field-hint">La de fábrica. Se completa sola si ya se cargó para esa marca y modelo.</div></div>
+            <div class="field-hint">De fábrica. Se completa sola si ya se cargó ese modelo.</div></div>
         </div>
         <div class="field-row" id="cambio-quema-km-wrap">
           <div class="field"><label for="cambio-quema">Número de quema <span class="label-opt">(opcional)</span></label>
@@ -1167,13 +1172,13 @@
       </fieldset>
       <div class="field"><label for="cambio-odo">Odómetro del vehículo <span class="label-opt" id="cambio-odo-opt">(opcional)</span></label>
         <input id="cambio-odo" type="number" inputmode="numeric" min="0" step="1" data-change="neumatico-cambiar-resumen"/>
-        <div class="field-hint" id="cambio-odo-hint">Lectura actual del vehículo, aparte de los km del neumático.</div></div>
+        <div class="field-hint" id="cambio-odo-hint"></div></div>
       <div id="cambio-resumen" class="cambio-resumen" aria-live="polite"></div>
       <div id="cambio-error" class="cambio-error" role="alert"></div>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" data-action="neumatico-cambiar-cerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="cambio-confirmar">Confirmar cambio</button>
+      <button type="submit" class="btn primary" id="cambio-confirmar">Cambiar neumático</button>
     </div>
   </form>
 </div>
@@ -1186,11 +1191,10 @@
       <div class="modal-sub" id="rotar-sub"></div>
     </div>
     <div class="modal-body">
-      <div class="field"><label for="rotar-motivo">Motivo <span class="label-opt">(obligatorio)</span></label>
+      <div class="field"><label for="rotar-motivo">Motivo</label>
         <select id="rotar-motivo" data-change="neumatico-rotar-resumen"></select></div>
       <div class="field" id="rotar-motivo-texto-wrap"><label for="rotar-motivo-texto">Texto del motivo</label>
-        <input id="rotar-motivo-texto" type="text" maxlength="300" data-change="neumatico-rotar-resumen" autocomplete="off"/>
-        <div class="field-hint">Con «otro», describir el motivo (máx. 300 caracteres).</div></div>
+        <input id="rotar-motivo-texto" type="text" maxlength="300" data-change="neumatico-rotar-resumen" autocomplete="off"/></div>
       <div class="field"><label for="rotar-odo">Odómetro del vehículo <span class="label-opt" id="rotar-odo-opt">(opcional)</span></label>
         <input id="rotar-odo" type="number" inputmode="numeric" min="0" step="1" data-change="neumatico-rotar-resumen"/>
         <div class="field-hint" id="rotar-odo-hint"></div></div>
@@ -1199,7 +1203,7 @@
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" data-action="neumatico-rotar-cerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="rotar-confirmar">Rotar</button>
+      <button type="submit" class="btn primary" id="rotar-confirmar">Rotar neumáticos</button>
     </div>
   </form>
 </div>
@@ -1257,14 +1261,13 @@
       <div id="mont-panel-nuevo" role="tabpanel" aria-labelledby="mont-tab-nuevo">
         <div class="field-row">
           <div class="field"><label for="mont-marca">Marca</label>
-            <input id="mont-marca" type="text" maxlength="60" placeholder="Michelin" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
+            <input id="mont-marca" type="text" maxlength="60" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
           <div class="field"><label for="mont-modelo">Modelo <span class="label-opt">(opcional)</span></label>
-            <input id="mont-modelo" type="text" maxlength="60" placeholder="X Multi Z" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
+            <input id="mont-modelo" type="text" maxlength="60" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
         </div>
         <div class="field-row">
           <div class="field"><label for="mont-quema">Número de quema <span class="label-opt">(opcional)</span></label>
-            <input id="mont-quema" type="text" maxlength="40" data-change="neumatico-montar-resumen" autocomplete="off"/>
-            <div class="field-hint">Único por cliente.</div></div>
+            <input id="mont-quema" type="text" maxlength="40" data-change="neumatico-montar-resumen" autocomplete="off"/></div>
           <div class="field"><label for="mont-km-previos">Km que ya traía el neumático</label>
             <input id="mont-km-previos" type="number" inputmode="numeric" min="0" max="1000000" step="1" data-change="neumatico-montar-resumen"/>
             <div class="field-hint">Dejar vacío si es nuevo o no se sabe.</div></div>
@@ -1273,7 +1276,7 @@
           <div class="field"><label for="mont-fecha">Fecha de compra <span class="label-opt">(opcional)</span></label>
             <input id="mont-fecha" type="date" data-change="neumatico-montar-resumen"/></div>
           <div class="field"><label for="mont-precio">Precio <span class="label-opt">(opcional)</span></label>
-            <input id="mont-precio" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" data-change="neumatico-montar-resumen"/></div>
+            <input id="mont-precio" type="number" min="0" step="0.01" inputmode="decimal" data-change="neumatico-montar-resumen"/></div>
         </div>
         <div class="field-row">
           <div class="field"><label for="mont-vida">Recauchutados previos</label>
@@ -1281,7 +1284,7 @@
             <div class="field-hint">0 si la banda es original.</div></div>
           <div class="field"><label for="mont-mm">Profundidad inicial en mm <span class="label-opt">(opcional)</span></label>
             <input id="mont-mm" type="text" inputmode="decimal" maxlength="5" data-change="neumatico-montar-resumen" autocomplete="off"/>
-            <div class="field-hint">De fábrica o de la banda. Se completa sola si ya se cargó para esa marca y modelo.</div></div>
+            <div class="field-hint">De fábrica o de la banda. Se completa sola si ya se cargó ese modelo.</div></div>
         </div>
       </div>
       <div class="field"><label for="mont-odo">Odómetro del vehículo <span class="label-opt" id="mont-odo-opt">(opcional)</span></label>
@@ -1292,7 +1295,7 @@
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" id="mont-cerrar" data-action="neumatico-montar-cerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="mont-confirmar">Montar</button>
+      <button type="submit" class="btn primary" id="mont-confirmar">Montar neumático</button>
     </div>
   </form>
 </div>
@@ -1348,7 +1351,7 @@
       <div id="ret-actual" class="cambio-actual"></div>
       <fieldset class="cambio-grupo"><legend>Destino del neumático</legend>
         <div id="ret-destinos" class="cambio-opciones"></div></fieldset>
-      <div class="field"><label for="ret-motivo">Motivo <span class="label-opt" id="ret-motivo-opt">(obligatorio)</span></label>
+      <div class="field"><label for="ret-motivo">Motivo</label>
         <select id="ret-motivo" data-change="neumatico-retirar-resumen"></select></div>
       <div class="field" id="ret-motivo-texto-wrap"><label for="ret-motivo-texto">Texto del motivo</label>
         <input id="ret-motivo-texto" type="text" maxlength="300" data-change="neumatico-retirar-resumen" autocomplete="off"/></div>
@@ -1367,7 +1370,7 @@
     </div>
     <div class="modal-footer">
       <button class="btn ghost" data-action="neumatico-retirar-cerrar">Cancelar</button>
-      <button class="btn primary" id="ret-confirmar" data-action="neumatico-retirar-confirmar">Retirar</button>
+      <button class="btn primary" id="ret-confirmar" data-action="neumatico-retirar-confirmar">Retirar neumático</button>
     </div>
   </div>
 </div>
@@ -1398,7 +1401,7 @@
 
 <!-- Modal Agregar vehículo (administrador de empresa; RPC vehiculo_crear) -->
 <div class="modal-backdrop" id="modal-veh-nuevo" data-backdrop-close="vehiculoAgregarCerrar">
-  <div class="modal">
+  <div class="modal cambio-modal">
     <div class="modal-header">
       <div class="modal-title" id="veh-nuevo-title">Agregar vehículo</div>
     </div>
@@ -1424,7 +1427,7 @@
 
 <!-- Modal Distribución y servicio (quien opera neumáticos; RPC vehiculo_cambiar_distribucion y vehiculo_fijar_servicio) -->
 <div class="modal-backdrop" id="modal-veh-dist" data-backdrop-close="vehiculo-cambiar-distribucion-cerrar">
-  <form class="modal" id="veh-dist-form" novalidate>
+  <form class="modal cambio-modal" id="veh-dist-form" novalidate>
     <div class="modal-header">
       <div class="modal-title" id="veh-dist-title">Distribución y servicio</div>
       <div class="modal-sub" id="veh-dist-sub"></div>
@@ -1443,7 +1446,7 @@
     </div>
     <div class="modal-footer">
       <button type="button" class="btn ghost" data-action="vehiculo-cambiar-distribucion-cerrar">Cancelar</button>
-      <button type="submit" class="btn primary" id="veh-dist-guardar">Guardar</button>
+      <button type="submit" class="btn primary" id="veh-dist-guardar">Guardar cambios</button>
     </div>
   </form>
 </div>

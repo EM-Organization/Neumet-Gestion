@@ -8,7 +8,7 @@ import { registerActions } from '../core/actions.js';
 import { contextoListo, filtrarConsulta } from '../core/seccional.js';
 import { validarLectura, filtrarYOrdenar } from '../domain/odometros.js';
 import { etiquetaCoche } from '../domain/coche.js';
-import { fmtNum, fmtFecha } from '../domain/formato.js';
+import { fmtNum, fmtFecha, plural } from '../domain/formato.js';
 
 const $ = id => document.getElementById(id);
 let vehiculos = [];
@@ -16,12 +16,12 @@ let guardados = 0;
 const porConfirmar = new Map(); // id -> texto ya advertido
 
 const anterior = v => (v.odometro_km === null || v.odometro_km === undefined ? 'Sin registrar'
-  : `${fmtNum(v.odometro_km)} km${v.odometro_actualizado_at ? ` · ${fmtFecha(v.odometro_actualizado_at)}` : ''}`);
+  : `${fmtNum(v.odometro_km)} km${v.odometro_actualizado_at ? ` al ${fmtFecha(v.odometro_actualizado_at)}` : ''}`);
 
 function pintar() {
   const lista = filtrarYOrdenar(vehiculos, $('odo-buscar').value);
   setHtml($('odo-lista'), lista.length ? joinHtml(lista.map(v => html`<li class="odo-fila" data-vehiculo="${v.id}">
-      <label for="odo-${v.id}">${etiquetaCoche(v.nombre)}${v.patente ? ` · ${v.patente}` : ''}<span class="seg-sub" data-anterior>${anterior(v)}</span></label>
+      <label for="odo-${v.id}"><span>${etiquetaCoche(v.nombre)}</span> <span class="odo-matricula">${v.patente || ''}</span> <span class="seg-sub" data-anterior>${anterior(v)}</span></label>
       <input type="text" inputmode="numeric" id="odo-${v.id}" autocomplete="off" placeholder="km"/>
       <span class="odo-estado" role="status"></span></li>`))
     : html`<li class="seg-sub">Ningún vehículo coincide.</li>`);
@@ -50,7 +50,7 @@ async function guardar(input) {
   fila.querySelector('[data-anterior]').textContent = anterior(v);
   estado.textContent = '✓ Guardado';
   guardados++;
-  $('odo-resumen').textContent = `${fmtNum(guardados)} guardados`;
+  $('odo-resumen').textContent = plural(guardados, 'guardado', 'guardados');
   return true;
 }
 

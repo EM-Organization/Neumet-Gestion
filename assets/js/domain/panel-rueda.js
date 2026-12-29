@@ -38,7 +38,7 @@ export function textoKmPrevios(v) {
 }
 
 // Acciones secundarias de la cabecera del vehículo, en el orden en que se muestran; la vista las dibuja como botones a la vista (ya no hay menú «Más»).
-// Eliminar va último y con la marca `peligro` (borde y texto en rojo suave): es lo único destructivo de la cabecera.
+// Eliminar va último y con la marca `peligro` (separada del resto; sin rojo, que se reserva al desgaste límite): es lo único destructivo de la cabecera.
 export function itemsMasCabecera({ puedeOperar, esAdminEmpresa, vehiculoId }) {
   const items = [];
   if (puedeOperar) items.push({ label: 'Distribución y servicio', action: 'vehiculo-cambiar-distribucion', args: [vehiculoId] });

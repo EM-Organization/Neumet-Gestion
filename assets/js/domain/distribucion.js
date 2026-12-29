@@ -36,8 +36,9 @@ export const etiquetaDistribucion = d => `${d.id} · ${d.ruedas} ruedas`;
 // Alias de bus: solo cambia el texto de la opción. El código (6x2, 8x2) es el mismo para un camión que para un bus.
 const ALIAS_BUS = { '6x2': 'bus convencional', '8x2': 'bus doble piso' };
 
-// «6x2 · 8 ruedas (simple, doble, simple) · bus convencional»: lo que se muestra al elegir, con los ejes de adelante hacia atrás.
-export const textoOpcion = d => `${etiquetaDistribucion(d)} (${detalleEjes(d)})${ALIAS_BUS[d.id] ? ` · ${ALIAS_BUS[d.id]}` : ''}`;
+// Lo que se muestra al elegir, un dato por línea: código, ruedas, ejes de adelante hacia atrás y, si corresponde, el bus.
+const mayuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
+export const partesOpcion = d => ({ codigo: d.id, ruedas: `${d.ruedas} ruedas`, ejes: mayuscula(detalleEjes(d)), bus: ALIAS_BUS[d.id] ? mayuscula(ALIAS_BUS[d.id]) : '' });
 
 // Cantidad de ruedas de un vehículo para listas: su distribución si la tiene; si no, el tipo de ruedas de siempre.
 export function textoRuedas(vehiculo) {
