@@ -1,5 +1,7 @@
 # 14 · Guía de textos y de simplicidad del panel
 
+> **Prioridad** (decisión del dueño, 2026-12-29): si esta guía contradice la skill `unslop-ui`, manda la skill, y el PR que aplica el punto actualiza esta guía. Ver `CLAUDE.md`.
+
 Reglas para todo texto visible: títulos, botones, estados vacíos, placeholders, avisos (toasts), diálogos y tooltips (secciones 1 a 4), y principio de simplicidad para el operario que rige toda decisión de UX/UI (sección 5). Complementa el apartado de copy de `docs/13-checklist-revision-prs.md`.
 
 ## 1. Reglas
